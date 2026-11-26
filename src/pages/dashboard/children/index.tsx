@@ -1,7 +1,8 @@
 import { useState, useRef } from 'react';
-import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart } from 'lucide-react';
+import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useAuth } from '../../../context/AuthContext';
+import { PrintableSafetyCardModal } from '../../../components/PrintableSafetyCardModal';
 
 interface ChildrenPageProps {
   onOpenActivation?: () => void;
@@ -27,6 +28,9 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [editAllergies, setEditAllergies] = useState('');
   const [editMedical, setEditMedical] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+
+  // Printable ID badge modal state
+  const [badgeChild, setBadgeChild] = useState<any | null>(null);
 
   // Open file picker for specific child
   const handleOpenPhotoPicker = (childId: number) => {
@@ -302,6 +306,40 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   <Edit3 size={14} />
                   <span>Edit Details</span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setBadgeChild(child)}
+                  style={{
+                    gridColumn: '1 / -1',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                    fontWeight: 700,
+                    padding: '10px 14px',
+                    fontSize: '0.85rem',
+                    background: '#f8fafc',
+                    border: '1.5px dashed #cbd5e1',
+                    color: '#334155',
+                    borderRadius: 10,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = '#582be8';
+                    e.currentTarget.style.color = '#582be8';
+                    e.currentTarget.style.background = '#f5f3fc';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = '#cbd5e1';
+                    e.currentTarget.style.color = '#334155';
+                    e.currentTarget.style.background = '#f8fafc';
+                  }}
+                >
+                  <Printer size={15} style={{ color: '#582be8' }} />
+                  <span>Generate Printable Emergency ID & QR Badge</span>
+                </button>
               </div>
             </div>
           ))}
@@ -391,6 +429,12 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
           </div>
         </div>
       )}
+      {/* Printable Safety ID Badge Modal */}
+      <PrintableSafetyCardModal
+        child={badgeChild}
+        isOpen={!!badgeChild}
+        onClose={() => setBadgeChild(null)}
+      />
     </div>
   );
 }
