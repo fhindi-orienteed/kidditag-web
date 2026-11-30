@@ -1,76 +1,106 @@
+import { ShieldCheck, Lock, Zap, Globe, Heart, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-blue-600 to-blue-800 text-white py-20 px-6 text-center">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">About KiddiTag</h1>
-          <p className="text-xl text-blue-100 leading-relaxed">
-            We started with one mission: make sure no child is ever lost without a way home.
+    <div className="content-page-wrapper">
+      <div className="container">
+        {/* Header */}
+        <div className="content-page-header">
+          <div>
+            <Link to="/" className="back-link">
+              <ArrowLeft size={16} />
+              <span>Back to Home</span>
+            </Link>
+          </div>
+
+          <div className="section-pill purple" style={{ marginTop: 14, marginBottom: 12 }}>
+            <Heart size={14} />
+            <span>OUR STORY & MISSION</span>
+          </div>
+
+          <h1 className="content-page-title">About KiddieTag</h1>
+          <p className="content-page-subtitle">
+            We started with one clear mission: make sure no child is ever lost without a safe, instant way back home to their family.
           </p>
         </div>
-      </section>
 
-      {/* Mission */}
-      <section className="py-16 px-6 max-w-4xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Our Mission</h2>
-            <p className="text-gray-600 leading-relaxed mb-4">
-              KiddiTag is a smart child safety platform designed for the real world — 
-              crowded markets, busy parks, school trips, and everywhere in between. 
-              With a single scan of a wearable QR tag, any good samaritan can immediately 
-              reach a child's emergency contacts without an app, login, or delay.
-            </p>
-            <p className="text-gray-600 leading-relaxed">
-              We believe every child deserves to be safe, and every parent deserves peace of mind.
+        {/* 4 Core Values Grid */}
+        <div className="privacy-pillars-grid">
+          <div className="pillar-card">
+            <div className="pillar-icon-box purple">
+              <Lock size={22} />
+            </div>
+            <h3>Privacy First</h3>
+            <p>
+              Child data is encrypted with AES-256, never sold to third parties, and stays 100% under parental control at all times.
             </p>
           </div>
-          <div className="bg-blue-50 rounded-2xl p-8 text-center">
-            <div className="text-5xl mb-4">🏷️</div>
-            <div className="text-4xl font-bold text-blue-600 mb-2">1 Scan</div>
-            <div className="text-gray-600">connects a lost child to their family instantly</div>
+
+          <div className="pillar-card">
+            <div className="pillar-icon-box green">
+              <Zap size={22} />
+            </div>
+            <h3>Speed Saves Lives</h3>
+            <p>
+              Our emergency scan portal loads in under 1 second with no app download required — because every second matters in an emergency.
+            </p>
+          </div>
+
+          <div className="pillar-card">
+            <div className="pillar-icon-box violet">
+              <Globe size={22} />
+            </div>
+            <h3>Built for Everyone</h3>
+            <p>
+              Designed to work on any smartphone browser worldwide — simple enough for any good samaritan to use without instructions.
+            </p>
+          </div>
+
+          <div className="pillar-card">
+            <div className="pillar-icon-box blue">
+              <ShieldCheck size={22} />
+            </div>
+            <h3>Verified Safety</h3>
+            <p>
+              Built with pediatricians, educators, and parents to ensure critical allergies and medical notes are surfaced clearly.
+            </p>
           </div>
         </div>
-      </section>
 
-      {/* Values */}
-      <section className="bg-gray-50 py-16 px-6">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">Our Core Values</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { icon: '🔒', title: 'Privacy First', desc: 'Child data is encrypted, never sold, and always under parental control.' },
-              { icon: '⚡', title: 'Speed Saves Lives', desc: 'Our scan page loads in under 1 second — because every second matters in an emergency.' },
-              { icon: '🌍', title: 'Built for Everyone', desc: 'Simple enough for any adult to use, powerful enough for any emergency.' },
-            ].map((v) => (
-              <div key={v.title} className="bg-white rounded-xl p-6 shadow-sm text-center">
-                <div className="text-4xl mb-3">{v.icon}</div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">{v.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{v.desc}</p>
-              </div>
-            ))}
-          </div>
+        {/* Detailed Story Sections */}
+        <div className="legal-article-card">
+          <section className="legal-section">
+            <h2>1. Why We Built KiddieTag</h2>
+            <p>
+              Whether at a crowded theme park, a busy airport, or on a school field trip, a few seconds of separation can feel like a lifetime. Traditional ID bracelets expose private home addresses or rely on someone knowing who to call.
+            </p>
+            <p>
+              KiddiTag bridges that gap with durable wearable QR tags that connect any finder directly to a child's verified emergency contacts and critical medical alerts in a single tap.
+            </p>
+          </section>
+
+          <section className="legal-section">
+            <h2>2. Technology That Protects</h2>
+            <p>
+              From real-time GPS location alerts sent straight to the parent's dashboard to printable emergency ID cards and two-factor account security, every piece of KiddieTag is engineered for reliability when families need it most.
+            </p>
+          </section>
+
+          <section className="legal-section" style={{ borderBottom: 'none', paddingBottom: 0 }}>
+            <h2>3. Get in Touch</h2>
+            <p>
+              Have questions about partnering with KiddieTag for your school, camp, or family? We would love to hear from you.
+            </p>
+            <div style={{ marginTop: 18 }}>
+              <Link to="/contact" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <span>Contact Our Team</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </section>
         </div>
-      </section>
-
-      {/* Team */}
-      <section className="py-16 px-6 max-w-4xl mx-auto text-center">
-        <h2 className="text-3xl font-bold text-gray-900 mb-4">Built with Heart</h2>
-        <p className="text-gray-600 leading-relaxed max-w-2xl mx-auto mb-8">
-          KiddiTag was built by a passionate team of engineers and parents who believe technology 
-          should protect what matters most. We are committed to continuous improvement, 
-          transparent practices, and child-first design in every decision we make.
-        </p>
-        <Link
-          to="/contact"
-          className="inline-block bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors"
-        >
-          Get in Touch
-        </Link>
-      </section>
+      </div>
     </div>
   );
 }

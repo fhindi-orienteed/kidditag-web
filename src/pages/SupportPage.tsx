@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { LifeBuoy, Rocket, Tag, Users, ArrowLeft, Plus, Minus, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const faqs = [
   {
-    q: "How do I activate my KiddiTag?",
+    q: "How do I activate my KiddieTag?",
     a: "Log in to your Parent Dashboard, go to Smart Tags, and enter the unique code printed on your tag. The tag will be linked to your child profile instantly.",
   },
   {
@@ -29,75 +30,126 @@ const faqs = [
 ];
 
 export default function SupportPage() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-green-600 to-green-800 text-white py-20 px-6 text-center">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Support Center</h1>
-          <p className="text-xl text-green-100">
-            We're here to help. Find answers, guides, and contact our team.
+    <div className="content-page-wrapper">
+      <div className="container">
+        {/* Header */}
+        <div className="content-page-header">
+          <div>
+            <Link to="/" className="back-link">
+              <ArrowLeft size={16} />
+              <span>Back to Home</span>
+            </Link>
+          </div>
+
+          <div className="section-pill green" style={{ marginTop: 14, marginBottom: 12 }}>
+            <LifeBuoy size={14} />
+            <span>24/7 PARENT HELP DESK</span>
+          </div>
+
+          <h1 className="content-page-title">Support Center</h1>
+          <p className="content-page-subtitle">
+            We are here to help. Find quick guides, answers to common questions, and direct support for your family.
           </p>
         </div>
-      </section>
 
-      {/* Quick Links */}
-      <section className="py-12 px-6 max-w-4xl mx-auto">
-        <div className="grid md:grid-cols-3 gap-6">
-          {[
-            { icon: '🚀', title: 'Getting Started', desc: 'Set up your account, add your child, and activate your first tag.' },
-            { icon: '🔧', title: 'Managing Tags', desc: 'Link, unlink, replace, or deactivate your KiddiTags at any time.' },
-            { icon: '👨‍👩‍👧', title: 'Emergency Profiles', desc: 'Update medical info, contacts, and photos quickly and easily.' },
-          ].map((item) => (
-            <div key={item.title} className="border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow">
-              <div className="text-3xl mb-3">{item.icon}</div>
-              <h3 className="font-bold text-gray-900 mb-2">{item.title}</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
+        {/* 3 Support Categories */}
+        <div className="privacy-pillars-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+          <div className="pillar-card">
+            <div className="pillar-icon-box purple">
+              <Rocket size={22} />
             </div>
-          ))}
-        </div>
-      </section>
+            <h3>Getting Started</h3>
+            <p>
+              Create your parent account, add your child's profile, and activate your first wearable QR tag in under 2 minutes.
+            </p>
+          </div>
 
-      {/* FAQ */}
-      <section className="bg-gray-50 py-16 px-6">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl font-bold text-gray-900 text-center mb-10">Frequently Asked Questions</h2>
-          <div className="space-y-3">
-            {faqs.map((faq, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                <button
-                  onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                  className="w-full text-left px-6 py-4 font-semibold text-gray-900 flex justify-between items-center hover:bg-gray-50 transition-colors"
-                >
-                  <span>{faq.q}</span>
-                  <span className="text-blue-600 text-xl">{openIndex === i ? '−' : '+'}</span>
-                </button>
-                {openIndex === i && (
-                  <div className="px-6 pb-4 text-gray-600 leading-relaxed text-sm">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            ))}
+          <div className="pillar-card">
+            <div className="pillar-icon-box green">
+              <Tag size={22} />
+            </div>
+            <h3>Managing Smart Tags</h3>
+            <p>
+              Link, unlink, print backup emergency badges, or deactivate lost tags instantly from your dashboard.
+            </p>
+          </div>
+
+          <div className="pillar-card">
+            <div className="pillar-icon-box blue">
+              <Users size={22} />
+            </div>
+            <h3>Emergency Profiles</h3>
+            <p>
+              Keep allergies, blood type, medical instructions, and emergency contact phone numbers up to date anytime.
+            </p>
           </div>
         </div>
-      </section>
 
-      {/* Contact CTA */}
-      <section className="py-16 px-6 max-w-3xl mx-auto text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Still need help?</h2>
-        <p className="text-gray-500 mb-6">
-          Our support team is available and happy to assist you with any question.
-        </p>
-        <Link
-          to="/contact"
-          className="inline-block bg-green-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors"
-        >
-          Contact Support
-        </Link>
-      </section>
+        {/* FAQ Accordion Card */}
+        <div className="legal-article-card">
+          <section className="legal-section">
+            <h2>Frequently Asked Questions</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 18 }}>
+              {faqs.map((faq, i) => {
+                const isOpen = openIndex === i;
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      border: '1px solid #E5E7EB',
+                      borderRadius: 14,
+                      overflow: 'hidden',
+                      background: isOpen ? '#F9FAFB' : '#FFFFFF',
+                    }}
+                  >
+                    <button
+                      onClick={() => setOpenIndex(isOpen ? null : i)}
+                      style={{
+                        width: '100%',
+                        textAlign: 'left',
+                        padding: '16px 20px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        background: 'transparent',
+                        border: 'none',
+                        cursor: 'pointer',
+                        fontWeight: 600,
+                        fontSize: '0.98rem',
+                        color: '#111827',
+                      }}
+                    >
+                      <span>{faq.q}</span>
+                      {isOpen ? <Minus size={18} color="#7C3AED" /> : <Plus size={18} color="#7C3AED" />}
+                    </button>
+                    {isOpen && (
+                      <div style={{ padding: '0 20px 16px 20px', color: '#4B5563', fontSize: '0.92rem', lineHeight: 1.6 }}>
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="legal-section" style={{ borderBottom: 'none', paddingBottom: 0 }}>
+            <h2>Still Need Help?</h2>
+            <p>
+              Our support team is available around the clock to assist you with tag replacements, account recovery, or urgent requests.
+            </p>
+            <div style={{ marginTop: 18 }}>
+              <Link to="/contact" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <span>Contact Support Team</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }
