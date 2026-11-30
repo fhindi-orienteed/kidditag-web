@@ -104,10 +104,11 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
         <div className="footer-bottom-bar">
           <p>© 2026 KiddieTag Technologies Inc. All rights reserved.</p>
           <div className="footer-legal-links">
+            <Link to="/about">About Us</Link>
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms of Service</Link>
-            <Link to="/privacy">Child Safeguard Protocol</Link>
-            <Link to="/contact">Support Center</Link>
+            <Link to="/safeguard">Child Safeguard Protocol</Link>
+            <Link to="/support">Support Center</Link>
           </div>
         </div>
       </div>
