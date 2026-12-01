@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useTranslation, Trans } from 'react-i18next';
 import {
   Building2,
   Search,
@@ -16,6 +17,7 @@ import '@styles/pages/accounts.scss';
 import { useAccounts } from '@/hooks/useAccounts';
 
 export default function AdminAccountsPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     accounts,
@@ -36,11 +38,11 @@ export default function AdminAccountsPage() {
         <div className="admin-title-group">
           <h1>
             <Building2 size={26} color="#6366f1" />
-            Registered Accounts
-            <span className="admin-title-badge">Admin Portal</span>
+            {t('dashAdmin.accounts.title')}
+            <span className="admin-title-badge">{t('dashAdmin.accounts.adminBadge')}</span>
           </h1>
           <p className="admin-subtitle">
-            System-wide overview of all registered multi-tenant family accounts and their active caregivers.
+            {t('dashAdmin.accounts.subtitle')}
           </p>
         </div>
 
@@ -48,10 +50,10 @@ export default function AdminAccountsPage() {
           className="admin-btn-refresh"
           onClick={fetchAccounts}
           disabled={loading}
-          title="Refresh Accounts"
+          title={t('dashAdmin.accounts.refreshTitle')}
         >
           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-          <span>Refresh</span>
+          <span>{t('dashAdmin.accounts.refresh')}</span>
         </button>
       </div>
 
@@ -63,7 +65,7 @@ export default function AdminAccountsPage() {
           </div>
           <div>
             <div className="admin-stat-value">{stats.total}</div>
-            <div className="admin-stat-label">Total Accounts</div>
+            <div className="admin-stat-label">{t('dashAdmin.accounts.totalAccounts')}</div>
           </div>
         </div>
 
@@ -73,7 +75,7 @@ export default function AdminAccountsPage() {
           </div>
           <div>
             <div className="admin-stat-value">{stats.active}</div>
-            <div className="admin-stat-label">Active Accounts</div>
+            <div className="admin-stat-label">{t('dashAdmin.accounts.activeAccounts')}</div>
           </div>
         </div>
 
@@ -83,7 +85,7 @@ export default function AdminAccountsPage() {
           </div>
           <div>
             <div className="admin-stat-value">{stats.pending}</div>
-            <div className="admin-stat-label">Pending Verification</div>
+            <div className="admin-stat-label">{t('dashAdmin.accounts.pendingVerification')}</div>
           </div>
         </div>
       </div>
@@ -103,13 +105,17 @@ export default function AdminAccountsPage() {
           <input
             type="text"
             className="admin-search-input"
-            placeholder="Search by account name, caregiver, email, or ID..."
+            placeholder={t('dashAdmin.accounts.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
         <div style={{ fontSize: '0.85rem', color: '#64748b' }}>
-          Showing <strong>{filteredAccounts.length}</strong> of <strong>{accounts.length}</strong> accounts
+          <Trans
+            i18nKey="dashAdmin.accounts.showingCount"
+            values={{ filtered: filteredAccounts.length, total: accounts.length }}
+            components={{ strong: <strong /> }}
+          />
         </div>
       </div>
 
@@ -118,26 +124,26 @@ export default function AdminAccountsPage() {
         {loading ? (
           <div className="admin-state-box">
             <RefreshCw size={30} className="animate-spin" color="#6366f1" />
-            <p>Loading registered accounts...</p>
+            <p>{t('dashAdmin.accounts.loading')}</p>
           </div>
         ) : filteredAccounts.length === 0 ? (
           <div className="admin-state-box">
             <Building2 size={36} color="#94a3b8" />
-            <p>No registered accounts found matching your query.</p>
+            <p>{t('dashAdmin.accounts.empty')}</p>
           </div>
         ) : (
           <div className="admin-table-wrapper">
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>Account ID</th>
-                  <th>Account Name</th>
-                  <th>Status</th>
-                  <th>Primary Caregiver(s)</th>
-                  <th>Users</th>
-                  <th>Tags</th>
-                  <th>Registered Date</th>
-                  <th style={{ textAlign: 'right' }}>Actions</th>
+                  <th>{t('dashAdmin.accounts.headers.accountId')}</th>
+                  <th>{t('dashAdmin.accounts.headers.accountName')}</th>
+                  <th>{t('dashAdmin.accounts.headers.status')}</th>
+                  <th>{t('dashAdmin.accounts.headers.primaryCaregivers')}</th>
+                  <th>{t('dashAdmin.accounts.headers.users')}</th>
+                  <th>{t('dashAdmin.accounts.headers.tags')}</th>
+                  <th>{t('dashAdmin.accounts.headers.registeredDate')}</th>
+                  <th style={{ textAlign: 'right' }}>{t('dashAdmin.accounts.headers.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -151,14 +157,14 @@ export default function AdminAccountsPage() {
                       <span className="account-id-badge">#{acc.id}</span>
                     </td>
                     <td className="account-name-cell">
-                      {acc.name || 'Unnamed Account'}
+                      {acc.name || t('dashAdmin.accounts.unnamedAccount')}
                     </td>
                     <td>
                       <span className={`status-badge ${acc.status?.toLowerCase()}`}>
                         {acc.status === 'active' && <CheckCircle2 size={12} />}
                         {acc.status === 'pending' && <Clock size={12} />}
                         {acc.status === 'disabled' && <UserX size={12} />}
-                        {acc.status || 'unknown'}
+                        {acc.status ? t(`dashAdmin.status.${acc.status.toLowerCase()}`, { defaultValue: acc.status }) : t('dashAdmin.status.unknown')}
                       </span>
                     </td>
                     <td>
@@ -178,7 +184,7 @@ export default function AdminAccountsPage() {
                                     borderRadius: 4
                                   }}
                                 >
-                                  Admin
+                                  {t('dashAdmin.roles.admin')}
                                 </span>
                               )}
                             </span>
@@ -188,7 +194,7 @@ export default function AdminAccountsPage() {
                           </div>
                         ))
                       ) : (
-                        <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>No users linked</span>
+                        <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>{t('dashAdmin.accounts.noUsersLinked')}</span>
                       )}
                     </td>
                     <td>
@@ -230,7 +236,7 @@ export default function AdminAccountsPage() {
                           cursor: 'pointer'
                         }}
                       >
-                        <span>Manage</span>
+                        <span>{t('dashAdmin.accounts.manageBtn')}</span>
                         <ChevronRight size={13} />
                       </button>
                     </td>

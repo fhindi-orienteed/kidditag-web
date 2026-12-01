@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import {
   Printer,
   X,
@@ -34,12 +35,13 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [colorTheme, setColorTheme] = useState<'purple' | 'red'>('purple');
 
   if (!isOpen || !child) return null;
 
-  const childName = child.name || 'Child Profile';
+  const childName = child.name || t('printableCard.defaultChildName');
   const tagCode = child.tags?.[0]?.tagCode || `KT-${(child.id || 1).toString().padStart(4, '0')}`;
   
   // Public scan URL
@@ -163,10 +165,10 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
             </div>
             <div>
               <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0f172a' }}>
-                Printable Child Safety Badge
+                {t('printableCard.title')}
               </h2>
               <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b' }}>
-                Wearable emergency ID for backpack, necklace, or jacket
+                {t('printableCard.subtitle')}
               </p>
             </div>
           </div>
@@ -189,7 +191,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
               }}
             >
               <Sparkles size={13} style={{ color: primaryColor }} />
-              <span>Theme: {colorTheme === 'purple' ? 'Safety Violet' : 'Alert Red'}</span>
+              <span>{t('printableCard.themeLabel', { theme: colorTheme === 'purple' ? t('printableCard.themePurple') : t('printableCard.themeRed') })}</span>
             </button>
 
             <button
@@ -239,7 +241,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <ShieldAlert size={22} />
                 <span style={{ fontWeight: 800, fontSize: '1.05rem', letterSpacing: 0.5 }}>
-                  KiddiTag Official Child Safety ID
+                  {t('printableCard.badgeHeader')}
                 </span>
               </div>
               <div
@@ -252,7 +254,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
                   letterSpacing: 0.5,
                 }}
               >
-                TAG: {tagCode}
+                {t('printableCard.tagLabel', { code: tagCode })}
               </div>
             </div>
 
@@ -312,7 +314,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
                           fontWeight: 700,
                         }}
                       >
-                        🩸 Blood: {bloodType}
+                        {t('printableCard.bloodLabel', { bloodType })}
                       </span>
                       <span
                         style={{
@@ -342,10 +344,10 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#991b1b', fontWeight: 800, fontSize: '0.78rem', marginBottom: 2 }}>
                     <AlertTriangle size={14} />
-                    <span>CRITICAL MEDICAL & ALLERGIES</span>
+                    <span>{t('printableCard.criticalAllergiesTitle')}</span>
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: '#7f1d1d', lineHeight: 1.35, fontWeight: 500 }}>
-                    {child.allergies ? child.allergies : 'No known severe allergies recorded.'}
+                    {child.allergies ? child.allergies : t('printableCard.noAllergies')}
                     {child.medicalInfo && ` • ${child.medicalInfo}`}
                   </p>
                 </div>
@@ -363,7 +365,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
               >
                 <img
                   src={qrCodeUrl}
-                  alt="Scan Tag QR"
+                  alt={t('printableCard.qrAlt')}
                   style={{ width: '130px', height: '130px', display: 'block', margin: '0 auto', borderRadius: 8 }}
                 />
                 <span
@@ -376,10 +378,10 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
                     letterSpacing: 0.3,
                   }}
                 >
-                  SCAN TO REUNITE CHILD
+                  {t('printableCard.scanToReunite')}
                 </span>
                 <span style={{ display: 'block', fontSize: '0.62rem', color: '#64748b' }}>
-                  Camera / QR Scanner
+                  {t('printableCard.cameraScanner')}
                 </span>
               </div>
             </div>
@@ -399,10 +401,10 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Phone size={13} style={{ color: primaryColor }} />
-                <span><strong>Emergency Proxy Active:</strong> Direct finder-to-guardian connection</span>
+                <span><Trans i18nKey="printableCard.proxyActive" components={{ strong: <strong /> }} /></span>
               </div>
               <span style={{ fontSize: '0.68rem', color: '#94a3b8' }}>
-                Secure KiddiTag Protocol • ID #{child.id}
+                {t('printableCard.protocolId', { id: child.id })}
               </span>
             </div>
           </div>
@@ -418,7 +420,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
               fontStyle: 'italic',
             }}
           >
-            ✂️ Print on paper or cardstock, cut along the border, and place into a lanyard badge or backpack holder.
+            {t('printableCard.cutHint')}
           </p>
         </div>
 
@@ -455,7 +457,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
               }}
             >
               {copied ? <Check size={14} style={{ color: '#16a34a' }} /> : <Copy size={14} />}
-              <span>{copied ? 'Link Copied!' : 'Copy Scan Link'}</span>
+              <span>{copied ? t('printableCard.linkCopied') : t('printableCard.copyLink')}</span>
             </button>
 
             <button
@@ -476,7 +478,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
               }}
             >
               <Download size={14} />
-              <span>Open High-Res QR</span>
+              <span>{t('printableCard.openHighResQr')}</span>
             </button>
           </div>
 
@@ -495,7 +497,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
                 cursor: 'pointer',
               }}
             >
-              Close
+              {t('printableCard.close')}
             </button>
 
             <button
@@ -517,7 +519,7 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
               }}
             >
               <Printer size={16} />
-              <span>Print Safety ID Badge</span>
+              <span>{t('printableCard.printBadge')}</span>
             </button>
           </div>
         </div>

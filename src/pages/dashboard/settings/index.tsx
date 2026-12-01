@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation, Trans } from 'react-i18next';
 import {
   User,
   Shield,
@@ -765,7 +765,7 @@ export default function SettingsPage() {
             <form onSubmit={handleChangePassword} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '18px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  Current Password
+                  {t('dashSettings.security.currentPasswordLabel')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <input
@@ -773,7 +773,7 @@ export default function SettingsPage() {
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
                     required
-                    placeholder="Enter current password"
+                    placeholder={t('dashSettings.security.currentPasswordPlaceholder')}
                     style={{
                       width: '100%',
                       padding: '10px 38px 10px 14px',
@@ -797,7 +797,7 @@ export default function SettingsPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  New Password
+                  {t('dashSettings.security.newPasswordLabel')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <input
@@ -805,7 +805,7 @@ export default function SettingsPage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     required
-                    placeholder="Min 6 characters"
+                    placeholder={t('dashSettings.security.newPasswordPlaceholder')}
                     style={{
                       width: '100%',
                       padding: '10px 38px 10px 14px',
@@ -829,14 +829,14 @@ export default function SettingsPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  Confirm New Password
+                  {t('dashSettings.security.confirmPasswordLabel')}
                 </label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
-                  placeholder="Re-type new password"
+                  placeholder={t('dashSettings.security.confirmPasswordPlaceholder')}
                   style={{
                     width: '100%',
                     padding: '10px 14px',
@@ -870,7 +870,7 @@ export default function SettingsPage() {
                   }}
                 >
                   {passwordLoading && <Loader2 size={15} className="animate-spin" />}
-                  <span>Update Password</span>
+                  <span>{t('dashSettings.security.updatePasswordBtn')}</span>
                 </button>
               </div>
             </form>
@@ -892,11 +892,11 @@ export default function SettingsPage() {
               <Bell size={18} />
             </div>
             <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#140d3a', margin: 0 }}>
-              Emergency Dispatch & Alert Routing
+              {t('dashSettings.alerts.title')}
             </h2>
           </div>
           <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 24px' }}>
-            Choose how you and designated family guardians are notified the instant a child's wristband is scanned.
+            {t('dashSettings.alerts.subtitle')}
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -906,8 +906,8 @@ export default function SettingsPage() {
                 icon: MessageSquare,
                 iconColor: '#2563eb',
                 iconBg: '#eff6ff',
-                title: 'Instant SMS Broadcast',
-                desc: 'Dispatches real-time text message with direct GPS map coordinates to all verified guardians.',
+                title: t('dashSettings.alerts.instantSmsTitle'),
+                desc: t('dashSettings.alerts.instantSmsDesc'),
                 active: prefs.instantSms
               },
               {
@@ -915,8 +915,8 @@ export default function SettingsPage() {
                 icon: MapPin,
                 iconColor: '#0ea76b',
                 iconBg: '#eaf8f1',
-                title: 'WhatsApp Emergency Ping',
-                desc: 'Sends a formatted WhatsApp message with child emergency card and location pin.',
+                title: t('dashSettings.alerts.whatsappTitle'),
+                desc: t('dashSettings.alerts.whatsappDesc'),
                 active: prefs.whatsappPing
               },
               {
@@ -924,8 +924,8 @@ export default function SettingsPage() {
                 icon: Siren,
                 iconColor: '#dc2626',
                 iconBg: '#fee2e2',
-                title: 'Audible Siren on Lost Child Mode',
-                desc: 'Plays an audible warning chime inside the dashboard when Lost Child Mode is toggled active.',
+                title: t('dashSettings.alerts.sirenTitle'),
+                desc: t('dashSettings.alerts.sirenDesc'),
                 active: prefs.sirenSound
               },
               {
@@ -933,8 +933,8 @@ export default function SettingsPage() {
                 icon: Mail,
                 iconColor: '#582be8',
                 iconBg: '#f4f0ff',
-                title: 'Daily Safety & Scan Summary',
-                desc: 'Sends a consolidated daily email report of scans, location checks, and tag battery diagnostics.',
+                title: t('dashSettings.alerts.digestTitle'),
+                desc: t('dashSettings.alerts.digestDesc'),
                 active: prefs.emailDigest
               }
             ].map((item) => {
@@ -1024,11 +1024,11 @@ export default function SettingsPage() {
               <Lock size={18} />
             </div>
             <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#140d3a', margin: 0 }}>
-              Privacy Masking & Safe Proxy Controls
+              {t('dashSettings.privacy.title')}
             </h2>
           </div>
           <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 24px' }}>
-            Control what random bystanders see when they scan your child's tag before contacting you.
+            {t('dashSettings.privacy.subtitle')}
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -1038,8 +1038,8 @@ export default function SettingsPage() {
                 icon: Shield,
                 iconColor: '#0ea76b',
                 iconBg: '#eaf8f1',
-                title: 'Safe Call Proxy Protection',
-                desc: 'Masks your personal cell phone number behind a secure virtual VoIP relay so finders never see your real number.',
+                title: t('dashSettings.privacy.safeProxyTitle'),
+                desc: t('dashSettings.privacy.safeProxyDesc'),
                 active: prefs.safeProxy
               },
               {
@@ -1047,8 +1047,8 @@ export default function SettingsPage() {
                 icon: User,
                 iconColor: '#2563eb',
                 iconBg: '#eff6ff',
-                title: 'Hide Child Surname on Public Scan',
-                desc: 'Only displays the child’s first name (e.g. "Maya" instead of "Maya Sinclair") to protect family privacy.',
+                title: t('dashSettings.privacy.hideLastNameTitle'),
+                desc: t('dashSettings.privacy.hideLastNameDesc'),
                 active: prefs.hideLastName
               },
               {
@@ -1056,8 +1056,8 @@ export default function SettingsPage() {
                 icon: CheckCircle2,
                 iconColor: '#d97706',
                 iconBg: '#fffbeb',
-                title: 'Require Safety Intent Confirmation',
-                desc: 'Requires the finder to tap "I have found this child" before medical and allergy sheets are revealed.',
+                title: t('dashSettings.privacy.finderConfirmTitle'),
+                desc: t('dashSettings.privacy.finderConfirmDesc'),
                 active: prefs.requireFinderConfirm
               }
             ].map((item) => {
@@ -1147,29 +1147,23 @@ export default function SettingsPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
               <div>
                 <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#582be8', background: '#f4f0ff', padding: '4px 10px', borderRadius: '999px', textTransform: 'uppercase' }}>
-                  ACTIVE TIER
+                  {t('dashSettings.plan.activeTierBadge')}
                 </span>
                 <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#140d3a', margin: '10px 0 3px' }}>
-                  KiddiTag Family Care Pro
+                  {t('dashSettings.plan.planName')}
                 </h2>
-                <span style={{ fontSize: '0.84rem', color: '#64748b' }}>Annual family license • Active on account</span>
+                <span style={{ fontSize: '0.84rem', color: '#64748b' }}>{t('dashSettings.plan.planSubtitle')}</span>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a' }}>
                   $19.99
                 </span>
-                <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>/yr</span>
+                <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>{t('dashSettings.plan.perYear')}</span>
               </div>
             </div>
 
             <div style={{ borderTop: '1px solid #ede9fe', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {[
-                'Unlimited NFC & QR Tag Scans across all tags',
-                'Live GPS Finder Radar with Accuracy & Device Metrics',
-                'Critical Medical & Allergy Protocols with Instant First-Aid Guides',
-                'Automated Lost Child Mode Emergency Broadcast System',
-                'Priority Safe Proxy VoIP Calling Relay'
-              ].map((feat) => (
+              {(t('dashSettings.plan.features', { returnObjects: true }) as string[]).map((feat) => (
                 <div key={feat} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', color: '#334155' }}>
                   <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#eaf8f1', color: '#0ea76b', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <CheckCircle2 size={14} />
@@ -1194,9 +1188,9 @@ export default function SettingsPage() {
               <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#f4f0ff', color: '#582be8', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
                 <Tag size={20} />
               </div>
-              <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#140d3a', margin: '0 0 6px' }}>Need Extra Wristbands?</h4>
+              <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#140d3a', margin: '0 0 6px' }}>{t('dashSettings.plan.needExtraTitle')}</h4>
               <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0, lineHeight: 1.5 }}>
-                Order additional waterproof silicone wristbands, shoe tags, or backpack charms for new siblings.
+                {t('dashSettings.plan.needExtraDesc')}
               </p>
             </div>
             
@@ -1221,7 +1215,7 @@ export default function SettingsPage() {
                 transition: 'all 0.15s ease'
               }}
             >
-              <span>Order Tag Hardware</span>
+              <span>{t('dashSettings.plan.orderHardwareBtn')}</span>
               <ChevronRight size={16} />
             </button>
           </div>
@@ -1255,10 +1249,10 @@ export default function SettingsPage() {
                 <ShieldCheck size={30} />
               </div>
               <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#140d3a', margin: '0 0 6px' }}>
-                Set Up Two-Factor Auth
+                {t('dashSettings.twoFAModal.title')}
               </h2>
               <p style={{ fontSize: '0.84rem', color: '#64748b', margin: 0 }}>
-                Scan this QR code with Google Authenticator or Microsoft Authenticator app on your phone.
+                {t('dashSettings.twoFAModal.subtitle')}
               </p>
             </div>
 
@@ -1276,7 +1270,7 @@ export default function SettingsPage() {
                 maxWidth: '200px',
                 boxShadow: '0 4px 16px rgba(88, 43, 232, 0.06)'
               }}>
-                <img src={qrCodeUrl} alt="2FA QR Code" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '8px' }} />
+                <img src={qrCodeUrl} alt={t('dashSettings.twoFAModal.qrAlt')} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '8px' }} />
               </div>
             )}
 
@@ -1293,7 +1287,7 @@ export default function SettingsPage() {
                 marginBottom: '18px'
               }}>
                 <div>
-                  <span style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'block', fontWeight: 700 }}>MANUAL SECRET KEY</span>
+                  <span style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'block', fontWeight: 700 }}>{t('dashSettings.twoFAModal.manualKeyLabel')}</span>
                   <code style={{ fontSize: '0.82rem', fontWeight: 800, color: '#334155' }}>{secretCode}</code>
                 </div>
                 <button
@@ -1312,10 +1306,10 @@ export default function SettingsPage() {
                     fontSize: '0.74rem',
                     fontWeight: 700
                   }}
-                  title="Copy secret key"
+                  title={t('dashSettings.twoFAModal.copySecretTitle')}
                 >
                   {copiedSecret ? <Check size={14} /> : <Copy size={14} />}
-                  <span>{copiedSecret ? 'Copied' : 'Copy'}</span>
+                  <span>{copiedSecret ? t('dashSettings.twoFAModal.copied') : t('dashSettings.twoFAModal.copy')}</span>
                 </button>
               </div>
             )}
@@ -1330,7 +1324,7 @@ export default function SettingsPage() {
             <form onSubmit={handleVerify2FA}>
               <div style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px', textAlign: 'center' }}>
-                  Enter 6-Digit Authenticator Code:
+                  {t('dashSettings.twoFAModal.enterCodeLabel')}
                 </label>
                 <input
                   type="text"
@@ -1372,7 +1366,7 @@ export default function SettingsPage() {
                     cursor: 'pointer'
                   }}
                 >
-                  Cancel
+                  {t('dashSettings.twoFAModal.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -1395,7 +1389,7 @@ export default function SettingsPage() {
                   }}
                 >
                   {twoFALoading && <Loader2 size={16} className="animate-spin" />}
-                  <span>Verify & Enable</span>
+                  <span>{t('dashSettings.twoFAModal.verifyEnableBtn')}</span>
                 </button>
               </div>
             </form>
@@ -1435,14 +1429,22 @@ export default function SettingsPage() {
                   <PackageCheck size={34} />
                 </div>
                 <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#140d3a', margin: '0 0 8px' }}>
-                  Hardware Request Confirmed!
+                  {t('dashSettings.orderModal.confirmedTitle')}
                 </h3>
                 <p style={{ fontSize: '0.86rem', color: '#64748b', maxWidth: '380px', margin: '0 auto 20px', lineHeight: 1.5 }}>
-                  Your order for <strong>{quantity}x {selectedHardware === 'wristband' ? 'Silicone Safety Wristband' : selectedHardware === 'backpack' ? 'Backpack Charm Tag' : 'Shoe Anchor Tag'}</strong> ({selectedColor}) has been scheduled for priority dispatch.
+                  <Trans
+                    i18nKey="dashSettings.orderModal.confirmedDesc"
+                    values={{
+                      quantity,
+                      hardware: selectedHardware === 'wristband' ? t('dashSettings.orderModal.hwWristbandFull') : selectedHardware === 'backpack' ? t('dashSettings.orderModal.hwBackpackFull') : t('dashSettings.orderModal.hwShoeFull'),
+                      color: t(`dashSettings.orderModal.colors.${selectedColor}`, { defaultValue: selectedColor })
+                    }}
+                    components={{ strong: <strong /> }}
+                  />
                 </p>
                 <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '10px 16px', display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: '#334155', fontWeight: 700, marginBottom: '22px' }}>
                   <Truck size={15} style={{ color: '#582be8' }} />
-                  <span>Tracking ID: #{trackingId} • Arriving in 2–3 Days</span>
+                  <span>{t('dashSettings.orderModal.trackingEta', { trackingId })}</span>
                 </div>
                 <div>
                   <button
@@ -1463,7 +1465,7 @@ export default function SettingsPage() {
                       cursor: 'pointer'
                     }}
                   >
-                    Done & Return to Settings
+                    {t('dashSettings.orderModal.doneBtn')}
                   </button>
                 </div>
               </div>
@@ -1476,10 +1478,10 @@ export default function SettingsPage() {
                     </div>
                     <div>
                       <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#140d3a', margin: '0 0 2px' }}>
-                        Order Hardware Tags
+                        {t('dashSettings.orderModal.title')}
                       </h3>
                       <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                        Official IP68 waterproof NFC & Laser QR safety wearables
+                        {t('dashSettings.orderModal.subtitle')}
                       </span>
                     </div>
                   </div>
@@ -1495,13 +1497,13 @@ export default function SettingsPage() {
                 {/* 1. Device Type Selector */}
                 <div style={{ marginBottom: '20px' }}>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '10px' }}>
-                    1. Select Wearable Form Factor:
+                    {t('dashSettings.orderModal.step1Label')}
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                     {[
-                      { id: 'wristband', name: 'Silicone Band', price: '$8.99', badge: 'Most Popular', desc: 'Skin-soft & waterproof' },
-                      { id: 'backpack', name: 'Backpack Clip', price: '$6.99', badge: 'Durable', desc: 'Metal ring carabiner' },
-                      { id: 'shoe', name: 'Shoe Tag', price: '$5.49', badge: 'Active Toddler', desc: 'Lace anchor clip' }
+                      { id: 'wristband', name: t('dashSettings.orderModal.hwWristbandName'), price: '$8.99', badge: t('dashSettings.orderModal.hwWristbandBadge'), desc: t('dashSettings.orderModal.hwWristbandDesc') },
+                      { id: 'backpack', name: t('dashSettings.orderModal.hwBackpackName'), price: '$6.99', badge: t('dashSettings.orderModal.hwBackpackBadge'), desc: t('dashSettings.orderModal.hwBackpackDesc') },
+                      { id: 'shoe', name: t('dashSettings.orderModal.hwShoeName'), price: '$5.49', badge: t('dashSettings.orderModal.hwShoeBadge'), desc: t('dashSettings.orderModal.hwShoeDesc') }
                     ].map((item) => {
                       const isSelected = selectedHardware === item.id;
                       return (
@@ -1534,7 +1536,7 @@ export default function SettingsPage() {
                 {/* 2. Color Choice */}
                 <div style={{ marginBottom: '20px' }}>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                    2. Choose Child Color Theme:
+                    {t('dashSettings.orderModal.step2Label')}
                   </label>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                     {[
@@ -1564,7 +1566,7 @@ export default function SettingsPage() {
                           }}
                         >
                           <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: c.color }} />
-                          <span>{c.name}</span>
+                          <span>{t(`dashSettings.orderModal.colors.${c.name}`, { defaultValue: c.name })}</span>
                         </button>
                       );
                     })}
@@ -1583,7 +1585,7 @@ export default function SettingsPage() {
                   marginBottom: '22px'
                 }}>
                   <div>
-                    <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>Quantity</span>
+                    <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>{t('dashSettings.orderModal.quantityLabel')}</span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px' }}>
                       <button
                         type="button"
@@ -1604,11 +1606,11 @@ export default function SettingsPage() {
                   </div>
 
                   <div style={{ textAlign: 'right' }}>
-                    <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>Estimated Total</span>
+                    <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>{t('dashSettings.orderModal.estimatedTotalLabel')}</span>
                     <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#140d3a', marginTop: '2px' }}>
                       {'$' + (quantity * (selectedHardware === 'wristband' ? 8.99 : selectedHardware === 'backpack' ? 6.99 : 5.49)).toFixed(2)}
                     </div>
-                    <span style={{ fontSize: '0.7rem', color: '#0ea76b', fontWeight: 700 }}>Free Caregiver Shipping</span>
+                    <span style={{ fontSize: '0.7rem', color: '#0ea76b', fontWeight: 700 }}>{t('dashSettings.orderModal.freeShipping')}</span>
                   </div>
                 </div>
 
@@ -1629,7 +1631,7 @@ export default function SettingsPage() {
                       cursor: 'pointer'
                     }}
                   >
-                    Cancel
+                    {t('dashSettings.orderModal.cancel')}
                   </button>
                   <button
                     type="button"
@@ -1664,12 +1666,12 @@ export default function SettingsPage() {
                     {orderLoading ? (
                       <>
                         <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
-                        <span>Processing Order...</span>
+                        <span>{t('dashSettings.orderModal.processingOrder')}</span>
                       </>
                     ) : (
                       <>
                         <ShoppingBag size={16} />
-                        <span>Confirm Hardware Order</span>
+                        <span>{t('dashSettings.orderModal.confirmOrderBtn')}</span>
                       </>
                     )}
                   </button>
@@ -1702,8 +1704,8 @@ export default function SettingsPage() {
         }}>
           <PackageCheck size={18} style={{ color: '#4ade80' }} />
           <div>
-            <div style={{ fontWeight: 800 }}>Order Placed Successfully!</div>
-            <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '2px' }}>Tracking ID: #{trackingId} • Check your email for details</div>
+            <div style={{ fontWeight: 800 }}>{t('dashSettings.orderModal.toastTitle')}</div>
+            <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '2px' }}>{t('dashSettings.orderModal.toastSubtitle', { trackingId })}</div>
           </div>
         </div>
       )}

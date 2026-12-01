@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import { 
   X, 
   Copy, 
@@ -20,11 +21,13 @@ interface TagQrModalProps {
 
 export default function TagQrModal({
   tag,
-  childName = 'Child',
+  childName,
   childAvatar = '👧',
   onClose,
   onSimulateScan
 }: TagQrModalProps) {
+  const { t } = useTranslation();
+  const displayChildName = childName || t('dashTags.qrModal.defaultChild');
   const [copiedLink, setCopiedLink] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
@@ -51,7 +54,7 @@ export default function TagQrModal({
         className="modal-content-card tag-qr-modal-card" 
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="modal-close-btn" onClick={onClose} aria-label="Close modal">
+        <button className="modal-close-btn" onClick={onClose} aria-label={t('dashTags.qrModal.closeAria')}>
           <X size={18} />
         </button>
 
@@ -59,11 +62,15 @@ export default function TagQrModal({
         <div className="tag-qr-modal-header">
           <div className="tag-qr-tech-badge">
             <Radio size={14} className="nfc-pulse-anim" />
-            <span>Passive NFC (13.56MHz) + Instant QR</span>
+            <span>{t('dashTags.qrModal.techBadge')}</span>
           </div>
-          <h2 className="tag-qr-title">Physical Smart Tag #{tag.id}</h2>
+          <h2 className="tag-qr-title">{t('dashTags.qrModal.title', { id: tag.id })}</h2>
           <p className="tag-qr-subtitle">
-            Linked to <strong>{childAvatar} {childName}</strong> • {tag.type}
+            <Trans
+              i18nKey="dashTags.qrModal.linkedTo"
+              values={{ avatar: childAvatar, name: displayChildName, type: tag.type }}
+              components={{ strong: <strong /> }}
+            />
           </p>
         </div>
 
@@ -166,22 +173,22 @@ export default function TagQrModal({
 
           <div className="tag-qr-footer-hint">
             <Radio size={14} style={{ color: colorTheme.accent }} />
-            <span>NFC Tap: Hold phone within 2 cm • QR: Point camera</span>
+            <span>{t('dashTags.qrModal.footerHint')}</span>
           </div>
         </div>
 
         {/* Hardware & Spec Pills */}
         <div className="tag-qr-spec-pills">
           <div className="tag-spec-item">
-            <span className="tag-spec-label">Tag Code</span>
+            <span className="tag-spec-label">{t('dashTags.qrModal.tagCodeLabel')}</span>
             <span className="tag-spec-value tag-code-mono">{tag.id}</span>
           </div>
           <div className="tag-spec-item">
-            <span className="tag-spec-label">Material</span>
+            <span className="tag-spec-label">{t('dashTags.qrModal.materialLabel')}</span>
             <span className="tag-spec-value">{formFactor.material}</span>
           </div>
           <div className="tag-spec-item">
-            <span className="tag-spec-label">Protection</span>
+            <span className="tag-spec-label">{t('dashTags.qrModal.protectionLabel')}</span>
             <span className="tag-spec-value">{formFactor.durability}</span>
           </div>
         </div>
@@ -192,10 +199,10 @@ export default function TagQrModal({
           <button 
             className="btn-secondary tag-qr-copy-btn" 
             onClick={handleCopyLink}
-            title="Copy Public Scan Link"
+            title={t('dashTags.qrModal.copyLinkTitle')}
           >
             {copiedLink ? <Check size={14} className="green" /> : <Copy size={14} />}
-            <span>{copiedLink ? 'Copied URL!' : 'Copy Link'}</span>
+            <span>{copiedLink ? t('dashTags.qrModal.copiedUrl') : t('dashTags.qrModal.copyLink')}</span>
           </button>
         </div>
 
@@ -209,7 +216,7 @@ export default function TagQrModal({
             }}
           >
             <ExternalLink size={15} />
-            <span>Simulate Finder Scan</span>
+            <span>{t('dashTags.qrModal.simulateBtn')}</span>
           </button>
 
           <button 
@@ -217,7 +224,7 @@ export default function TagQrModal({
             onClick={handleDownload}
           >
             {downloadSuccess ? <Check size={15} className="green" /> : <Download size={15} />}
-            <span>{downloadSuccess ? 'Downloaded Tag Label!' : 'Download Printable Label'}</span>
+            <span>{downloadSuccess ? t('dashTags.qrModal.downloadedLabel') : t('dashTags.qrModal.downloadLabel')}</span>
           </button>
         </div>
       </div>
