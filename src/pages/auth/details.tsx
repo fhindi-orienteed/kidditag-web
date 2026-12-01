@@ -1,6 +1,9 @@
 import { MapPin, Shield, ShieldCheck, Smartphone } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export default function LoginPageDetails() {
+  const { t } = useTranslation();
+
   return (
     <div className="login-showcase-panel">
       <div className="showcase-glow-orb"></div>
@@ -15,17 +18,12 @@ export default function LoginPageDetails() {
           }}
         >
           <ShieldCheck size={14} />
-          <span>24/7 ACTIVE CHILD SAFEGUARD</span>
+          <span>{t("auth.showcasePill")}</span>
         </div>
 
-        <h2 className="showcase-title">
-          Smart safety tags that keep you connected, anywhere kids roam.
-        </h2>
+        <h2 className="showcase-title">{t("auth.showcaseTitle")}</h2>
 
-        <p className="showcase-desc">
-          Log into your dashboard to update allergy instructions, review scan
-          GPS coordinates, and add emergency phone contacts in real time.
-        </p>
+        <p className="showcase-desc">{t("auth.showcaseDesc")}</p>
 
         {/* Feature Pill Highlights */}
         <div className="showcase-features-list">
@@ -34,11 +32,8 @@ export default function LoginPageDetails() {
               <MapPin size={18} />
             </div>
             <div>
-              <h4>Instant GPS Scan Alerts</h4>
-              <p>
-                Receive SMS & Google Maps link the second someone scans your
-                tag.
-              </p>
+              <h4>{t("auth.feat1Title")}</h4>
+              <p>{t("auth.feat1Desc")}</p>
             </div>
           </div>
 
@@ -47,11 +42,8 @@ export default function LoginPageDetails() {
               <Shield size={18} />
             </div>
             <div>
-              <h4>Private Proxy Calling</h4>
-              <p>
-                Good Samaritans can reach you with 1 click without seeing your
-                private cell.
-              </p>
+              <h4>{t("auth.feat2Title")}</h4>
+              <p>{t("auth.feat2Desc")}</p>
             </div>
           </div>
 
@@ -60,18 +52,16 @@ export default function LoginPageDetails() {
               <Smartphone size={18} />
             </div>
             <div>
-              <h4>Zero Apps Required for Finders</h4>
-              <p>Works natively on every iOS and Android smartphone camera.</p>
+              <h4>{t("auth.feat3Title")}</h4>
+              <p>{t("auth.feat3Desc")}</p>
             </div>
           </div>
         </div>
 
         {/* Live Scan Notification Card preview */}
         <div className="showcase-preview-pill">
-          <p className="showcase-preview-title">Live Safety Shield Active:</p>
-          <p className="showcase-preview-desc">
-            Over 12,000 children protected today
-          </p>
+          <p className="showcase-preview-title">{t("auth.previewTitle")}</p>
+          <p className="showcase-preview-desc">{t("auth.previewDesc")}</p>
         </div>
       </div>
     </div>

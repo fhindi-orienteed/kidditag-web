@@ -1,100 +1,85 @@
-import { FileText, ArrowLeft, Shield, AlertTriangle } from 'lucide-react';
+import { FileText, ArrowLeft, ArrowRight, Shield, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function TermsPage() {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
+  const s2List = t('terms.s2List', { returnObjects: true }) as string[];
+
   return (
     <div className="content-page-wrapper">
       <div className="container">
-        {/* Breadcrumb Header */}
         <div className="content-page-header">
-          <Link to="/" className="back-link">
-            <ArrowLeft size={16} />
-            <span>Back to Home</span>
-          </Link>
+          <div>
+            <Link to="/" className="back-link">
+              {isArabic ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
+              <span>{t('terms.backToHome')}</span>
+            </Link>
+          </div>
 
           <div className="section-pill purple" style={{ marginTop: 12, marginBottom: 12 }}>
             <FileText size={14} />
-            <span>LEGAL AGREEMENT & SERVICE POLICIES</span>
+            <span>{t('terms.pill')}</span>
           </div>
 
-          <h1 className="content-page-title">Terms of Service</h1>
-          <p className="content-page-subtitle">
-            Please read these terms carefully before purchasing physical KiddieTag products or activating your caregiver account. By using KiddieTag, you agree to be bound by these policies.
-          </p>
+          <h1 className="content-page-title">{t('terms.title')}</h1>
+          <p className="content-page-subtitle">{t('terms.subtitle')}</p>
           <div className="content-page-meta">
-            <span>Last Updated: October 1, 2026</span>
+            <span>{t('terms.lastUpdated')}</span>
             <span>•</span>
-            <span>Applies to all Web & Mobile Services</span>
+            <span>{t('terms.appliesTo')}</span>
           </div>
         </div>
 
-        {/* Highlight Alert Box */}
         <div className="terms-notice-card">
           <div className="terms-notice-icon">
             <AlertTriangle size={24} />
           </div>
           <div>
-            <h4>Emergency Medical & 911 Notice</h4>
-            <p>
-              KiddieTag provides rapid communication facilitation between lost children finders and caregivers. 
-              <strong> KiddieTag is not a substitute for municipal emergency services.</strong> In life-threatening emergencies, finders and caregivers should always dial 911 immediately.
-            </p>
+            <h4>{t('terms.noticeTitle')}</h4>
+            <p dangerouslySetInnerHTML={{ __html: t('terms.noticeBody') }} />
           </div>
         </div>
 
-        {/* Detailed Sections Card */}
         <div className="legal-article-card">
           <section className="legal-section">
-            <h2>1. Service Overview</h2>
-            <p>
-              KiddieTag Technologies Inc. ("KiddieTag", "we", "us") manufactures passive QR & NFC identification wristbands, badges, and labels, alongside hosting dynamic cloud emergency caregiver profiles.
-            </p>
+            <h2>{t('terms.s1Title')}</h2>
+            <p>{t('terms.s1Body')}</p>
           </section>
 
           <section className="legal-section">
-            <h2>2. Caregiver Responsibilities</h2>
-            <p>
-              By registering a physical tag, you represent and warrant that:
-            </p>
+            <h2>{t('terms.s2Title')}</h2>
+            <p>{t('terms.s2Intro')}</p>
             <ul>
-              <li>You are the parent, legal guardian, or authorized educator/caregiver of the child linked to the tag.</li>
-              <li>Emergency contact numbers entered into the portal are accurate, active, and monitored.</li>
-              <li>Medical allergies, medications, and protocol notes entered are truthful and up to date.</li>
+              {Array.isArray(s2List) && s2List.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
             </ul>
           </section>
 
           <section className="legal-section">
-            <h2>3. Lifetime Hosting & Family Care Memberships</h2>
-            <p>
-              <strong>Free Lifetime Hosting:</strong> All physical tags purchased include lifetime web profile hosting, allowing anyone scanning the QR code to view designated emergency numbers without an app.
-            </p>
-            <p>
-              <strong>Family Care Membership:</strong> Optional premium subscriptions ($1.99/mo or $19.99/yr) add automated SMS dispatcher pings, Google Maps GPS coordinate relay, safe phone number masking proxy, and free replacement tags. You may cancel at any time with no penalties.
-            </p>
+            <h2>{t('terms.s3Title')}</h2>
+            <p dangerouslySetInnerHTML={{ __html: t('terms.s3Body1') }} />
+            <p dangerouslySetInnerHTML={{ __html: t('terms.s3Body2') }} />
           </section>
 
           <section className="legal-section">
-            <h2>4. Physical Tag Warranty & 30-Day Guarantee</h2>
-            <p>
-              All silicone wristbands and stainless badges come with a 30-day money-back guarantee. If a tag is damaged due to normal playground rough-and-tumble wear within the first year, active Family Care members receive a free replacement tag upon request.
-            </p>
+            <h2>{t('terms.s4Title')}</h2>
+            <p>{t('terms.s4Body')}</p>
           </section>
 
           <section className="legal-section">
-            <h2>5. Limitation of Liability</h2>
-            <p>
-              While KiddieTag provides high-availability cloud servers (99.98% uptime) and encrypted telecommunication proxies, KiddieTag cannot guarantee third-party mobile carrier cellular reception, finder GPS device accuracy, or smartphone battery conditions during emergency incidents.
-            </p>
+            <h2>{t('terms.s5Title')}</h2>
+            <p>{t('terms.s5Body')}</p>
           </section>
 
           <section className="legal-section">
-            <h2>6. Questions Regarding Terms</h2>
-            <p>
-              For legal questions, school district licensing contracts, or compliance documentation, contact:
-            </p>
+            <h2>{t('terms.s6Title')}</h2>
+            <p>{t('terms.s6Body')}</p>
             <div className="contact-callout-box">
               <Shield size={18} />
-              <span>Legal Dept: <strong>legal@kidditag.com</strong> • KiddieTag Technologies Inc.</span>
+              <span dangerouslySetInnerHTML={{ __html: t('terms.s6Email') }} />
             </div>
           </section>
         </div>

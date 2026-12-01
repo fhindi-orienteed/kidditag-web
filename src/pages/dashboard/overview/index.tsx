@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   Tag, 
   Clock, 
@@ -23,6 +24,7 @@ interface OverviewPageProps {
 }
 
 export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { children, loading: childrenLoading, updateChild } = useChildren();
   const { tags } = useTags();
@@ -75,7 +77,7 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err: any) {
-      alert(err.message || 'Failed to update medical details');
+      alert(err.message || t('dashOverview.failedUpdateMedical'));
     } finally {
       setSavingMedical(false);
     }
@@ -89,7 +91,7 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 350, gap: 10, color: 'var(--text-muted)' }}>
         <Loader2 size={24} className="spin" />
-        <span>Loading Caregiver Overview...</span>
+        <span>{t('dashOverview.loading')}</span>
       </div>
     );
   }
@@ -100,7 +102,7 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
       {children.length > 0 && (
         <div style={{ marginBottom: 20 }}>
           <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
-            Viewing overview for child:
+            {t('dashOverview.viewingForChild')}
           </label>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {children.map(child => (
@@ -131,44 +133,44 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
       <div className="dash-stat-grid">
         <div className="dash-metric-card">
           <div className="dash-metric-header">
-            <span className="dash-metric-label">Active Linked Tags</span>
+            <span className="dash-metric-label">{t('dashOverview.activeLinkedTags')}</span>
             <Tag size={18} className="dash-metric-icon purple" />
           </div>
           <div className="dash-metric-value">{childTags.length}</div>
-          <div className="dash-metric-sub green">✓ Synced to Live Profile</div>
+          <div className="dash-metric-sub green">{t('dashOverview.syncedToProfile')}</div>
         </div>
 
         <div className="dash-metric-card">
           <div className="dash-metric-header">
-            <span className="dash-metric-label">Total Scans Logged</span>
+            <span className="dash-metric-label">{t('dashOverview.totalScansLogged')}</span>
             <Clock size={18} className="dash-metric-icon blue" />
           </div>
           <div className="dash-metric-value">{scans.length}</div>
           <div className="dash-metric-sub">
-            {latestScan ? `Last: ${latestScan.locationName || 'GPS Ping'}` : 'No scans logged yet'}
+            {latestScan ? t('dashOverview.lastScan', { location: latestScan.locationName || t('dashOverview.gpsPing') }) : t('dashOverview.noScansYet')}
           </div>
         </div>
 
         <div className="dash-metric-card">
           <div className="dash-metric-header">
-            <span className="dash-metric-label">Emergency Contacts</span>
+            <span className="dash-metric-label">{t('dashOverview.emergencyContacts')}</span>
             <Users size={18} className="dash-metric-icon green" />
           </div>
           <div className="dash-metric-value" style={{ color: 'var(--accent-green)', fontSize: '1.4rem' }}>
-            {contacts.length} Registered
+            {t('dashOverview.registeredCount', { count: contacts.length })}
           </div>
-          <div className="dash-metric-sub">Direct phone reachability</div>
+          <div className="dash-metric-sub">{t('dashOverview.directReachability')}</div>
         </div>
 
         <div className="dash-metric-card">
           <div className="dash-metric-header">
-            <span className="dash-metric-label">Medical Safeguard</span>
+            <span className="dash-metric-label">{t('dashOverview.medicalSafeguard')}</span>
             <HeartPulse size={18} className="dash-metric-icon violet" />
           </div>
           <div className="dash-metric-value" style={{ fontSize: '1.4rem' }}>
-            {selectedChild?.allergies || selectedChild?.medicalInfo ? 'Active' : 'Pending'}
+            {selectedChild?.allergies || selectedChild?.medicalInfo ? t('dashOverview.statusActive') : t('dashOverview.statusPending')}
           </div>
-          <div className="dash-metric-sub green">Visible upon NFC / QR scan</div>
+          <div className="dash-metric-sub green">{t('dashOverview.visibleUponScan')}</div>
         </div>
       </div>
 
@@ -180,22 +182,22 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
           <div className="dash-card">
             <div className="dash-card-header">
               <div>
-                <h2 className="dash-card-title">Live Scan Location</h2>
-                <p className="dash-card-sub">GPS coordinates sent instantly upon tag scan.</p>
+                <h2 className="dash-card-title">{t('dashOverview.liveScanLocation')}</h2>
+                <p className="dash-card-sub">{t('dashOverview.liveScanSub')}</p>
               </div>
               <button 
                 className="btn-secondary"
                 style={{ padding: '6px 14px', fontSize: '0.8rem' }}
                 onClick={() => navigate('/dashboard/map')}
               >
-                Full Map View
+                {t('dashOverview.fullMapView')}
               </button>
             </div>
 
             {latestScan ? (
               <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', height: 200, background: '#f8fafc', border: '1px solid var(--border-light)' }}>
                 <iframe
-                  title="Overview Map Preview"
+                  title={t('dashOverview.mapPreviewTitle')}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
@@ -203,7 +205,7 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
                   src={`https://www.openstreetmap.org/export/embed.html?bbox=${latestScan.longitude - 0.006}%2C${latestScan.latitude - 0.004}%2C${latestScan.longitude + 0.006}%2C${latestScan.latitude + 0.004}&layer=mapnik&marker=${latestScan.latitude}%2C${latestScan.longitude}`}
                 />
                 <div style={{ position: 'absolute', bottom: 8, left: 8, background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(4px)', padding: '4px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600 }}>
-                  📍 {latestScan.locationName || 'GPS Location'}
+                  📍 {latestScan.locationName || t('dashOverview.gpsLocation')}
                 </div>
               </div>
             ) : (
@@ -214,7 +216,7 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
                     <MapPin size={18} />
                   </div>
                   <span className="map-label-tag">
-                    Radar Active · Waiting for tag scans
+                    {t('dashOverview.radarWaiting')}
                   </span>
                 </div>
               </div>
@@ -222,8 +224,8 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
 
             <div className="dash-map-footer">
               <div className="dash-map-meta">
-                <span>Location: <strong>{latestScan?.locationName || 'No recent scans'}</strong></span>
-                {latestScan && <span> • Time: {new Date(latestScan.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
+                <span>{t('dashOverview.locationLabel')} <strong>{latestScan?.locationName || t('dashOverview.noRecentScans')}</strong></span>
+                {latestScan && <span> • {t('dashOverview.timeLabel')} {new Date(latestScan.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
               </div>
             </div>
           </div>
@@ -232,8 +234,8 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
           <div className="dash-card">
             <div className="dash-card-header">
               <div>
-                <h2 className="dash-card-title">Registered Physical Tags</h2>
-                <p className="dash-card-sub">Wristbands and badges linked to {selectedChild?.name || 'this child'}.</p>
+                <h2 className="dash-card-title">{t('dashOverview.registeredTagsTitle')}</h2>
+                <p className="dash-card-sub">{t('dashOverview.registeredTagsSub', { name: selectedChild?.name || t('dashOverview.thisChild') })}</p>
               </div>
               <button 
                 className="btn-primary"
@@ -241,14 +243,14 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
                 onClick={() => onOpenActivation?.()}
               >
                 <Plus size={14} />
-                <span>Add Tag</span>
+                <span>{t('dashOverview.addTag')}</span>
               </button>
             </div>
 
             <div className="dash-tag-list">
               {childTags.length === 0 ? (
                 <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                  No physical tags linked to {selectedChild?.name || 'this child'} yet.
+                  {t('dashOverview.noTagsYet', { name: selectedChild?.name || t('dashOverview.thisChild') })}
                 </div>
               ) : (
                 childTags.map((tag) => (
@@ -259,13 +261,13 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
                       </div>
                       <div>
                         <div className="dash-tag-name-row">
-                          <strong>Tag {tag.tagCode}</strong>
+                          <strong>{t('dashOverview.tagLabel', { code: tag.tagCode })}</strong>
                           <span className="badge-save" style={{ fontSize: '0.68rem', padding: '2px 8px' }}>
-                            {tag.isActive ? 'Active' : 'Inactive'}
+                            {tag.isActive ? t('dashOverview.tagActive') : t('dashOverview.tagInactive')}
                           </span>
                         </div>
                         <div className="dash-tag-id-sub">
-                          Code: <code>{tag.tagCode}</code> · Linked to {selectedChild?.name}
+                          {t('dashOverview.codeLabel')} <code>{tag.tagCode}</code> · {t('dashOverview.linkedTo', { name: selectedChild?.name })}
                         </div>
                       </div>
                     </div>
@@ -279,7 +281,7 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
                         style={{ padding: '6px 12px', fontSize: '0.78rem', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}
                       >
                         <ExternalLink size={13} />
-                        <span>View Scan</span>
+                        <span>{t('dashOverview.viewScan')}</span>
                       </a>
                     </div>
                   </div>
@@ -295,44 +297,44 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
           <div className="dash-card">
             <div className="dash-card-header">
               <div>
-                <h2 className="dash-card-title">Vital Medical & Allergy Alert</h2>
-                <p className="dash-card-sub">Instantly visible to anyone who scans the tag.</p>
+                <h2 className="dash-card-title">{t('dashOverview.vitalMedicalTitle')}</h2>
+                <p className="dash-card-sub">{t('dashOverview.vitalMedicalSub')}</p>
               </div>
             </div>
 
             <form onSubmit={handleSaveMedical}>
               <div style={{ marginBottom: 10 }}>
                 <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>
-                  Known Allergies:
+                  {t('dashOverview.knownAllergiesLabel')}
                 </label>
                 <input
                   type="text"
                   value={allergiesNotes}
                   onChange={(e) => setAllergiesNotes(e.target.value)}
-                  placeholder="e.g. Severe Lactose, Peanuts"
+                  placeholder={t('dashOverview.allergiesPlaceholder')}
                   style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1.5px solid var(--border-light)', fontSize: '0.86rem', outline: 'none' }}
                 />
               </div>
 
               <div style={{ marginBottom: 12 }}>
                 <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>
-                  Medical Conditions & Emergency Instructions:
+                  {t('dashOverview.medicalInstructionsLabel')}
                 </label>
                 <textarea 
                   value={medicalNotes}
                   onChange={(e) => setMedicalNotes(e.target.value)}
                   rows={3}
-                  placeholder="e.g. Inhaler in backpack, Blood Type O+"
+                  placeholder={t('dashOverview.medicalPlaceholder')}
                   className="dash-textarea"
                 />
               </div>
 
               <div className="dash-textarea-footer">
                 <span className="dash-saved-indicator">
-                  {savedSuccess ? '✓ Saved to child cloud profile!' : '🔒 Real-time emergency protocol'}
+                  {savedSuccess ? t('dashOverview.savedToCloud') : t('dashOverview.realtimeProtocol')}
                 </span>
                 <button type="submit" className="btn-primary" style={{ padding: '7px 16px', fontSize: '0.82rem' }} disabled={savingMedical}>
-                  {savingMedical ? 'Saving...' : 'Save Protocol'}
+                  {savingMedical ? t('dashOverview.saving') : t('dashOverview.saveProtocol')}
                 </button>
               </div>
             </form>
@@ -342,22 +344,22 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
           <div className="dash-card">
             <div className="dash-card-header">
               <div>
-                <h2 className="dash-card-title">Emergency Contacts</h2>
-                <p className="dash-card-sub">Reachable immediately when tag is scanned.</p>
+                <h2 className="dash-card-title">{t('dashOverview.emergencyContacts')}</h2>
+                <p className="dash-card-sub">{t('dashOverview.emergencyContactsSub')}</p>
               </div>
               <button 
                 className="btn-secondary"
                 style={{ padding: '6px 12px', fontSize: '0.78rem' }}
                 onClick={() => navigate('/dashboard/contacts')}
               >
-                Manage
+                {t('dashOverview.manage')}
               </button>
             </div>
 
             <div className="dash-contact-list">
               {contacts.length === 0 ? (
                 <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-                  No emergency contacts registered yet.
+                  {t('dashOverview.noContactsYet')}
                 </div>
               ) : (
                 contacts.slice(0, 3).map((contact) => (
@@ -373,7 +375,7 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
                       href={`tel:${contact.phoneNumber}`}
                       className="dash-call-test-btn"
                       style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                      title="Direct call"
+                      title={t('dashOverview.directCallTitle')}
                     >
                       <PhoneCall size={14} />
                     </a>

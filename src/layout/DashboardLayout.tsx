@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { DashboardContextType } from '../pages/dashboard/context';
 import { initialChildrenData } from '../pages/dashboard/mockData';
 import type { ChildProfile } from '../types';
@@ -37,6 +38,7 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
   const [searchQuery, setSearchQuery] = useState('');
   const [acknowledgedAlert, setAcknowledgedAlert] = useState(false);
   const { children } = useChildren();
+  const { t } = useTranslation();
   const firstChild = children.length > 0 ? children[0] : null;
   const { scans } = useScans(firstChild?.id);
   const latestScan = scans.length > 0 ? scans[0] : null;
@@ -97,7 +99,7 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
               <div className="dash-alert-strip-left">
                 <Radio size={20} className="dash-alert-pulse-icon" />
                 <div>
-                  <strong>Live Tag Scan:</strong> {firstChild?.name || 'Your child'}'s tag (<code>{latestScan.tagCode}</code>) was scanned at <strong>{latestScan.locationName || 'Live GPS Coordinates'}</strong> ({new Date(latestScan.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}).
+                  <strong>{t('dashboard.liveTagScan')}</strong> {firstChild?.name || 'Your child'} (<code>{latestScan.tagCode}</code>) {t('dashboard.wasScannedAt')} <strong>{latestScan.locationName || 'Live GPS Coordinates'}</strong> ({new Date(latestScan.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}).
                 </div>
               </div>
               <div className="dash-alert-strip-actions">
@@ -107,13 +109,13 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
                   onClick={() => navigate('/dashboard/map')}
                 >
                   <MapPin size={14} />
-                  <span>View on Map</span>
+                  <span>{t('dashboard.viewOnMap')}</span>
                 </button>
                 <button
                   className="dash-alert-dismiss"
                   onClick={() => setAcknowledgedAlert(true)}
                 >
-                  Acknowledge
+                  {t('dashboard.acknowledge')}
                 </button>
               </div>
             </div>

@@ -1,7 +1,11 @@
-import { ShieldCheck, Lock, UserCheck, EyeOff, ArrowLeft, Mail } from 'lucide-react';
+import { ShieldCheck, Lock, UserCheck, EyeOff, ArrowLeft, ArrowRight, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function SafeguardPage() {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
+
   return (
     <div className="content-page-wrapper">
       <div className="container">
@@ -9,24 +13,22 @@ export default function SafeguardPage() {
         <div className="content-page-header">
           <div>
             <Link to="/" className="back-link">
-              <ArrowLeft size={16} />
-              <span>Back to Home</span>
+              {isArabic ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
+              <span>{t('safeguard.backToHome')}</span>
             </Link>
           </div>
 
           <div className="section-pill purple" style={{ marginTop: 14, marginBottom: 12 }}>
             <ShieldCheck size={14} />
-            <span>CHILD SAFETY & PROTECTION STANDARD</span>
+            <span>{t('safeguard.pill')}</span>
           </div>
 
-          <h1 className="content-page-title">Child Safeguard Protocol</h1>
-          <p className="content-page-subtitle">
-            At KiddieTag, child safety is not just a feature — it is our foundation. This protocol outlines the strict safeguards we enforce to protect children's identity, data, and physical wellbeing.
-          </p>
+          <h1 className="content-page-title">{t('safeguard.title')}</h1>
+          <p className="content-page-subtitle">{t('safeguard.subtitle')}</p>
           <div className="content-page-meta">
-            <span>Effective Date: November 2026</span>
+            <span>{t('safeguard.effectiveDate')}</span>
             <span>•</span>
-            <span>Protocol v1.0</span>
+            <span>{t('safeguard.protocolVersion')}</span>
           </div>
         </div>
 
@@ -36,74 +38,61 @@ export default function SafeguardPage() {
             <div className="pillar-icon-box purple">
               <EyeOff size={22} />
             </div>
-            <h3>Data Minimisation</h3>
-            <p>
-              Public scan pages reveal only emergency essentials — never home addresses, school names, or private family details.
-            </p>
+            <h3>{t('safeguard.pillar1Title')}</h3>
+            <p>{t('safeguard.pillar1Desc')}</p>
           </div>
 
           <div className="pillar-card">
             <div className="pillar-icon-box green">
               <Lock size={22} />
             </div>
-            <h3>End-to-End Encryption</h3>
-            <p>
-              All medical alerts, emergency contacts, and account credentials are encrypted with AES-256 and TLS 1.3 HTTPS.
-            </p>
+            <h3>{t('safeguard.pillar2Title')}</h3>
+            <p>{t('safeguard.pillar2Desc')}</p>
           </div>
 
           <div className="pillar-card">
             <div className="pillar-icon-box violet">
               <UserCheck size={22} />
             </div>
-            <h3>Verified Guardian Control</h3>
-            <p>
-              Only authenticated parents with optional Two-Factor Authentication (2FA) can edit or share access to a child profile.
-            </p>
+            <h3>{t('safeguard.pillar3Title')}</h3>
+            <p>{t('safeguard.pillar3Desc')}</p>
           </div>
 
           <div className="pillar-card">
             <div className="pillar-icon-box blue">
               <ShieldCheck size={22} />
             </div>
-            <h3>Anti-Scraping & Rate Limits</h3>
-            <p>
-              Strict IP rate limiting prevents automated scanning or enumeration attacks against tag codes.
-            </p>
+            <h3>{t('safeguard.pillar4Title')}</h3>
+            <p>{t('safeguard.pillar4Desc')}</p>
           </div>
         </div>
 
         {/* Detailed Protocol Sections */}
         <div className="legal-article-card">
           <section className="legal-section">
-            <h2>1. Minimal Emergency Exposure</h2>
-            <p>
-              When a lost child's tag is scanned, the public page displays strictly what is needed for an immediate reunion: first name, photo, critical allergy/medical warnings, and emergency contact buttons.
-            </p>
+            <h2>1. {t('safeguard.section1Title')}</h2>
+            <p>{t('safeguard.section1Body')}</p>
           </section>
 
           <section className="legal-section">
-            <h2>2. Rate Limiting & Abuse Prevention</h2>
-            <p>
-              All public tag scan endpoints are guarded by automated IP-based rate limiters (15 requests/minute). Any suspicious scanning pattern is automatically throttled and blocked.
-            </p>
+            <h2>2. {t('safeguard.section2Title')}</h2>
+            <p>{t('safeguard.section2Body')}</p>
           </section>
 
           <section className="legal-section">
-            <h2>3. Right to Instant Revocation & Deletion</h2>
-            <p>
-              Parents can deactivate a lost tag or permanently delete their child's profile with one click inside the Parent Dashboard. Associated data is purged immediately from active systems.
-            </p>
+            <h2>3. {t('safeguard.section3Title')}</h2>
+            <p>{t('safeguard.section3Body')}</p>
           </section>
 
           <section className="legal-section" style={{ borderBottom: 'none', paddingBottom: 0 }}>
-            <h2>4. Reporting a Safety Concern</h2>
-            <p>
-              If you ever observe misuse of a KiddieTag profile or suspect a child safety concern, contact our dedicated safety officer immediately:
-            </p>
-            <div style={{ marginTop: 16 }}>
+            <h2>4. {t('safeguard.reportTitle')}</h2>
+            <p>{t('safeguard.reportDesc')}</p>
+            <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span style={{ fontWeight: 600, color: '#111827', fontSize: '0.92rem' }}>
+                <strong>{t('safeguard.emergencyLabel')}</strong> {t('safeguard.emergencyValue')}
+              </span>
               <a
-                href="mailto:safety@kidditag.com"
+                href={`mailto:${t('safeguard.safetyEmail')}`}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -114,8 +103,18 @@ export default function SafeguardPage() {
                 }}
               >
                 <Mail size={16} />
-                <span>safety@kidditag.com</span>
+                <span>{t('safeguard.safetyEmailLabel')} {t('safeguard.safetyEmail')}</span>
               </a>
+              <div style={{ marginTop: 8 }}>
+                <Link
+                  to="/"
+                  className="btn btn-primary"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                >
+                  <span>{t('safeguard.backToHome')}</span>
+                  <ArrowRight size={16} />
+                </Link>
+              </div>
             </div>
           </section>
         </div>

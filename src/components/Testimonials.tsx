@@ -1,4 +1,5 @@
 import { Star, CheckCircle, Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface ReviewItem {
   quote: string;
@@ -9,45 +10,43 @@ interface ReviewItem {
 }
 
 export default function Testimonials() {
+  const { t } = useTranslation();
+
   const reviews: ReviewItem[] = [
     {
-      quote:
-        '“My 4-year-old wandered off in Disney World for 4 minutes. A kind family scanned his KiddieTag and called me instantly. Best peace of mind I ever spent.”',
-      author: 'Laura M.',
-      location: 'Orlando, FL',
-      tag: 'Verified Parent of 2',
-      initials: 'LM'
+      quote: t('testimonials.rev1Quote'),
+      author: t('testimonials.rev1Author'),
+      location: t('testimonials.rev1Loc'),
+      tag: t('testimonials.rev1Tag'),
+      initials: 'LM',
     },
     {
-      quote:
-        '“Our son has a severe nut allergy and non-verbal autism. Having his allergy & calm-down notes pop up when scanned gives our whole family immense relief.”',
-      author: 'David R.',
-      location: 'Denver, CO',
-      tag: 'Verified School Parent',
-      initials: 'DR'
+      quote: t('testimonials.rev2Quote'),
+      author: t('testimonials.rev2Author'),
+      location: t('testimonials.rev2Loc'),
+      tag: t('testimonials.rev2Tag'),
+      initials: 'DR',
     },
     {
-      quote:
-        '“The scan alerted me with the exact GPS pin on Google Maps within seconds of a staff member scanning his wristband at the airport. Worth every single penny!”',
-      author: 'Priya S.',
-      location: 'Chicago, IL',
-      tag: 'Verified Frequent Traveler',
-      initials: 'PS'
-    }
+      quote: t('testimonials.rev3Quote'),
+      author: t('testimonials.rev3Author'),
+      location: t('testimonials.rev3Loc'),
+      tag: t('testimonials.rev3Tag'),
+      initials: 'PS',
+    },
   ];
 
   return (
     <section className="testimonials-section" id="reviews">
       <div className="container">
-        {/* Header row */}
         <div className="testimonials-header-row">
           <div>
             <div className="section-pill purple">
               <Sparkles size={13} />
-              <span>PARENT REVIEWS</span>
+              <span>{t('testimonials.pill')}</span>
             </div>
             <h2 className="section-title" style={{ marginBottom: 0 }}>
-              What caring parents say
+              {t('testimonials.title')}
             </h2>
           </div>
 
@@ -57,11 +56,10 @@ export default function Testimonials() {
                 <Star key={i} size={18} fill="currentColor" stroke="none" />
               ))}
             </div>
-            <span><strong>4.9 / 5.0</strong> (over 3,420+ verified reviews)</span>
+            <span dangerouslySetInnerHTML={{ __html: t('testimonials.ratingText') }} />
           </div>
         </div>
 
-        {/* Testimonials Grid */}
         <div className="testimonials-grid">
           {reviews.map((rev, idx) => (
             <div key={idx} className="testimonial-card">

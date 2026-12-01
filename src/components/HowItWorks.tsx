@@ -1,11 +1,12 @@
-import { 
-  Tag, 
-  ShieldCheck, 
-  BellRing, 
-  ArrowRight, 
+import {
+  Tag,
+  ShieldCheck,
+  BellRing,
+  ArrowRight,
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface HowItWorksProps {
   onOpenActivation?: () => void;
@@ -21,49 +22,47 @@ interface StepItem {
 }
 
 export default function HowItWorks({ onOpenActivation }: HowItWorksProps) {
+  const { t } = useTranslation();
+
   const steps: StepItem[] = [
     {
-      step: 'STEP 01',
-      title: 'Get & customize tag',
-      desc: "Order pre-printed silicone wristbands, waterproof stickers, or stainless tags. Customize child's medical info, emergency contacts & allergy alerts. 100% free forever.",
-      linkText: 'Order now for $12 one-time',
+      step: t('howItWorks.step1.step'),
+      title: t('howItWorks.step1.title'),
+      desc: t('howItWorks.step1.desc'),
+      linkText: t('howItWorks.step1.link'),
       icon: Tag,
-      colorClass: 'purple'
+      colorClass: 'purple',
     },
     {
-      step: 'STEP 02',
-      title: 'Attach to clothes & gear',
-      desc: 'Attach durable silicone band, iron-on label, or keychain tag onto backpacks, jackets, coats, or water bottles. Waterproof, scratch-resistant, built for rough & tumble play.',
-      linkText: 'See 100% kid-proof materials',
+      step: t('howItWorks.step2.step'),
+      title: t('howItWorks.step2.title'),
+      desc: t('howItWorks.step2.desc'),
+      linkText: t('howItWorks.step2.link'),
       icon: ShieldCheck,
-      colorClass: 'green'
+      colorClass: 'green',
     },
     {
-      step: 'STEP 03',
-      title: 'Get reunited instantly',
-      desc: 'When someone scans the tag, they can immediately contact you with 1-click without revealing your phone number, or view crucial medical notes & send GPS ping of the scan location.',
-      linkText: 'Read how SMS alerts work',
+      step: t('howItWorks.step3.step'),
+      title: t('howItWorks.step3.title'),
+      desc: t('howItWorks.step3.desc'),
+      linkText: t('howItWorks.step3.link'),
       icon: BellRing,
-      colorClass: 'violet'
-    }
+      colorClass: 'violet',
+    },
   ];
 
   return (
     <section className="how-it-works-section" id="how-it-works">
       <div className="container">
-        {/* Section Header */}
         <div className="section-header">
           <div className="section-pill purple">
             <Sparkles size={13} />
-            <span>SIMPLE AND POWERFUL SAFETY</span>
+            <span>{t('howItWorks.pill')}</span>
           </div>
-          <h2 className="section-title">How KiddieTag works</h2>
-          <p className="section-desc">
-            Attach durable, waterproof smart tags to your child's backpack, clothing, shoes, or wristband. Anyone can scan without needing an app or exposing your personal contact information.
-          </p>
+          <h2 className="section-title">{t('howItWorks.title')}</h2>
+          <p className="section-desc">{t('howItWorks.desc')}</p>
         </div>
 
-        {/* Steps Grid */}
         <div className="steps-grid">
           {steps.map((item, idx) => {
             const Icon = item.icon;
@@ -75,8 +74,8 @@ export default function HowItWorks({ onOpenActivation }: HowItWorksProps) {
                 <span className="step-pill">{item.step}</span>
                 <h3 className="step-title">{item.title}</h3>
                 <p className="step-desc">{item.desc}</p>
-                <a 
-                  href="#pricing" 
+                <a
+                  href="#pricing"
                   className="step-link"
                   onClick={(e) => {
                     e.preventDefault();

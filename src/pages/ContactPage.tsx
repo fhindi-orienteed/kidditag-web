@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Phone, Mail, Clock, MessageSquare, CheckCircle2, ArrowRight, ShieldCheck, MapPin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function ContactPage() {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [category, setCategory] = useState('activation');
@@ -23,170 +25,149 @@ export default function ContactPage() {
   return (
     <div className="content-page-wrapper">
       <div className="container">
-        {/* Header */}
         <div className="content-page-header">
           <div className="section-pill purple" style={{ marginBottom: 12 }}>
             <MessageSquare size={14} />
-            <span>24/7 DEDICATED CAREGIVER SUPPORT</span>
+            <span>{t('contact.pill')}</span>
           </div>
 
-          <h1 className="content-page-title">We're here for you & your child</h1>
-          <p className="content-page-subtitle">
-            Need help activating a tag, updating emergency phone numbers, or organizing safety wristbands for your school or summer camp? Reach out to our emergency support desk.
-          </p>
+          <h1 className="content-page-title">{t('contact.title')}</h1>
+          <p className="content-page-subtitle">{t('contact.subtitle')}</p>
         </div>
 
-        {/* 2-Column Grid: Form (Left) | Contact Cards (Right) */}
         <div className="contact-grid">
-          {/* Left Column: Form Card */}
           <div className="contact-form-card">
-            <h3>Send our team a message</h3>
-            <p className="contact-form-desc">
-              Fill out the form below and an agent will reply within 15–30 minutes during daytime hours.
-            </p>
+            <h3>{t('contact.formTitle')}</h3>
+            <p className="contact-form-desc">{t('contact.formDesc')}</p>
 
             {submitted ? (
               <div className="contact-success-alert">
                 <CheckCircle2 size={24} />
                 <div>
-                  <h4>Message Received!</h4>
-                  <p>Our caregiver support desk has received your ticket. A specialist will reply to <strong>{email || 'your email'}</strong> promptly.</p>
+                  <h4>{t('contact.successTitle')}</h4>
+                  <p>{t('contact.successDesc')}</p>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="contact-form">
                 <div className="form-group-row">
                   <div className="form-group">
-                    <label htmlFor="contact-name">Your Full Name</label>
-                    <input 
+                    <label htmlFor="contact-name">{t('contact.fullName')}</label>
+                    <input
                       id="contact-name"
-                      type="text" 
-                      placeholder="Sarah Sinclair" 
-                      value={name} 
-                      onChange={(e) => setName(e.target.value)} 
-                      required 
+                      type="text"
+                      placeholder={t('contact.fullNamePlaceholder')}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
                     />
                   </div>
                   <div className="form-group">
-                    <label htmlFor="contact-email">Email Address</label>
-                    <input 
+                    <label htmlFor="contact-email">{t('contact.emailLabel')}</label>
+                    <input
                       id="contact-email"
-                      type="email" 
-                      placeholder="sarah@example.com" 
-                      value={email} 
-                      onChange={(e) => setEmail(e.target.value)} 
-                      required 
+                      type="email"
+                      placeholder={t('contact.emailPlaceholder')}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
                     />
                   </div>
                 </div>
 
                 <div className="form-group-row">
                   <div className="form-group">
-                    <label htmlFor="contact-topic">Support Topic</label>
-                    <select 
+                    <label htmlFor="contact-topic">{t('contact.topicLabel')}</label>
+                    <select
                       id="contact-topic"
-                      value={category} 
+                      value={category}
                       onChange={(e) => setCategory(e.target.value)}
                     >
-                      <option value="activation">Tag Activation & Setup</option>
-                      <option value="replacement">Lost Tag Replacement</option>
-                      <option value="school">School / Camp Bulk Order</option>
-                      <option value="billing">Billing & Membership</option>
-                      <option value="other">General Question</option>
+                      <option value="activation">{t('contact.topicActivation')}</option>
+                      <option value="replacement">{t('contact.topicReplacement')}</option>
+                      <option value="school">{t('contact.topicSchool')}</option>
+                      <option value="billing">{t('contact.topicBilling')}</option>
+                      <option value="other">{t('contact.topicOther')}</option>
                     </select>
                   </div>
                   <div className="form-group">
-                    <label htmlFor="contact-tag-id">Physical Tag Code (Optional)</label>
-                    <input 
+                    <label htmlFor="contact-tag-id">{t('contact.tagCodeLabel')}</label>
+                    <input
                       id="contact-tag-id"
-                      type="text" 
-                      placeholder="e.g. KT-7842" 
-                      value={tagId} 
-                      onChange={(e) => setTagId(e.target.value.toUpperCase())} 
+                      type="text"
+                      placeholder={t('contact.tagCodePlaceholder')}
+                      value={tagId}
+                      onChange={(e) => setTagId(e.target.value.toUpperCase())}
                     />
                   </div>
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="contact-msg">How can we assist you?</label>
-                  <textarea 
+                  <label htmlFor="contact-msg">{t('contact.messageLabel')}</label>
+                  <textarea
                     id="contact-msg"
-                    rows={5} 
-                    placeholder="Describe your inquiry, order question, or travel date..."
+                    rows={5}
+                    placeholder={t('contact.messagePlaceholder')}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    required 
+                    required
                   />
                 </div>
 
                 <button type="submit" className="btn-primary contact-submit-btn">
-                  <span>Send Message</span>
+                  <span>{t('contact.sendBtn')}</span>
                   <ArrowRight size={16} />
                 </button>
               </form>
             )}
           </div>
 
-          {/* Right Column: Contact Cards */}
           <div className="contact-sidebar">
-            {/* Urgent Hotline Card */}
             <div className="contact-hotline-card">
               <div className="hotline-badge">
                 <span className="live-pulse-dot"></span>
-                <span>24/7 PRIORITY HOTLINE</span>
+                <span>{t('contact.hotlineBadge')}</span>
               </div>
-              <h3 className="hotline-number">1-800-KID-SAFE</h3>
-              <p className="hotline-sub">
-                Toll-free emergency helpdesk for lost tag verification, proxy assistance, and emergency re-routing.
-              </p>
+              <h3 className="hotline-number">{t('contact.hotlineNumber')}</h3>
+              <p className="hotline-sub">{t('contact.hotlineSub')}</p>
               <div className="hotline-hours">
                 <Clock size={15} />
-                <span>Available 24 hours a day, 365 days a year</span>
+                <span>{t('contact.hotlineHours')}</span>
               </div>
             </div>
 
-            {/* Email & Info Card */}
             <div className="contact-info-card">
               <div className="info-item">
-                <div className="info-icon purple">
-                  <Mail size={18} />
-                </div>
+                <div className="info-icon purple"><Mail size={18} /></div>
                 <div>
-                  <h5>Direct Email Helpdesk</h5>
+                  <h5>{t('contact.emailDeskTitle')}</h5>
                   <p><strong>support@kidditag.com</strong></p>
-                  <span>Replies within 15–30 mins</span>
+                  <span>{t('contact.emailDeskSub')}</span>
                 </div>
               </div>
 
               <div className="info-item">
-                <div className="info-icon green">
-                  <Phone size={18} />
-                </div>
+                <div className="info-icon green"><Phone size={18} /></div>
                 <div>
-                  <h5>School & Group Sales</h5>
+                  <h5>{t('contact.schoolSalesTitle')}</h5>
                   <p><strong>schools@kidditag.com</strong></p>
-                  <span>Volume discounts & PO ordering</span>
+                  <span>{t('contact.schoolSalesSub')}</span>
                 </div>
               </div>
 
               <div className="info-item">
-                <div className="info-icon violet">
-                  <MapPin size={18} />
-                </div>
+                <div className="info-icon violet"><MapPin size={18} /></div>
                 <div>
-                  <h5>Dispatch & Fulfillment Hub</h5>
+                  <h5>{t('contact.hubTitle')}</h5>
                   <p>KiddieTag Technologies Inc.</p>
-                  <span>Brooklyn, NY • Fast nationwide delivery</span>
+                  <span>{t('contact.hubSub')}</span>
                 </div>
               </div>
             </div>
 
-            {/* Safety Guarantee Snippet */}
             <div className="contact-trust-card">
               <ShieldCheck size={20} style={{ color: 'var(--accent-green)', flexShrink: 0 }} />
-              <p>
-                <strong>Family Privacy Guarantee:</strong> Inquiries are strictly confidential and handled by certified child safeguard personnel.
-              </p>
+              <p dangerouslySetInnerHTML={{ __html: t('contact.trustGuarantee') }} />
             </div>
           </div>
         </div>

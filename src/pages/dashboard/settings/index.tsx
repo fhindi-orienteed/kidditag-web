@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   User,
   Shield,
@@ -39,6 +40,7 @@ import api from '../../../services/api';
 type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'plan';
 
 export default function SettingsPage() {
+  const { t } = useTranslation();
   const { user, updateUser, displayName, initials } = useAuth();
   const { children } = useChildren();
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
@@ -133,7 +135,7 @@ export default function SettingsPage() {
       setProfileSuccess(true);
       setTimeout(() => setProfileSuccess(false), 3500);
     } catch (err: any) {
-      setProfileError(err.response?.data?.message || err.message || 'Failed to update profile');
+      setProfileError(err.response?.data?.message || err.message || t('dashSettings.errors.updateProfileFailed'));
     } finally {
       setProfileSaving(false);
     }
@@ -150,7 +152,7 @@ export default function SettingsPage() {
       setSecretCode(payload.secret);
       setShow2FAModal(true);
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to initialize 2FA generator');
+      alert(err.response?.data?.message || t('dashSettings.errors.init2FAFailed'));
     } finally {
       setTwoFALoading(false);
     }
@@ -160,7 +162,7 @@ export default function SettingsPage() {
   const handleVerify2FA = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!twoFACode || twoFACode.length < 6) {
-      setTwoFAError('Please enter a valid 6-digit verification code');
+      setTwoFAError(t('dashSettings.errors.invalid2FACodeLength'));
       return;
     }
     try {
@@ -171,9 +173,9 @@ export default function SettingsPage() {
       updateUser({ isTwoFactorEnabled: true });
       setShow2FAModal(false);
       setTwoFACode('');
-      alert('Two-Factor Authentication is now actively protecting your account! 🛡️');
+      alert(t('dashSettings.twoFA.enabledAlert'));
     } catch (err: any) {
-      setTwoFAError(err.response?.data?.message || 'Invalid verification code. Please check your authenticator app.');
+      setTwoFAError(err.response?.data?.message || t('dashSettings.errors.invalid2FACode'));
     } finally {
       setTwoFALoading(false);
     }
@@ -181,7 +183,7 @@ export default function SettingsPage() {
 
   // Disable 2FA
   const handleDisable2FA = async () => {
-    if (!window.confirm('Are you sure you want to disable Two-Factor Authentication? Your account will be less secure.')) {
+    if (!window.confirm(t('dashSettings.twoFA.disableConfirm'))) {
       return;
     }
     try {
@@ -190,7 +192,7 @@ export default function SettingsPage() {
       setIs2FAEnabled(false);
       updateUser({ isTwoFactorEnabled: false });
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to disable 2FA');
+      alert(err.response?.data?.message || t('dashSettings.errors.disable2FAFailed'));
     } finally {
       setTwoFALoading(false);
     }
@@ -200,11 +202,11 @@ export default function SettingsPage() {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword.length < 6) {
-      setPasswordError('New password must be at least 6 characters');
+      setPasswordError(t('dashSettings.errors.passwordMinLength'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError('New passwords do not match');
+      setPasswordError(t('dashSettings.errors.passwordsMismatch'));
       return;
     }
 
@@ -224,7 +226,7 @@ export default function SettingsPage() {
       setConfirmPassword('');
       setTimeout(() => setPasswordSuccess(false), 4000);
     } catch (err: any) {
-      setPasswordError(err.response?.data?.message || 'Failed to change password');
+      setPasswordError(err.response?.data?.message || t('dashSettings.errors.changePasswordFailed'));
     } finally {
       setPasswordLoading(false);
     }
@@ -257,13 +259,13 @@ export default function SettingsPage() {
         <div>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#f4f0ff', color: '#582be8', padding: '4px 10px', borderRadius: '999px', fontSize: '0.74rem', fontWeight: 800, marginBottom: '8px' }}>
             <Sparkles size={13} />
-            <span>CAREGIVER CONTROL PANEL</span>
+            <span>{t('dashSettings.header.badge')}</span>
           </div>
           <h1 style={{ fontSize: '1.55rem', fontWeight: 800, color: '#140d3a', margin: '0 0 6px', letterSpacing: '-0.3px' }}>
-            Safety & Privacy Hub
+            {t('dashSettings.header.title')}
           </h1>
           <p style={{ color: '#64748b', fontSize: '0.88rem', margin: 0 }}>
-            Configure account credentials, two-factor authentication, and safe proxy communication rules.
+            {t('dashSettings.header.subtitle')}
           </p>
         </div>
 
@@ -287,7 +289,7 @@ export default function SettingsPage() {
               background: is2FAEnabled ? '#16a34a' : '#d97706',
               boxShadow: is2FAEnabled ? '0 0 0 3px rgba(34, 197, 94, 0.2)' : '0 0 0 3px rgba(217, 119, 6, 0.2)'
             }} />
-            <span>{is2FAEnabled ? '2FA Shield Active' : 'Basic Security Mode'}</span>
+            <span>{is2FAEnabled ? t('dashSettings.header.twoFAActive') : t('dashSettings.header.basicSecurity')}</span>
           </div>
         </div>
       </div>
@@ -306,11 +308,11 @@ export default function SettingsPage() {
         overflowX: 'auto'
       }}>
         {[
-          { id: 'profile', label: 'Guardian Profile', icon: User },
-          { id: 'security', label: 'Security & 2FA', icon: ShieldCheck },
-          { id: 'alerts', label: 'Alert Preferences', icon: Bell },
-          { id: 'privacy', label: 'Privacy & Safe Proxy', icon: Lock },
-          { id: 'plan', label: 'Family Membership', icon: CreditCard }
+          { id: 'profile', label: t('dashSettings.tabs.profile'), icon: User },
+          { id: 'security', label: t('dashSettings.tabs.security'), icon: ShieldCheck },
+          { id: 'alerts', label: t('dashSettings.tabs.alerts'), icon: Bell },
+          { id: 'privacy', label: t('dashSettings.tabs.privacy'), icon: Lock },
+          { id: 'plan', label: t('dashSettings.tabs.plan'), icon: CreditCard }
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -359,11 +361,11 @@ export default function SettingsPage() {
                 <User size={18} />
               </div>
               <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#140d3a', margin: 0 }}>
-                Caregiver Credentials
+                {t('dashSettings.profile.title')}
               </h2>
             </div>
             <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 22px' }}>
-              Your verified contact information is presented to finders when they scan child wristbands.
+              {t('dashSettings.profile.subtitle')}
             </p>
 
             {profileSuccess && (
@@ -381,7 +383,7 @@ export default function SettingsPage() {
                 fontWeight: 600
               }}>
                 <CheckCircle2 size={18} />
-                <span>Guardian details updated securely in cloud database!</span>
+                <span>{t('dashSettings.profile.success')}</span>
               </div>
             )}
 
@@ -406,7 +408,7 @@ export default function SettingsPage() {
             <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  Full Name / Primary Guardian
+                  {t('dashSettings.profile.fullNameLabel')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <User size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
@@ -414,7 +416,7 @@ export default function SettingsPage() {
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Sarah Sinclair"
+                    placeholder={t('dashSettings.profile.fullNamePlaceholder')}
                     style={{
                       width: '100%',
                       padding: '11px 14px 11px 40px',
@@ -431,13 +433,13 @@ export default function SettingsPage() {
                   />
                 </div>
                 <span style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                  Shown prominently on the green "Call Guardian Now" button.
+                  {t('dashSettings.profile.fullNameHint')}
                 </span>
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  Primary Emergency Phone
+                  {t('dashSettings.profile.phoneLabel')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <PhoneCall size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
@@ -445,7 +447,7 @@ export default function SettingsPage() {
                     type="tel"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="e.g. +970599123456"
+                    placeholder={t('dashSettings.profile.phonePlaceholder')}
                     style={{
                       width: '100%',
                       padding: '11px 14px 11px 40px',
@@ -462,13 +464,13 @@ export default function SettingsPage() {
                   />
                 </div>
                 <span style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                  Dialed immediately with one tap when a finder scans the physical tag.
+                  {t('dashSettings.profile.phoneHint')}
                 </span>
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  Account Identifier / Email
+                  {t('dashSettings.profile.emailLabel')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <Mail size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
@@ -490,7 +492,7 @@ export default function SettingsPage() {
                   />
                 </div>
                 <span style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                  Linked to your caregiver authentication profile.
+                  {t('dashSettings.profile.emailHint')}
                 </span>
               </div>
 
@@ -515,7 +517,7 @@ export default function SettingsPage() {
                   }}
                 >
                   {profileSaving ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
-                  <span>{profileSaving ? 'Saving Changes...' : 'Save Profile Changes'}</span>
+                  <span>{profileSaving ? t('dashSettings.profile.saving') : t('dashSettings.profile.saveButton')}</span>
                 </button>
               </div>
             </form>
@@ -564,7 +566,7 @@ export default function SettingsPage() {
 
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#f4f0ff', border: '1px solid #e4d8ff', color: '#6d28d9', padding: '3px 10px', borderRadius: '999px', fontSize: '0.74rem', fontWeight: 700, marginBottom: '16px' }}>
                 <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#6d28d9' }} />
-                <span>Primary Account Holder</span>
+                <span>{t('dashSettings.profile.card.role')}</span>
               </div>
 
               {/* Stats Grid */}
@@ -580,22 +582,22 @@ export default function SettingsPage() {
               }}>
                 <div style={{ borderRight: '1px solid #f1f5f9' }}>
                   <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#140d3a' }}>{children.length}</div>
-                  <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>Children Active</div>
+                  <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>{t('dashSettings.profile.card.childrenActive')}</div>
                 </div>
                 <div>
                   <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0ea76b' }}>100%</div>
-                  <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>Safe Proxy Active</div>
+                  <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>{t('dashSettings.profile.card.safeProxyActive')}</div>
                 </div>
               </div>
 
               <div style={{ marginTop: '14px', borderTop: '1px solid #f1f5f9', paddingTop: '12px', fontSize: '0.76rem', color: '#64748b', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Account ID:</span>
+                  <span>{t('dashSettings.profile.card.accountId')}</span>
                   <strong style={{ color: '#1e293b' }}>KT-ACC-{user?.accountId || user?.id || 101}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Encrypted Channel:</span>
-                  <span style={{ color: '#0ea76b', fontWeight: 700 }}>TLS 1.3 Active</span>
+                  <span>{t('dashSettings.profile.card.encryptedChannel')}</span>
+                  <span style={{ color: '#0ea76b', fontWeight: 700 }}>{t('dashSettings.profile.card.tlsActive')}</span>
                 </div>
               </div>
             </div>
@@ -635,7 +637,7 @@ export default function SettingsPage() {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#140d3a', margin: 0 }}>
-                      Two-Factor Authentication (2FA)
+                      {t('dashSettings.security.twoFATitle')}
                     </h3>
                     <span style={{
                       fontSize: '0.72rem',
@@ -646,11 +648,11 @@ export default function SettingsPage() {
                       color: is2FAEnabled ? '#15803d' : '#e11d48',
                       border: is2FAEnabled ? '1px solid #bbf7d0' : '1px solid #fecdd3'
                     }}>
-                      {is2FAEnabled ? 'ACTIVE & ENFORCED' : 'PROTECTION OFF'}
+                      {is2FAEnabled ? t('dashSettings.security.twoFAActiveBadge') : t('dashSettings.security.twoFAOffBadge')}
                     </span>
                   </div>
                   <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                    TOTP Security via Google Authenticator or Microsoft Authenticator
+                    {t('dashSettings.security.twoFASubtitle')}
                   </span>
                 </div>
               </div>
@@ -671,7 +673,7 @@ export default function SettingsPage() {
                     transition: 'all 0.15s ease'
                   }}
                 >
-                  Disable 2FA Shield
+                  {t('dashSettings.security.disable2FAButton')}
                 </button>
               ) : (
                 <button
@@ -693,13 +695,13 @@ export default function SettingsPage() {
                   }}
                 >
                   {twoFALoading ? <Loader2 size={16} className="animate-spin" /> : <QrCode size={16} />}
-                  <span>Enable 2FA Protection</span>
+                  <span>{t('dashSettings.security.enable2FAButton')}</span>
                 </button>
               )}
             </div>
 
             <p style={{ fontSize: '0.84rem', color: '#64748b', lineHeight: 1.55, margin: 0 }}>
-              Protects sensitive child health and location data by requiring a 6-digit TOTP code generated on your smartphone every time you sign into the Caregiver Hub.
+              {t('dashSettings.security.twoFADesc')}
             </p>
           </div>
 
@@ -716,11 +718,11 @@ export default function SettingsPage() {
                 <KeyRound size={18} />
               </div>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#140d3a', margin: 0 }}>
-                Change Account Password
+                {t('dashSettings.security.passwordTitle')}
               </h3>
             </div>
             <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 20px' }}>
-              Ensure your account is protected with a strong, distinct password.
+              {t('dashSettings.security.passwordSubtitle')}
             </p>
 
             {passwordSuccess && (
@@ -738,7 +740,7 @@ export default function SettingsPage() {
                 fontWeight: 600
               }}>
                 <CheckCircle2 size={18} />
-                <span>Password changed successfully! Next login will require your new password.</span>
+                <span>{t('dashSettings.security.passwordSuccess')}</span>
               </div>
             )}
 

@@ -1,12 +1,13 @@
-import { 
-  Backpack, 
-  Waves, 
-  Compass, 
-  Plane, 
-  ArrowRight, 
+import {
+  Backpack,
+  Waves,
+  Compass,
+  Plane,
+  ArrowRight,
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface UseCasesProps {
   onOpenActivation?: () => void;
@@ -21,53 +22,51 @@ interface CaseItem {
 }
 
 export default function UseCases({ onOpenActivation }: UseCasesProps) {
+  const { t } = useTranslation();
+
   const cases: CaseItem[] = [
     {
-      title: 'School & Field Trips',
-      desc: 'Never lose sight of young students during zoo trips, museum visits, or bus transit. Teachers and chaperones can identify lost kids instantly.',
-      linkText: 'Backpack & Bag Tags',
+      title: t('useCases.case1Title'),
+      desc: t('useCases.case1Desc'),
+      linkText: t('useCases.case1Link'),
       icon: Backpack,
-      colorClass: 'blue'
+      colorClass: 'blue',
     },
     {
-      title: 'Theme Parks & Waterparks',
-      desc: "100% waterproof silicone bands won't peel, tear, or wash off in pools or rides. Parents get alerted immediately while in line.",
-      linkText: 'Waterproof Bands',
+      title: t('useCases.case2Title'),
+      desc: t('useCases.case2Desc'),
+      linkText: t('useCases.case2Link'),
       icon: Waves,
-      colorClass: 'green'
+      colorClass: 'green',
     },
     {
-      title: 'Sports Camps & Resorts',
-      desc: 'Crucial for allergic children at day camp, ski schools, gymnastics, or large events. Keeps coaches & counselors aware of health needs.',
-      linkText: 'Camp & Event Tags',
+      title: t('useCases.case3Title'),
+      desc: t('useCases.case3Desc'),
+      linkText: t('useCases.case3Link'),
       icon: Compass,
-      colorClass: 'purple'
+      colorClass: 'purple',
     },
     {
-      title: 'Airports & Crowded Places',
-      desc: 'High-risk crowded terminals, train stations, busy markets, and festivals. Instant phone connect brings relief in seconds.',
-      linkText: 'Travel Safety Tags',
+      title: t('useCases.case4Title'),
+      desc: t('useCases.case4Desc'),
+      linkText: t('useCases.case4Link'),
       icon: Plane,
-      colorClass: 'coral'
-    }
+      colorClass: 'coral',
+    },
   ];
 
   return (
     <section className="use-cases-section" id="use-cases">
       <div className="container">
-        {/* Header */}
         <div className="section-header">
           <div className="section-pill purple">
             <Sparkles size={13} />
-            <span>FOR EVERY ADVENTURE</span>
+            <span>{t('useCases.pill')}</span>
           </div>
-          <h2 className="section-title">Designed for anywhere kids wander</h2>
-          <p className="section-desc">
-            Engineered to withstand playground mud, theme park water rides, ski slopes, and crowded airports.
-          </p>
+          <h2 className="section-title">{t('useCases.title')}</h2>
+          <p className="section-desc">{t('useCases.desc')}</p>
         </div>
 
-        {/* 4 Use Case Cards */}
         <div className="use-cases-grid">
           {cases.map((item, idx) => {
             const Icon = item.icon;
@@ -78,8 +77,8 @@ export default function UseCases({ onOpenActivation }: UseCasesProps) {
                 </div>
                 <h3 className="use-case-title">{item.title}</h3>
                 <p className="use-case-desc">{item.desc}</p>
-                <a 
-                  href="#pricing" 
+                <a
+                  href="#pricing"
                   className="use-case-link"
                   onClick={(e) => {
                     e.preventDefault();

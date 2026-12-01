@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapPin, ExternalLink, Radio, Loader2, Compass, RotateCcw } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useScans } from '../../../hooks/useScans';
 
 export default function MapPage() {
+  const { t } = useTranslation();
   const { children, loading: childrenLoading } = useChildren();
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   const [activeScanId, setActiveScanId] = useState<number | null>(null);
@@ -36,10 +38,10 @@ export default function MapPage() {
         <div className="dash-card-header">
           <div>
             <h2 className="dash-card-title">
-              Live GPS Scan Radar {selectedChild ? `for ${selectedChild.name}` : ''}
+              {selectedChild ? t('dashMap.titleForChild', { name: selectedChild.name }) : t('dashMap.title')}
             </h2>
             <p className="dash-card-sub">
-              High-precision coordinates triggered whenever this child's physical tags are scanned.
+              {t('dashMap.subtitle')}
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -51,12 +53,12 @@ export default function MapPage() {
                 style={{ padding: '6px 12px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6, borderColor: '#7c3aed', color: '#7c3aed' }}
               >
                 <RotateCcw size={13} />
-                <span>Return to Latest Pin</span>
+                <span>{t('dashMap.returnToLatest')}</span>
               </button>
             )}
             <span className="badge-save" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981', display: 'inline-block' }}></span>
-              Live Radar Active
+              {t('dashMap.liveRadarActive')}
             </span>
           </div>
         </div>
@@ -65,7 +67,7 @@ export default function MapPage() {
         {!childrenLoading && children.length > 0 && (
           <div style={{ marginBottom: 20 }}>
             <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
-              Select child to track:
+              {t('dashMap.selectChildLabel')}
             </label>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {children.map(child => (
@@ -96,7 +98,7 @@ export default function MapPage() {
         {scansLoading ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 320, gap: 10, color: 'var(--text-muted)' }}>
             <Loader2 size={24} className="spin" />
-            <span>Scanning cloud telemetry...</span>
+            <span>{t('dashMap.loadingTelemetry')}</span>
           </div>
         ) : error ? (
           <div style={{ textAlign: 'center', color: '#dc2626', padding: '40px 0' }}>
@@ -108,7 +110,7 @@ export default function MapPage() {
             <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1.5px solid var(--border-light)', height: 380, background: '#f8fafc' }}>
               <iframe
                 key={activeScan.id}
-                title="Live Child Location Map"
+                title={t('dashMap.mapIframeTitle')}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
@@ -136,9 +138,9 @@ export default function MapPage() {
                 }}
               >
                 <MapPin size={16} color="#7c3aed" />
-                <span>{activeScan.locationName || 'GPS Incident'}</span>
+                <span>{activeScan.locationName || t('dashMap.gpsIncident')}</span>
                 <span style={{ fontSize: '0.75rem', color: isViewingPastScan ? '#d97706' : '#10b981', fontWeight: 700 }}>
-                  {isViewingPastScan ? '⏱️ Past Incident' : '● Current Active Pin'}
+                  {isViewingPastScan ? t('dashMap.pastIncident') : t('dashMap.currentActivePin')}
                 </span>
                 <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 500 }}>
                   ({activeScan.latitude.toFixed(4)}, {activeScan.longitude.toFixed(4)})
@@ -167,7 +169,7 @@ export default function MapPage() {
                   boxShadow: '0 4px 14px rgba(124, 58, 237, 0.35)'
                 }}
               >
-                <span>Navigate in Google Maps</span>
+                <span>{t('dashMap.navigateGoogleMaps')}</span>
                 <ExternalLink size={14} />
               </a>
             </div>
@@ -204,10 +206,10 @@ export default function MapPage() {
               <Radio size={28} />
             </div>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: 4 }}>
-              Radar is Active & Listening
+              {t('dashMap.empty.title')}
             </h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: 440 }}>
-              No scan incidents logged yet for {selectedChild?.name || 'this child'}. As soon as someone scans the child's tag and shares their location, it will appear here in real time.
+              {t('dashMap.empty.subtitle', { name: selectedChild?.name || t('dashMap.empty.thisChild') })}
             </p>
           </div>
         )}
@@ -216,18 +218,18 @@ export default function MapPage() {
         <div style={{ marginTop: 28 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
             <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>
-              Scan Incident Log {scans.length > 0 ? `(${scans.length})` : ''}
+              {scans.length > 0 ? t('dashMap.log.titleWithCount', { count: scans.length }) : t('dashMap.log.title')}
             </h3>
             {selectedChild && (
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Click any incident to inspect on map
+                {t('dashMap.log.clickToInspect')}
               </span>
             )}
           </div>
 
           {scans.length === 0 ? (
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-              No scan history records found.
+              {t('dashMap.log.noRecords')}
             </p>
           ) : (
             <div className="dash-timeline-list">
@@ -257,15 +259,15 @@ export default function MapPage() {
                     <div className="dash-timeline-content" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, flex: 1 }}>
                       <div>
                         <div className="dash-timeline-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span>📍 {scan.locationName || 'GPS Location Captured'}</span>
+                          <span>📍 {scan.locationName || t('dashMap.log.gpsCaptured')}</span>
                           {isLatest && (
                             <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: 12, background: '#ecfdf5', color: '#059669', fontWeight: 700 }}>
-                              ● Latest Pin
+                              {t('dashMap.log.latestPin')}
                             </span>
                           )}
                           {isSelected && !isLatest && (
                             <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: 12, background: '#f3e8ff', color: '#7c3aed', fontWeight: 700 }}>
-                              👁️ Active on Map
+                              {t('dashMap.log.activeOnMap')}
                             </span>
                           )}
                           <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 'normal' }}>
@@ -273,9 +275,9 @@ export default function MapPage() {
                           </span>
                         </div>
                         <div className="dash-timeline-meta" style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4 }}>
-                          <span>Tag: <strong>{scan.tagCode}</strong></span>
-                          {scan.accuracy && <span>Accuracy: &plusmn;{Math.round(scan.accuracy)}m</span>}
-                          <span>Finder: Good Samaritan</span>
+                          <span>{t('dashMap.log.tagLabel')} <strong>{scan.tagCode}</strong></span>
+                          {scan.accuracy && <span>{t('dashMap.log.accuracy', { meters: Math.round(scan.accuracy) })}</span>}
+                          <span>{t('dashMap.log.finder')}</span>
                         </div>
                       </div>
 
@@ -295,10 +297,10 @@ export default function MapPage() {
                           onClick={(e) => e.stopPropagation()}
                           className="btn-secondary"
                           style={{ padding: '6px 10px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 4 }}
-                          title="Open Google Maps in new tab"
+                          title={t('dashMap.log.openMapsTitle')}
                         >
                           <Compass size={14} />
-                          <span>Maps</span>
+                          <span>{t('dashMap.log.mapsButton')}</span>
                         </a>
                       </div>
                     </div>

@@ -1,4 +1,5 @@
 import { Sparkles, ArrowRight, LayoutDashboard } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface CtaBannerProps {
   onOpenActivation?: () => void;
@@ -6,6 +7,8 @@ interface CtaBannerProps {
 }
 
 export default function CtaBanner({ onOpenActivation, onToggleDashboard }: CtaBannerProps) {
+  const { t } = useTranslation();
+
   return (
     <section className="cta-section">
       <div className="container">
@@ -13,34 +16,29 @@ export default function CtaBanner({ onOpenActivation, onToggleDashboard }: CtaBa
           <div className="cta-content-left">
             <div className="cta-pill">
               <Sparkles size={14} />
-              <span>30-Day Money-Back Guarantee • Fast Free Shipping</span>
+              <span>{t('cta.pill')}</span>
             </div>
 
-            <h2 className="cta-title">
-              Give your little explorer safety that travels with them.
-            </h2>
-
-            <p className="cta-subtitle">
-              Join thousands of caregivers who have chosen safety at theme parks, playgrounds, on school buses, and family vacations.
-            </p>
+            <h2 className="cta-title">{t('cta.title')}</h2>
+            <p className="cta-subtitle">{t('cta.subtitle')}</p>
           </div>
 
           <div className="cta-actions-right">
-            <button 
+            <button
               className="btn-white"
               onClick={() => onOpenActivation?.()}
               id="cta-order-btn"
             >
-              <span>Order a KiddieTag Now</span>
+              <span>{t('cta.orderBtn')}</span>
               <ArrowRight size={16} />
             </button>
-            <button 
+            <button
               className="btn-outline-white"
               onClick={onToggleDashboard}
               id="cta-dashboard-btn"
             >
               <LayoutDashboard size={17} />
-              <span>Explore Dashboard</span>
+              <span>{t('cta.dashboardBtn')}</span>
             </button>
           </div>
         </div>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 
 interface Props {
@@ -26,17 +27,18 @@ export default function Sidebar({ onOpenActivation }: Props) {
   const location = useLocation();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const { user, displayName, initials, logout } = useAuth();
+  const { t } = useTranslation();
 
   const navItems = [
-    { id: 'overview', path: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-    { id: 'tags', path: '/dashboard/tags', label: 'Smart Tags', icon: Tag },
-    { id: 'children', path: '/dashboard/children', label: 'Children Profiles', icon: Users, count: 2 },
-    { id: 'map', path: '/dashboard/map', label: 'Live Scan Map', icon: MapPin, badge: 'Live' },
-    { id: 'contacts', path: '/dashboard/contacts', label: 'Emergency Contacts', icon: PhoneCall },
-    { id: 'medical', path: '/dashboard/medical', label: 'Medical & Allergy', icon: HeartPulse },
-    { id: 'settings', path: '/dashboard/settings', label: 'Safety & Settings', icon: Settings },
+    { id: 'overview', path: '/dashboard', label: t('dashboard.nav.overview'), icon: LayoutDashboard },
+    { id: 'tags', path: '/dashboard/tags', label: t('dashboard.nav.tags'), icon: Tag },
+    { id: 'children', path: '/dashboard/children', label: t('dashboard.nav.children'), icon: Users, count: 2 },
+    { id: 'map', path: '/dashboard/map', label: t('dashboard.nav.map'), icon: MapPin, badge: t('dashboard.nav.liveBadge') },
+    { id: 'contacts', path: '/dashboard/contacts', label: t('dashboard.nav.contacts'), icon: PhoneCall },
+    { id: 'medical', path: '/dashboard/medical', label: t('dashboard.nav.medical'), icon: HeartPulse },
+    { id: 'settings', path: '/dashboard/settings', label: t('dashboard.nav.settings'), icon: Settings },
     ...(user?.role === 'admin'
-      ? [{ id: 'admin-accounts', path: '/dashboard/admin/accounts', label: 'All Accounts', icon: Building2, badge: 'Admin' }]
+      ? [{ id: 'admin-accounts', path: '/dashboard/admin/accounts', label: t('dashboard.nav.allAccounts'), icon: Building2, badge: t('dashboard.nav.adminBadge') }]
       : [])
   ];
 
@@ -58,7 +60,7 @@ export default function Sidebar({ onOpenActivation }: Props) {
           </div>
           <div>
             <div className="dash-brand-title">KiddieTag</div>
-            <span className="dash-brand-badge">CAREGIVER HUB</span>
+            <span className="dash-brand-badge">{t('dashboard.brandBadge')}</span>
           </div>
         </div>
 
@@ -70,7 +72,6 @@ export default function Sidebar({ onOpenActivation }: Props) {
           <X size={20} />
         </button>
       </div>
-
 
       {/* Sidebar Navigation Items */}
       <nav className="dash-sidebar-nav">
@@ -111,7 +112,7 @@ export default function Sidebar({ onOpenActivation }: Props) {
           onClick={() => onOpenActivation?.()}
         >
           <Plus size={16} />
-          <span>Activate New Tag ⚡</span>
+          <span>{t('dashboard.activateNewTag')}</span>
         </button>
 
         {/* User Profile Snippet */}
@@ -119,7 +120,7 @@ export default function Sidebar({ onOpenActivation }: Props) {
           <div className="dash-user-avatar">{initials}</div>
           <div className="dash-user-info">
             <div className="dash-user-name">{displayName}</div>
-            <div className="dash-user-plan">Family Care • Active</div>
+            <div className="dash-user-plan">{t('dashboard.planStatus')}</div>
           </div>
         </div>
 
@@ -127,17 +128,17 @@ export default function Sidebar({ onOpenActivation }: Props) {
         <div className="dash-footer-nav-row">
           <button className="dash-footer-link" onClick={() => navigate('/')}>
             <ArrowLeft size={15} />
-            <span>Back to Site</span>
+            <span>{t('dashboard.backToSite')}</span>
           </button>
-          <button 
-            className="dash-footer-link danger" 
+          <button
+            className="dash-footer-link danger"
             onClick={() => {
               logout();
               navigate('/auth/login');
             }}
           >
             <LogOut size={15} />
-            <span>Sign Out</span>
+            <span>{t('dashboard.signOut')}</span>
           </button>
         </div>
       </div>

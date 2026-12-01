@@ -1,13 +1,16 @@
 import { Outlet, Link } from "react-router-dom";
 import { ShieldCheck, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import LoginPageDetails from "../pages/auth/details";
 import type { AuthContextType } from "../pages/auth/context";
+import LanguageToggle from "../components/LanguageToggle";
 
 interface AuthLayoutProps {
   onOpenActivation?: () => void;
 }
 
 export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
+  const { t } = useTranslation();
   const contextValue: AuthContextType = {
     onOpenActivation,
   };
@@ -41,12 +44,15 @@ export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
                   </span>
                 </Link>
 
-                <div
-                  className="section-pill purple"
-                  style={{ marginBottom: 12 }}
-                >
-                  <Sparkles size={13} />
-                  <span>CAREGIVER PORTAL</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <LanguageToggle />
+                  <div
+                    className="section-pill purple"
+                    style={{ marginBottom: 0 }}
+                  >
+                    <Sparkles size={13} />
+                    <span>{t("auth.portalBadge")}</span>
+                  </div>
                 </div>
               </div>
 
@@ -56,7 +62,7 @@ export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
               {/* Tag Activation Quick Link */}
               <div className="login-card-footer">
                 <p>
-                  Have a new physical tag?{" "}
+                  {t("auth.haveNewTag")}{" "}
                   <button
                     type="button"
                     className="link-highlight"
@@ -64,7 +70,7 @@ export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
                       if (onOpenActivation) onOpenActivation();
                     }}
                   >
-                    Activate without logging in →
+                    {t("auth.activateWithoutLogin")}
                   </button>
                 </p>
               </div>

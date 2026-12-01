@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, PhoneCall, Trash2, Pencil, X, Loader2, UserRound } from 'lucide-react';
 import { useContacts, ContactItem } from '../../../hooks/useContacts';
 import { useChildren } from '../../../hooks/useChildren';
@@ -27,6 +28,7 @@ const EMPTY_FORM: ContactFormData = {
 };
 
 export default function ContactsPage() {
+  const { t } = useTranslation();
   const { children, loading: childrenLoading } = useChildren();
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
   const { contacts, loading, error, fetchContacts, addContact, updateContact, deleteContact } = useContacts();
@@ -83,7 +85,7 @@ export default function ContactsPage() {
     e.preventDefault();
     if (!selectedChildId) return;
     if (!formData.name || !formData.phoneNumber || !formData.relationship) {
-      setFormError('Please fill in all required fields.');
+      setFormError(t('dashContacts.fillRequiredFields'));
       return;
     }
 
@@ -97,7 +99,7 @@ export default function ContactsPage() {
       }
       closeModal();
     } catch (err: any) {
-      setFormError(err.message || 'Something went wrong. Please try again.');
+      setFormError(err.message || t('dashContacts.somethingWentWrong'));
     } finally {
       setSaving(false);
     }
@@ -105,12 +107,12 @@ export default function ContactsPage() {
 
   const handleDelete = async (contactId: number) => {
     if (!selectedChildId) return;
-    if (!window.confirm('Are you sure you want to remove this emergency contact?')) return;
+    if (!window.confirm(t('dashContacts.confirmDelete'))) return;
     try {
       setDeletingId(contactId);
       await deleteContact(contactId, selectedChildId);
     } catch (err: any) {
-      alert(err.message || 'Failed to delete contact');
+      alert(err.message || t('dashContacts.failedDelete'));
     } finally {
       setDeletingId(null);
     }
@@ -124,14 +126,14 @@ export default function ContactsPage() {
         {/* Header */}
         <div className="dash-card-header">
           <div>
-            <h2 className="dash-card-title">Emergency Contact Priority List</h2>
+            <h2 className="dash-card-title">{t('dashContacts.title')}</h2>
             <p className="dash-card-sub">
-              When your child's tag is scanned, finders can call these verified numbers instantly.
+              {t('dashContacts.subtitle')}
             </p>
           </div>
           <button className="btn-primary" onClick={openAddModal} disabled={!selectedChildId}>
             <Plus size={14} />
-            <span>Add New Contact</span>
+            <span>{t('dashContacts.addNewContact')}</span>
           </button>
         </div>
 
@@ -139,7 +141,7 @@ export default function ContactsPage() {
         {!childrenLoading && children.length > 0 && (
           <div style={{ marginBottom: 20 }}>
             <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
-              Viewing contacts for:
+              {t('dashContacts.viewingFor')}
             </label>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {children.map(child => (
@@ -170,7 +172,7 @@ export default function ContactsPage() {
         {loading ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 0', gap: 10, color: 'var(--text-muted)' }}>
             <Loader2 size={20} className="spin" />
-            <span>Loading emergency contacts...</span>
+            <span>{t('dashContacts.loading')}</span>
           </div>
         ) : error ? (
           <div style={{ textAlign: 'center', color: '#dc2626', padding: '30px 0', fontSize: '0.88rem' }}>
@@ -179,9 +181,9 @@ export default function ContactsPage() {
         ) : contacts.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--text-muted)' }}>
             <UserRound size={40} style={{ margin: '0 auto 12px', opacity: 0.3 }} />
-            <p style={{ fontWeight: 600, marginBottom: 4 }}>No emergency contacts yet</p>
+            <p style={{ fontWeight: 600, marginBottom: 4 }}>{t('dashContacts.noContactsTitle')}</p>
             <p style={{ fontSize: '0.84rem' }}>
-              Add contacts so finders can reach {selectedChild?.name || 'your child'}'s guardians immediately.
+              {t('dashContacts.noContactsDesc', { name: selectedChild?.name || t('dashContacts.yourChild') })}
             </p>
           </div>
         ) : (
@@ -195,7 +197,7 @@ export default function ContactsPage() {
                       className="dash-priority-pill"
                       style={{ background: PRIORITY_COLORS[contact.priority] + '18', color: PRIORITY_COLORS[contact.priority], border: `1.5px solid ${PRIORITY_COLORS[contact.priority]}40` }}
                     >
-                      {contact.priority}
+                      {t(`dashContacts.priority.${contact.priority}`, { defaultValue: contact.priority })}
                     </span>
                   </div>
                   <div className="dash-contact-phone">
@@ -209,7 +211,7 @@ export default function ContactsPage() {
                     style={{ padding: '6px 12px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 5, textDecoration: 'none' }}
                   >
                     <PhoneCall size={13} />
-                    <span>Call</span>
+                    <span>{t('dashContacts.call')}</span>
                   </a>
                   <button
                     className="btn-secondary"
@@ -242,7 +244,7 @@ export default function ContactsPage() {
           <div style={{ background: '#fff', borderRadius: 16, padding: 28, width: '100%', maxWidth: 480, boxShadow: '0 20px 60px rgba(0,0,0,0.15)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>
-                {editingContact ? 'Edit Emergency Contact' : 'Add Emergency Contact'}
+                {editingContact ? t('dashContacts.editModalTitle') : t('dashContacts.addModalTitle')}
               </h3>
               <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -251,10 +253,10 @@ export default function ContactsPage() {
 
             <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="form-group">
-                <label>Full Name *</label>
+                <label>{t('dashContacts.fullNameLabel')}</label>
                 <input
                   type="text"
-                  placeholder="e.g. Sarah Ahmad"
+                  placeholder={t('dashContacts.fullNamePlaceholder')}
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
                   required
@@ -262,10 +264,10 @@ export default function ContactsPage() {
               </div>
 
               <div className="form-group">
-                <label>Relationship *</label>
+                <label>{t('dashContacts.relationshipLabel')}</label>
                 <input
                   type="text"
-                  placeholder="e.g. Mother, Father, Pediatrician"
+                  placeholder={t('dashContacts.relationshipPlaceholder')}
                   value={formData.relationship}
                   onChange={e => setFormData({ ...formData, relationship: e.target.value })}
                   required
@@ -273,7 +275,7 @@ export default function ContactsPage() {
               </div>
 
               <div className="form-group">
-                <label>Phone Number *</label>
+                <label>{t('dashContacts.phoneLabel')}</label>
                 <input
                   type="tel"
                   placeholder="+970599000000"
@@ -284,14 +286,14 @@ export default function ContactsPage() {
               </div>
 
               <div className="form-group">
-                <label>Priority</label>
+                <label>{t('dashContacts.priorityLabel')}</label>
                 <select
                   value={formData.priority}
                   onChange={e => setFormData({ ...formData, priority: e.target.value })}
                   style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border-light)', fontSize: '0.9rem', outline: 'none' }}
                 >
                   {PRIORITY_OPTIONS.map(p => (
-                    <option key={p} value={p}>{p}</option>
+                    <option key={p} value={p}>{t(`dashContacts.priority.${p}`)}</option>
                   ))}
                 </select>
               </div>
@@ -304,11 +306,11 @@ export default function ContactsPage() {
 
               <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
                 <button type="button" className="btn-secondary" style={{ flex: 1 }} onClick={closeModal}>
-                  Cancel
+                  {t('dashContacts.cancel')}
                 </button>
                 <button type="submit" className="btn-primary" style={{ flex: 1 }} disabled={saving}>
                   {saving ? <Loader2 size={16} className="spin" /> : null}
-                  <span>{saving ? 'Saving...' : editingContact ? 'Save Changes' : 'Add Contact'}</span>
+                  <span>{saving ? t('dashContacts.saving') : editingContact ? t('dashContacts.saveChanges') : t('dashContacts.addContact')}</span>
                 </button>
               </div>
             </form>

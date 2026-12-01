@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Heart, 
   AlertTriangle, 
@@ -63,6 +64,7 @@ const QUICK_FIRST_AID_TEMPLATES = [
 ];
 
 export default function MedicalPage() {
+  const { t } = useTranslation();
   const { children, loading: childrenLoading, updateChild, createChild } = useChildren();
 
   const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
@@ -170,10 +172,10 @@ export default function MedicalPage() {
   const hasInstructions = emergencyInstructions.trim().length > 0;
 
   const scoreItems = [
-    { label: 'Blood Type', ready: hasBloodType, weight: 25 },
-    { label: 'Allergies Info', ready: hasAllergies, weight: 25 },
-    { label: 'Conditions', ready: hasConditions, weight: 25 },
-    { label: 'First-Aid Action', ready: hasInstructions, weight: 25 }
+    { label: t('dashMedical.scoreBloodType'), ready: hasBloodType, weight: 25 },
+    { label: t('dashMedical.scoreAllergies'), ready: hasAllergies, weight: 25 },
+    { label: t('dashMedical.scoreConditions'), ready: hasConditions, weight: 25 },
+    { label: t('dashMedical.scoreFirstAid'), ready: hasInstructions, weight: 25 }
   ];
   const readinessScore = scoreItems.reduce((acc, curr) => acc + (curr.ready ? curr.weight : 0), 0);
   const missingItems = scoreItems.filter(i => !i.ready).map(i => i.label);
@@ -249,7 +251,7 @@ export default function MedicalPage() {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err: any) {
-      setSaveError(err.message || 'Failed to update medical details.');
+      setSaveError(err.message || t('dashMedical.failedUpdateMedical'));
     } finally {
       setIsSaving(false);
     }
@@ -267,7 +269,7 @@ export default function MedicalPage() {
         setSelectedChildId(created.id);
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to create child profile');
+      alert(err.message || t('dashMedical.failedCreateChild'));
     } finally {
       setIsAddingChild(false);
     }
@@ -286,9 +288,9 @@ export default function MedicalPage() {
       <div className="dash-view-container">
         <div className="dash-card" style={{ textAlign: 'center', padding: '48px 24px' }}>
           <Baby size={48} style={{ color: '#8d89a5', margin: '0 auto 16px' }} />
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1a1438', marginBottom: 8 }}>No Child Profiles Found</h2>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1a1438', marginBottom: 8 }}>{t('dashMedical.noChildrenTitle')}</h2>
           <p style={{ color: '#6e6893', maxWidth: '440px', margin: '0 auto 20px', fontSize: '0.9rem' }}>
-            Please add a child profile first in the Children tab before configuring medical and allergy emergency protocols.
+            {t('dashMedical.noChildrenDesc')}
           </p>
           <button 
             type="button" 
@@ -297,7 +299,7 @@ export default function MedicalPage() {
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
           >
             <Plus size={16} />
-            <span>Add Child Profile</span>
+            <span>{t('dashMedical.addChildProfile')}</span>
           </button>
         </div>
       </div>
@@ -333,22 +335,22 @@ export default function MedicalPage() {
             </div>
             <div>
               <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1a1438', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>Emergency Health & Safety Protocol</span>
+                <span>{t('dashMedical.bannerTitle')}</span>
                 {readinessScore === 100 && (
                   <span style={{ fontSize: '0.72rem', background: '#dcfce7', color: '#15803d', fontWeight: 800, padding: '2px 8px', borderRadius: '12px' }}>
-                    100% READY
+                    {t('dashMedical.bannerReadyBadge')}
                   </span>
                 )}
               </h3>
               <p style={{ fontSize: '0.84rem', color: '#6e6893', margin: '3px 0 0', lineHeight: 1.4 }}>
-                Instant medical telemetry broadcasted to first responders and finders during a smart tag scan.
+                {t('dashMedical.bannerSubtitle')}
               </p>
             </div>
           </div>
 
           <div style={{ textAlign: 'right' }}>
             <span style={{ fontSize: '0.82rem', fontWeight: 700, color: readinessScore === 100 ? '#059669' : '#582be8' }}>
-              Safety Readiness: {readinessScore}%
+              {t('dashMedical.safetyReadiness', { score: readinessScore })}
             </span>
             <div style={{
               width: '180px',
@@ -368,7 +370,7 @@ export default function MedicalPage() {
             </div>
             {missingItems.length > 0 && (
               <span style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'block', marginTop: '4px' }}>
-                Remaining: {missingItems.join(', ')}
+                {t('dashMedical.remainingItems', { items: missingItems.join(', ') })}
               </span>
             )}
           </div>
@@ -377,7 +379,7 @@ export default function MedicalPage() {
 
       {/* Child Selector Tabs */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px', overflowX: 'auto', paddingBottom: '4px' }}>
-        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#6e6893', marginRight: '6px' }}>Select Child:</span>
+        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#6e6893', marginRight: '6px' }}>{t('dashMedical.selectChild')}</span>
         {children.map(child => {
           const isSelected = child.id === selectedChildId;
           return (
@@ -446,10 +448,10 @@ export default function MedicalPage() {
             whiteSpace: 'nowrap',
             transition: 'all 0.15s ease'
           }}
-          title="Add a new child profile"
+          title={t('dashMedical.addChildTooltip')}
         >
           <Plus size={14} />
-          <span>Add Child</span>
+          <span>{t('dashMedical.addChildBtn')}</span>
         </button>
       </div>
 
@@ -462,10 +464,10 @@ export default function MedicalPage() {
             <div>
               <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1a1438', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Activity size={20} style={{ color: '#582be8' }} />
-                <span>{selectedChild?.name}'s Health File</span>
+                <span>{t('dashMedical.healthFileTitle', { name: selectedChild?.name })}</span>
               </h2>
               <p style={{ fontSize: '0.82rem', color: '#6e6893', margin: '4px 0 0' }}>
-                Changes save securely to cloud database and sync immediately to QR & NFC tag scans.
+                {t('dashMedical.healthFileSubtitle')}
               </p>
             </div>
             <span style={{
@@ -481,7 +483,7 @@ export default function MedicalPage() {
               gap: '4px'
             }}>
               <ShieldCheck size={13} />
-              <span>Verified Protected</span>
+              <span>{t('dashMedical.verifiedProtected')}</span>
             </span>
           </div>
 
@@ -491,9 +493,9 @@ export default function MedicalPage() {
             <div style={{ marginBottom: '22px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <label style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1a1438' }}>
-                  Blood Type
+                  {t('dashMedical.bloodTypeLabel')}
                 </label>
-                <span style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Vital for emergency transfusion</span>
+                <span style={{ fontSize: '0.74rem', color: '#94a3b8' }}>{t('dashMedical.bloodTypeHint')}</span>
               </div>
               
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -518,7 +520,7 @@ export default function MedicalPage() {
                         transition: 'all 0.15s ease'
                       }}
                     >
-                      {type}
+                      {type === 'Not Specified' ? t('dashMedical.notSpecified') : type}
                     </button>
                   );
                 })}
@@ -529,19 +531,20 @@ export default function MedicalPage() {
             <div style={{ marginBottom: '22px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <label style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1a1438' }}>
-                  Spoken Languages
+                  {t('dashMedical.spokenLanguagesLabel')}
                 </label>
-                <span style={{ fontSize: '0.74rem', color: '#6366f1', fontWeight: 600 }}>Emergency Communication</span>
+                <span style={{ fontSize: '0.74rem', color: '#6366f1', fontWeight: 600 }}>{t('dashMedical.spokenLanguagesHint')}</span>
               </div>
               
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
                 {LANGUAGE_PRESETS.map(preset => {
-                  const isChecked = languages.toLowerCase() === preset.toLowerCase();
+                  const label = t(`dashMedical.languagePresets.${preset}`, { defaultValue: preset });
+                  const isChecked = languages.toLowerCase() === label.toLowerCase() || languages.toLowerCase() === preset.toLowerCase();
                   return (
                     <button
                       key={preset}
                       type="button"
-                      onClick={() => setLanguages(preset)}
+                      onClick={() => setLanguages(label)}
                       style={{
                         padding: '6px 12px',
                         borderRadius: '8px',
@@ -554,7 +557,7 @@ export default function MedicalPage() {
                         transition: 'all 0.15s ease'
                       }}
                     >
-                      {preset}
+                      {label}
                     </button>
                   );
                 })}
@@ -564,7 +567,7 @@ export default function MedicalPage() {
                 type="text"
                 value={languages}
                 onChange={(e) => setLanguages(e.target.value)}
-                placeholder="e.g. Arabic & English, German, Non-verbal"
+                placeholder={t('dashMedical.languagesPlaceholder')}
                 style={{
                   width: '100%',
                   padding: '9px 12px',
@@ -581,9 +584,9 @@ export default function MedicalPage() {
             <div style={{ marginBottom: '22px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <label style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1a1438' }}>
-                  Known Allergies & Triggers
+                  {t('dashMedical.allergiesLabel')}
                 </label>
-                <span style={{ fontSize: '0.74rem', color: '#c2410c', fontWeight: 600 }}>Click tags to add quickly</span>
+                <span style={{ fontSize: '0.74rem', color: '#c2410c', fontWeight: 600 }}>{t('dashMedical.allergiesHint')}</span>
               </div>
 
               {/* Allergy Severity Selector */}
@@ -613,7 +616,7 @@ export default function MedicalPage() {
                       }}
                     >
                       <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: sev.color, flexShrink: 0 }} />
-                      <span>{sev.label}</span>
+                      <span>{t(`dashMedical.severity.${sev.id}`, { defaultValue: sev.label })}</span>
                     </button>
                   );
                 })}
@@ -621,37 +624,40 @@ export default function MedicalPage() {
               
               {/* Preset Allergy Tags */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
-                {COMMON_ALLERGIES.map(allergy => (
-                  <button
-                    key={allergy}
-                    type="button"
-                    onClick={() => handleAddAllergyTag(allergy)}
-                    style={{
-                      background: '#fff7ed',
-                      border: '1px solid #fed7aa',
-                      color: '#c2410c',
-                      borderRadius: '6px',
-                      padding: '4px 9px',
-                      fontSize: '0.74rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      transition: 'all 0.1s ease'
-                    }}
-                  >
-                    <Plus size={11} />
-                    <span>{allergy}</span>
-                  </button>
-                ))}
+                {COMMON_ALLERGIES.map(allergy => {
+                  const label = t(`dashMedical.allergyPresets.${allergy}`, { defaultValue: allergy });
+                  return (
+                    <button
+                      key={allergy}
+                      type="button"
+                      onClick={() => handleAddAllergyTag(label)}
+                      style={{
+                        background: '#fff7ed',
+                        border: '1px solid #fed7aa',
+                        color: '#c2410c',
+                        borderRadius: '6px',
+                        padding: '4px 9px',
+                        fontSize: '0.74rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        transition: 'all 0.1s ease'
+                      }}
+                    >
+                      <Plus size={11} />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <input
                 type="text"
                 value={allergies}
                 onChange={(e) => setAllergies(e.target.value)}
-                placeholder="e.g. Severe Peanuts, Tree Nuts, Bee stings"
+                placeholder={t('dashMedical.allergiesPlaceholder')}
                 style={{
                   width: '100%',
                   padding: '11px 14px',
@@ -669,43 +675,46 @@ export default function MedicalPage() {
             <div style={{ marginBottom: '22px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <label style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1a1438' }}>
-                  Chronic Medical Diagnoses
+                  {t('dashMedical.conditionsLabel')}
                 </label>
-                <span style={{ fontSize: '0.74rem', color: '#1d4ed8', fontWeight: 600 }}>Click diagnosis tags</span>
+                <span style={{ fontSize: '0.74rem', color: '#1d4ed8', fontWeight: 600 }}>{t('dashMedical.conditionsHint')}</span>
               </div>
               
               {/* Preset Conditions Tags */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
-                {COMMON_CONDITIONS.map(cond => (
-                  <button
-                    key={cond}
-                    type="button"
-                    onClick={() => handleAddConditionTag(cond)}
-                    style={{
-                      background: '#eff6ff',
-                      border: '1px solid #bfdbfe',
-                      color: '#1d4ed8',
-                      borderRadius: '6px',
-                      padding: '4px 9px',
-                      fontSize: '0.74rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px'
-                    }}
-                  >
-                    <Plus size={11} />
-                    <span>{cond}</span>
-                  </button>
-                ))}
+                {COMMON_CONDITIONS.map(cond => {
+                  const label = t(`dashMedical.conditionPresets.${cond}`, { defaultValue: cond });
+                  return (
+                    <button
+                      key={cond}
+                      type="button"
+                      onClick={() => handleAddConditionTag(label)}
+                      style={{
+                        background: '#eff6ff',
+                        border: '1px solid #bfdbfe',
+                        color: '#1d4ed8',
+                        borderRadius: '6px',
+                        padding: '4px 9px',
+                        fontSize: '0.74rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                    >
+                      <Plus size={11} />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <input
                 type="text"
                 value={conditions}
                 onChange={(e) => setConditions(e.target.value)}
-                placeholder="e.g. Asthma, Type 1 Diabetes"
+                placeholder={t('dashMedical.conditionsPlaceholder')}
                 style={{
                   width: '100%',
                   padding: '11px 14px',
@@ -723,45 +732,48 @@ export default function MedicalPage() {
             <div style={{ marginBottom: '24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <label style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1a1438' }}>
-                  Emergency Action & Medication Instructions
+                  {t('dashMedical.instructionsLabel')}
                 </label>
                 <span style={{ fontSize: '0.74rem', color: '#7c3aed', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}>
                   <Sparkles size={12} />
-                  <span>Quick Templates</span>
+                  <span>{t('dashMedical.quickTemplates')}</span>
                 </span>
               </div>
 
               {/* Quick Template Chips */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
-                {QUICK_FIRST_AID_TEMPLATES.map(tpl => (
-                  <button
-                    key={tpl}
-                    type="button"
-                    onClick={() => handleAddQuickTemplate(tpl)}
-                    style={{
-                      background: '#faf5ff',
-                      border: '1px solid #e9d5ff',
-                      color: '#6b21a8',
-                      borderRadius: '6px',
-                      padding: '4px 9px',
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px'
-                    }}
-                  >
-                    <span>{tpl}</span>
-                  </button>
-                ))}
+                {QUICK_FIRST_AID_TEMPLATES.map(tpl => {
+                  const label = t(`dashMedical.quickTemplateItems.${tpl}`, { defaultValue: tpl });
+                  return (
+                    <button
+                      key={tpl}
+                      type="button"
+                      onClick={() => handleAddQuickTemplate(label)}
+                      style={{
+                        background: '#faf5ff',
+                        border: '1px solid #e9d5ff',
+                        color: '#6b21a8',
+                        borderRadius: '6px',
+                        padding: '4px 9px',
+                        fontSize: '0.72rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                    >
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <textarea
                 value={emergencyInstructions}
                 onChange={(e) => setEmergencyInstructions(e.target.value)}
                 rows={4}
-                placeholder="Specific instructions for first responders (e.g. location of inhaler/EpiPen in backpack, specific doses, pediatrician info)..."
+                placeholder={t('dashMedical.instructionsPlaceholder')}
                 style={{
                   width: '100%',
                   padding: '12px 14px',
@@ -792,7 +804,7 @@ export default function MedicalPage() {
                 animation: 'fadeIn 0.2s ease'
               }}>
                 <CheckCircle2 size={18} />
-                <span>Medical protocol saved successfully to PostgreSQL database and synced to tag scans!</span>
+                <span>{t('dashMedical.saveSuccessMsg')}</span>
               </div>
             )}
 
@@ -818,7 +830,7 @@ export default function MedicalPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid #f1f0f7' }}>
               <span style={{ fontSize: '0.8rem', color: '#8d89a5', display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <Info size={14} />
-                <span>Encrypted AES-256 cloud record</span>
+                <span>{t('dashMedical.encryptedRecord')}</span>
               </span>
               <button
                 type="submit"
@@ -838,12 +850,12 @@ export default function MedicalPage() {
                 {isSaving ? (
                   <>
                     <Loader2 size={16} className="spin" />
-                    <span>Updating Cloud Record...</span>
+                    <span>{t('dashMedical.updatingRecord')}</span>
                   </>
                 ) : (
                   <>
                     <Save size={16} />
-                    <span>Save Medical Protocol</span>
+                    <span>{t('dashMedical.saveProtocolBtn')}</span>
                   </>
                 )}
               </button>
@@ -886,7 +898,7 @@ export default function MedicalPage() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                   <span style={{ fontSize: '0.68rem', background: '#fee2e2', color: '#dc2626', fontWeight: 800, padding: '2px 8px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <Zap size={10} />
-                    <span>EMERGENCY TAG SCAN</span>
+                    <span>{t('dashMedical.previewScanBadge')}</span>
                   </span>
                   <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>
                     /scan/KID-***
@@ -921,7 +933,7 @@ export default function MedicalPage() {
                     <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a' }}>{selectedChild?.name}</div>
                     <div style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
                       <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#16a34a' }} />
-                      <span>Smart Safety Wristband Active</span>
+                      <span>{t('dashMedical.previewWristbandActive')}</span>
                     </div>
                     {languages && (
                       <div style={{
@@ -936,7 +948,7 @@ export default function MedicalPage() {
                         fontSize: '0.68rem',
                         fontWeight: 700
                       }}>
-                        <span>Speaks:</span>
+                        <span>{t('dashMedical.previewSpeaks')}</span>
                         <span>{languages}</span>
                       </div>
                     )}
@@ -954,7 +966,7 @@ export default function MedicalPage() {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#dc2626', fontWeight: 800, fontSize: '0.84rem' }}>
                       <Heart size={15} style={{ color: '#ef4444' }} />
-                      <span>Critical Medical Protocol</span>
+                      <span>{t('dashMedical.previewCriticalProtocol')}</span>
                     </div>
                     {bloodType && bloodType !== 'Not Specified' && (
                       <span style={{
@@ -974,7 +986,7 @@ export default function MedicalPage() {
                   {/* Allergies Highlight */}
                   <div style={{ padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '3px' }}>
-                      <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>Known Allergies:</span>
+                      <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>{t('dashMedical.previewKnownAllergies')}</span>
                       <span style={{
                         fontSize: '0.68rem',
                         fontWeight: 800,
@@ -983,7 +995,7 @@ export default function MedicalPage() {
                         padding: '1px 6px',
                         borderRadius: '4px'
                       }}>
-                        {allergySeverity === 'HIGH' ? 'Critical' : allergySeverity === 'MODERATE' ? 'Moderate' : 'Mild'}
+                        {allergySeverity === 'HIGH' ? t('dashMedical.severityShort.HIGH') : allergySeverity === 'MODERATE' ? t('dashMedical.severityShort.MODERATE') : t('dashMedical.severityShort.MILD')}
                       </span>
                     </div>
                     <span style={{
@@ -992,7 +1004,7 @@ export default function MedicalPage() {
                       color: allergies ? '#dc2626' : '#94a3b8',
                       display: 'block'
                     }}>
-                      {allergies || 'None reported'}
+                      {allergies || t('dashMedical.noneReported')}
                     </span>
                   </div>
 
@@ -1000,7 +1012,7 @@ export default function MedicalPage() {
                   {conditions && (
                     <div style={{ padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
                       <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600, display: 'block', marginBottom: '2px' }}>
-                        Diagnosed Conditions:
+                        {t('dashMedical.previewDiagnosedConditions')}
                       </span>
                       <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e40af' }}>
                         {conditions}
@@ -1011,7 +1023,7 @@ export default function MedicalPage() {
                   {/* First Aid Instructions */}
                   <div style={{ paddingTop: '8px' }}>
                     <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600, display: 'block', marginBottom: '4px' }}>
-                      First-Aid & Action Instructions:
+                      {t('dashMedical.previewFirstAidInstructions')}
                     </span>
                     <div style={{
                       fontSize: '0.76rem',
@@ -1025,7 +1037,7 @@ export default function MedicalPage() {
                       maxHeight: '90px',
                       overflowY: 'auto'
                     }}>
-                      {emergencyInstructions || 'No emergency instructions provided.'}
+                      {emergencyInstructions || t('dashMedical.noInstructionsProvided')}
                     </div>
                   </div>
                 </div>
@@ -1033,7 +1045,7 @@ export default function MedicalPage() {
                 {/* Emergency Calling Section */}
                 <div style={{ marginTop: '12px' }}>
                   <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700, display: 'block', marginBottom: '6px' }}>
-                    One-Tap Emergency Calling Available:
+                    {t('dashMedical.previewEmergencyCalling')}
                   </span>
                   {contacts.length > 0 ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -1051,14 +1063,14 @@ export default function MedicalPage() {
                           <span style={{ fontWeight: 700, color: '#14532d' }}>{c.name} ({c.relationship})</span>
                           <span style={{ color: '#059669', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <PhoneCall size={12} />
-                            <span>Direct Call</span>
+                            <span>{t('dashMedical.directCall')}</span>
                           </span>
                         </div>
                       ))}
                     </div>
                   ) : (
                     <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontStyle: 'italic', padding: '4px 0' }}>
-                      No emergency contacts linked.
+                      {t('dashMedical.noContactsLinked')}
                     </div>
                   )}
                 </div>
@@ -1091,13 +1103,13 @@ export default function MedicalPage() {
                         }}
                       >
                         <ExternalLink size={13} />
-                        <span>Open Live Finder Scan View</span>
+                        <span>{t('dashMedical.openLiveScanView')}</span>
                       </a>
                     </div>
                   ) : (
                     <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
                       <div
-                        title="No tag linked to this child yet"
+                        title={t('dashMedical.noTagLinkedTooltip')}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -1115,7 +1127,7 @@ export default function MedicalPage() {
                         }}
                       >
                         <ExternalLink size={13} />
-                        <span>No Tag Linked Yet</span>
+                        <span>{t('dashMedical.noTagLinkedYet')}</span>
                       </div>
                     </div>
                   );
@@ -1169,21 +1181,21 @@ export default function MedicalPage() {
                 <Baby size={20} />
               </div>
               <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0f172a' }}>
-                Add New Child Profile
+                {t('dashMedical.addModalTitle')}
               </h3>
             </div>
             <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 20px', lineHeight: 1.5 }}>
-              Create a child profile to manage their medical protocols and safety tags.
+              {t('dashMedical.addModalDesc')}
             </p>
 
             <form onSubmit={handleCreateChild}>
               <div style={{ marginBottom: '20px' }}>
                 <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, color: '#1e293b', marginBottom: '6px' }}>
-                  Child's Full Name
+                  {t('dashMedical.childFullNameLabel')}
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Maya Salmeyeh"
+                  placeholder={t('dashMedical.childFullNamePlaceholder')}
                   value={newChildName}
                   onChange={(e) => setNewChildName(e.target.value)}
                   required
@@ -1216,7 +1228,7 @@ export default function MedicalPage() {
                     cursor: 'pointer'
                   }}
                 >
-                  Cancel
+                  {t('dashMedical.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -1235,12 +1247,12 @@ export default function MedicalPage() {
                   {isAddingChild ? (
                     <>
                       <Loader2 size={16} className="spin" />
-                      <span>Creating Profile...</span>
+                      <span>{t('dashMedical.creatingProfile')}</span>
                     </>
                   ) : (
                     <>
                       <Plus size={16} />
-                      <span>Add Child</span>
+                      <span>{t('dashMedical.addChildBtn')}</span>
                     </>
                   )}
                 </button>

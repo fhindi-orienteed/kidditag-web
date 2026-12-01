@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, ArrowRight, Phone, Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface FooterProps {
   onOpenActivation?: () => void;
@@ -9,6 +10,7 @@ interface FooterProps {
 export default function Footer({ onOpenActivation: _onOpenActivation }: FooterProps) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const { t } = useTranslation();
 
   const handleSubscribe = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -24,7 +26,6 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
   return (
     <footer className="site-footer">
       <div className="container">
-        {/* Top 4-Column Grid */}
         <div className="footer-top-grid">
           {/* Col 1: Brand & Newsletter */}
           <div className="footer-brand-col">
@@ -35,14 +36,12 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
               <span className="brand-name">KiddieTag</span>
             </div>
 
-            <p className="footer-desc">
-              Smart QR safety badges and wristbands that keep children safe, give parents immediate peace of mind, and protect privacy worldwide.
-            </p>
+            <p className="footer-desc">{t('footer.desc')}</p>
 
             <form className="footer-newsletter-box" onSubmit={handleSubscribe}>
-              <input 
-                type="email" 
-                placeholder="Enter email for 15% off"
+              <input
+                type="email"
+                placeholder={t('footer.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -53,48 +52,46 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
             </form>
             {subscribed && (
               <span style={{ fontSize: '0.78rem', color: 'var(--accent-green)', fontWeight: 600 }}>
-                ✓ Subscribed! Welcome to the KiddieTag family.
+                {t('footer.subscribed')}
               </span>
             )}
           </div>
 
           {/* Col 2: Products & Tags */}
           <div className="footer-col">
-            <h4>Products & Tags</h4>
+            <h4>{t('footer.productsTitle')}</h4>
             <ul className="footer-links-list">
-              <li className="footer-link-item"><a href="#pricing">Silicone Wristband Tags</a></li>
-              <li className="footer-link-item"><a href="#pricing">Backpack & Gear Badges</a></li>
-              <li className="footer-link-item"><a href="#pricing">Iron-On Clothing Labels</a></li>
-              <li className="footer-link-item"><a href="#pricing">Medical Alert Smart Badges</a></li>
-              <li className="footer-link-item"><a href="#pricing">Bulk Packs for Schools</a></li>
+              <li className="footer-link-item"><a href="#pricing">{t('footer.products.wristband')}</a></li>
+              <li className="footer-link-item"><a href="#pricing">{t('footer.products.backpack')}</a></li>
+              <li className="footer-link-item"><a href="#pricing">{t('footer.products.ironOn')}</a></li>
+              <li className="footer-link-item"><a href="#pricing">{t('footer.products.medical')}</a></li>
+              <li className="footer-link-item"><a href="#pricing">{t('footer.products.bulk')}</a></li>
             </ul>
           </div>
 
           {/* Col 3: Use Cases */}
           <div className="footer-col">
-            <h4>Use Cases</h4>
+            <h4>{t('footer.useCasesTitle')}</h4>
             <ul className="footer-links-list">
-              <li className="footer-link-item"><a href="#use-cases">School & Field Trips</a></li>
-              <li className="footer-link-item"><a href="#use-cases">Theme Parks & Waterparks</a></li>
-              <li className="footer-link-item"><a href="#use-cases">Summer Camps & Sports</a></li>
-              <li className="footer-link-item"><a href="#use-cases">Travel, Cruises & Airports</a></li>
-              <li className="footer-link-item"><a href="#use-cases">Non-Verbal & Special Needs</a></li>
+              <li className="footer-link-item"><a href="#use-cases">{t('footer.useCases.school')}</a></li>
+              <li className="footer-link-item"><a href="#use-cases">{t('footer.useCases.parks')}</a></li>
+              <li className="footer-link-item"><a href="#use-cases">{t('footer.useCases.camps')}</a></li>
+              <li className="footer-link-item"><a href="#use-cases">{t('footer.useCases.travel')}</a></li>
+              <li className="footer-link-item"><a href="#use-cases">{t('footer.useCases.special')}</a></li>
             </ul>
           </div>
 
-          {/* Col 4: Parent Support Card */}
+          {/* Col 4: Support */}
           <div className="footer-col">
             <div className="footer-support-card">
               <h5>
                 <Phone size={16} />
-                <span>24/7 Parent Support</span>
+                <span>{t('footer.supportTitle')}</span>
               </h5>
-              <p>
-                Emergency helpdesk is standing by around the clock for lost tag assistance and account verification.
-              </p>
+              <p>{t('footer.supportDesc')}</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.82rem', fontWeight: 600, color: 'var(--brand-purple)' }}>
-                <span>📞 Hotline: 1-800-KID-SAFE</span>
-                <span>💬 Live Agent Chat Available</span>
+                <span>{t('footer.hotline')}</span>
+                <span>{t('footer.liveChat')}</span>
               </div>
             </div>
           </div>
@@ -102,13 +99,13 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
 
         {/* Bottom Legal Bar */}
         <div className="footer-bottom-bar">
-          <p>© 2026 KiddieTag Technologies Inc. All rights reserved.</p>
+          <p>{t('footer.copyright')}</p>
           <div className="footer-legal-links">
-            <Link to="/about">About Us</Link>
-            <Link to="/privacy">Privacy Policy</Link>
-            <Link to="/terms">Terms of Service</Link>
-            <Link to="/safeguard">Child Safeguard Protocol</Link>
-            <Link to="/support">Support Center</Link>
+            <Link to="/about">{t('footer.aboutUs')}</Link>
+            <Link to="/privacy">{t('footer.privacyPolicy')}</Link>
+            <Link to="/terms">{t('footer.termsOfService')}</Link>
+            <Link to="/safeguard">{t('footer.childSafeguard')}</Link>
+            <Link to="/support">{t('footer.supportCenter')}</Link>
           </div>
         </div>
       </div>

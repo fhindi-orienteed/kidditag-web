@@ -14,7 +14,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useChildren } from '../hooks/useChildren';
+import LanguageToggle from './LanguageToggle';
 
 interface HeaderDashboardProps {
   onOpenActivation?: () => void;
@@ -24,6 +26,7 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
   const navigate = useNavigate();
   const location = useLocation();
   const { children } = useChildren();
+  const { t } = useTranslation();
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [lostModeActive, setLostModeActive] = useState(false);
@@ -32,13 +35,13 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
   const [searchQuery, setSearchQuery] = useState('');
 
   const getPageTitle = () => {
-    if (location.pathname === '/dashboard/tags') return 'Smart Tags Manager';
-    if (location.pathname === '/dashboard/children') return 'Child Profiles';
-    if (location.pathname === '/dashboard/map') return 'Live GPS Scan Radar';
-    if (location.pathname === '/dashboard/contacts') return 'Emergency Contacts';
-    if (location.pathname === '/dashboard/medical') return 'Medical & Allergy Protocol';
-    if (location.pathname === '/dashboard/settings') return 'Safety & Privacy Settings';
-    return 'Caregiver Overview';
+    if (location.pathname === '/dashboard/tags') return t('dashboard.titles.tags');
+    if (location.pathname === '/dashboard/children') return t('dashboard.titles.children');
+    if (location.pathname === '/dashboard/map') return t('dashboard.titles.map');
+    if (location.pathname === '/dashboard/contacts') return t('dashboard.titles.contacts');
+    if (location.pathname === '/dashboard/medical') return t('dashboard.titles.medical');
+    if (location.pathname === '/dashboard/settings') return t('dashboard.titles.settings');
+    return t('dashboard.titles.overview');
   };
 
   const handleActivateLostMode = () => {
@@ -82,7 +85,7 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
             <Search size={16} className="dash-search-icon" />
             <input
               type="text"
-              placeholder="Search tags, contacts..."
+              placeholder={t('dashboard.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -93,22 +96,25 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
             <button
               className="dash-lost-mode-btn active"
               onClick={handleDeactivateLostMode}
-              title="Click to deactivate Lost Child Mode"
+              title={t('dashboard.childFoundDeactivate')}
             >
               <span className="lost-pulse-ring" />
               <Siren size={16} />
-              <span>LOST MODE ACTIVE</span>
+              <span>{t('dashboard.lostModeActive')}</span>
             </button>
           ) : (
             <button
               className="dash-lost-mode-btn"
               onClick={() => setShowLostModal(true)}
-              title="Activate emergency Lost Child Mode"
+              title={t('dashboard.lostMode')}
             >
               <AlertTriangle size={16} />
-              <span>Lost Child Mode</span>
+              <span>{t('dashboard.lostMode')}</span>
             </button>
           )}
+
+          {/* Language Toggle */}
+          <LanguageToggle />
 
           {/* Notification Bell */}
           <button
@@ -128,10 +134,10 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
           <div className="lost-mode-banner-left">
             <Siren size={18} className="lost-banner-siren" />
             <div>
-              <strong>LOST CHILD MODE ACTIVE</strong>
+              <strong>{t('dashboard.lostModeActive')}</strong>
               <span>
-                Emergency contacts have been alerted
-                {lostActivatedAt ? ` · Activated at ${formatTime(lostActivatedAt)}` : ''}
+                {t('dashboard.lostBannerMsg')}
+                {lostActivatedAt ? ` · ${t('dashboard.activatedAt')} ${formatTime(lostActivatedAt)}` : ''}
               </span>
             </div>
           </div>
@@ -141,14 +147,14 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
               onClick={() => navigate('/dashboard/map')}
             >
               <MapPin size={13} />
-              <span>Live Map</span>
+              <span>{t('dashboard.liveMap')}</span>
             </button>
             <button
               className="lost-banner-deactivate-btn"
               onClick={handleDeactivateLostMode}
             >
               <CheckCircle2 size={13} />
-              <span>Child Found — Deactivate</span>
+              <span>{t('dashboard.childFoundDeactivate')}</span>
             </button>
           </div>
         </div>
@@ -171,9 +177,9 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
 
             {/* Modal Body */}
             <div className="lost-modal-body">
-              <h2>Activate Lost Child Mode?</h2>
+              <h2>{t('dashboard.lostModalTitle')}</h2>
               <p className="lost-modal-subtitle">
-                This will immediately trigger emergency protocols for all linked children.
+                {t('dashboard.lostModalSubtitle')}
               </p>
 
               {/* What happens section */}
@@ -183,8 +189,8 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
                     <PhoneCall size={16} />
                   </div>
                   <div>
-                    <strong>Alert Emergency Contacts</strong>
-                    <span>All {children.length > 0 ? children.length : ''} linked contact{children.length !== 1 ? 's' : ''} will receive an immediate alert</span>
+                    <strong>{t('dashboard.lostAction1Title')}</strong>
+                    <span>{t('dashboard.lostAction1Desc')}</span>
                   </div>
                 </div>
                 <div className="lost-action-item">
@@ -192,8 +198,8 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
                     <MapPin size={16} />
                   </div>
                   <div>
-                    <strong>Enable Live GPS Tracking</strong>
-                    <span>Tag scan locations will be updated in real-time on your map</span>
+                    <strong>{t('dashboard.lostAction2Title')}</strong>
+                    <span>{t('dashboard.lostAction2Desc')}</span>
                   </div>
                 </div>
                 <div className="lost-action-item">
@@ -201,8 +207,8 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
                     <MessageSquare size={16} />
                   </div>
                   <div>
-                    <strong>Finder Alert Mode</strong>
-                    <span>Anyone who scans the tag will see a high-priority emergency screen</span>
+                    <strong>{t('dashboard.lostAction3Title')}</strong>
+                    <span>{t('dashboard.lostAction3Desc')}</span>
                   </div>
                 </div>
                 <div className="lost-action-item">
@@ -210,8 +216,8 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
                     <Shield size={16} />
                   </div>
                   <div>
-                    <strong>Medical Info Highlighted</strong>
-                    <span>Critical medical and allergy info shown prominently to finders</span>
+                    <strong>{t('dashboard.lostAction4Title')}</strong>
+                    <span>{t('dashboard.lostAction4Desc')}</span>
                   </div>
                 </div>
               </div>
@@ -221,7 +227,7 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
                 <div className="lost-modal-children">
                   <span className="lost-modal-children-label">
                     <Clock size={13} />
-                    Affected children:
+                    {t('dashboard.affectedChildren')}
                   </span>
                   <div className="lost-modal-children-list">
                     {children.map((child) => (
@@ -244,11 +250,11 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
             {/* Modal Footer */}
             <div className="lost-modal-footer">
               <button className="lost-cancel-btn" onClick={() => setShowLostModal(false)}>
-                Cancel
+                {t('dashboard.cancel')}
               </button>
               <button className="lost-activate-btn" onClick={handleActivateLostMode}>
                 <Siren size={16} />
-                <span>Activate Lost Child Mode</span>
+                <span>{t('dashboard.activateLostBtn')}</span>
               </button>
             </div>
 

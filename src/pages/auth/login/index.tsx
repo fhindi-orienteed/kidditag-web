@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   ShieldCheck,
   Mail,
@@ -15,6 +16,7 @@ import api from "../../../services/api";
 export default function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -108,10 +110,8 @@ export default function LoginPage() {
   return (
     <>
       <div className="login-header">
-        <h1 className="login-title">Welcome back</h1>
-        <p className="login-subtitle">
-          Sign in to manage your child's KiddieTag profiles and view instant scan alerts.
-        </p>
+        <h1 className="login-title">{t("auth.loginTitle")}</h1>
+        <p className="login-subtitle">{t("auth.loginSubtitle")}</p>
       </div>
 
       {errorMsg && (
@@ -125,7 +125,7 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} className="login-form">
         {is2FA ? (
           <div className="form-group">
-            <label htmlFor="login-2fa">Enter 6-Digit 2FA Code</label>
+            <label htmlFor="login-2fa">{t("auth.twoFaLabel")}</label>
             <div className="input-with-icon">
               <ShieldCheck size={18} className="input-icon" />
               <input
@@ -143,13 +143,13 @@ export default function LoginPage() {
         ) : (
           <>
             <div className="form-group">
-              <label htmlFor="login-email">Username or Email</label>
+              <label htmlFor="login-email">{t("auth.usernameOrEmail")}</label>
               <div className="input-with-icon">
                 <Mail size={18} className="input-icon" />
                 <input
                   id="login-email"
                   type="text"
-                  placeholder="Username or Email"
+                  placeholder={t("auth.usernameOrEmail")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -159,9 +159,9 @@ export default function LoginPage() {
 
             <div className="form-group">
               <div className="form-label-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <label htmlFor="login-password">Password</label>
+                <label htmlFor="login-password">{t("auth.password")}</label>
                 <Link to="/auth/forgot-password" style={{ fontSize: '0.82rem', color: '#582be8', textDecoration: 'none', fontWeight: 600 }}>
-                  Forgot Password?
+                  {t("auth.forgotPassword")}
                 </Link>
               </div>
               <div className="input-with-icon">
@@ -193,10 +193,10 @@ export default function LoginPage() {
           disabled={isLoading}
         >
           {isLoading ? (
-            <span>{is2FA ? "Verifying Code..." : "Signing in..."}</span>
+            <span>{is2FA ? t("auth.verifyingCode") : t("auth.signingIn")}</span>
           ) : (
             <>
-              <span>{is2FA ? "Verify 2FA Code" : "Sign In to Dashboard"}</span>
+              <span>{is2FA ? t("auth.verify2faBtn") : t("auth.signInBtn")}</span>
               <ArrowRight size={18} />
             </>
           )}
@@ -204,7 +204,7 @@ export default function LoginPage() {
       </form>
 
       <div className="login-divider">
-        <span>or continue with</span>
+        <span>{t("auth.orContinueWith")}</span>
       </div>
 
       {/* Social Login Buttons */}
@@ -254,9 +254,9 @@ export default function LoginPage() {
 
       {/* Switch to Register Link */}
       <div style={{ textAlign: "center", marginTop: 18, fontSize: "0.86rem", color: "var(--text-muted)" }}>
-        Don't have an account?{" "}
+        {t("auth.noAccount")}{" "}
         <Link to="/auth/register" className="link-highlight" style={{ fontWeight: 600 }}>
-          Create an account →
+          {t("auth.createAccount")}
         </Link>
       </div>
     </>

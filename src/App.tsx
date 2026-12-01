@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import WebsiteLayout from "./layout/WebsiteLayout";
 import LandingPage from "./pages/LandingPage";
 import PrivacyPage from "./pages/PrivacyPage";
@@ -33,6 +34,13 @@ export default function App() {
   const [isActivationOpen, setIsActivationOpen] = useState(false);
   const [activationCode, setActivationCode] = useState("");
   const navigate = useNavigate();
+  const { i18n } = useTranslation();
+
+  useEffect(() => {
+    const isArabic = i18n.language === "ar";
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+    document.documentElement.lang = isArabic ? "ar" : "en";
+  }, [i18n.language]);
 
   const handleOpenActivation = (code: string = "") => {
     setActivationCode(code || "KT-7842");
