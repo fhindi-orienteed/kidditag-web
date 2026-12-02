@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://kidditag-api.onrender.com/api';
+// On port 8080 (Docker Nginx), always use relative /api path so Nginx reverse-proxies directly to Docker API
+const API_BASE_URL = typeof window !== 'undefined' && window.location.port === '8080'
+  ? '/api'
+  : (import.meta.env.VITE_API_BASE_URL || '/api');
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

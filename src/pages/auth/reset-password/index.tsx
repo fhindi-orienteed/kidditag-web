@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Lock, Eye, EyeOff, Loader2, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
 import api from '../../../services/api';
 
 export default function ResetPasswordPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get('token');
@@ -17,21 +19,21 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     if (!token) {
-      setError('Invalid or missing password reset token. Please request a new link.');
+      setError(t('authExtra.reset.errInvalidToken'));
     }
-  }, [token]);
+  }, [token, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) return;
 
     if (newPassword.length < 6) {
-      setError('Password must be at least 6 characters long.');
+      setError(t('authExtra.reset.errPasswordLength'));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match. Please check again.');
+      setError(t('authExtra.reset.errPasswordMismatch'));
       return;
     }
 
@@ -48,7 +50,7 @@ export default function ResetPasswordPage() {
         navigate('/auth/login');
       }, 3500);
     } catch (err: any) {
-      setError(err.response?.data?.message || err.message || 'Failed to reset password. Link may have expired.');
+      setError(err.response?.data?.message || err.message || t('authExtra.reset.errFailed'));
     } finally {
       setLoading(false);
     }
@@ -71,10 +73,10 @@ export default function ResetPasswordPage() {
           <ShieldCheck size={28} />
         </div>
         <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a', margin: '0 0 8px' }}>
-          Create New Password
+          {t('authExtra.reset.title')}
         </h1>
         <p style={{ color: '#595573', fontSize: '0.92rem', margin: 0 }}>
-          Your new password must be at least 6 characters long.
+          {t('authExtra.reset.subtitle')}
         </p>
       </div>
 
@@ -88,13 +90,13 @@ export default function ResetPasswordPage() {
         }}>
           <CheckCircle2 size={40} style={{ color: '#16a34a', margin: '0 auto 12px' }} />
           <h3 style={{ color: '#14532d', fontSize: '1.15rem', fontWeight: 700, margin: '0 0 8px' }}>
-            Password Reset Successful!
+            {t('authExtra.reset.successTitle')}
           </h3>
           <p style={{ color: '#166534', fontSize: '0.88rem', lineHeight: 1.5, margin: '0 0 16px' }}>
-            Your account password has been updated. Redirecting you to login in a few seconds...
+            {t('authExtra.reset.successDesc')}
           </p>
           <Link to="/auth/login" className="btn-primary" style={{ display: 'inline-flex', textDecoration: 'none', padding: '10px 20px', fontSize: '0.9rem' }}>
-            Login Now
+            {t('authExtra.reset.loginNow')}
           </Link>
         </div>
       ) : !token ? (
@@ -107,13 +109,13 @@ export default function ResetPasswordPage() {
         }}>
           <AlertTriangle size={36} style={{ color: '#ea580c', margin: '0 auto 12px' }} />
           <h3 style={{ color: '#9a3412', fontSize: '1.05rem', fontWeight: 700, margin: '0 0 8px' }}>
-            Missing Recovery Token
+            {t('authExtra.reset.missingTokenTitle')}
           </h3>
           <p style={{ color: '#c2410c', fontSize: '0.88rem', margin: '0 0 16px' }}>
-            Please click the exact link sent to your email or request a new one below.
+            {t('authExtra.reset.missingTokenDesc')}
           </p>
           <Link to="/auth/forgot-password" className="btn-primary" style={{ display: 'inline-flex', textDecoration: 'none', padding: '10px 20px', fontSize: '0.9rem' }}>
-            Request New Link
+            {t('authExtra.reset.requestNewLink')}
           </Link>
         </div>
       ) : (
@@ -134,13 +136,13 @@ export default function ResetPasswordPage() {
 
           <div style={{ marginBottom: 16 }}>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#140d3a', marginBottom: 8 }}>
-              New Password
+              {t('authExtra.reset.newPasswordLabel')}
             </label>
             <div style={{ position: 'relative' }}>
               <input
                 type={showPassword ? 'text' : 'password'}
                 className="dash-input"
-                placeholder="At least 6 characters"
+                placeholder={t('authExtra.reset.newPasswordPlaceholder')}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 style={{
@@ -175,13 +177,13 @@ export default function ResetPasswordPage() {
 
           <div style={{ marginBottom: 24 }}>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#140d3a', marginBottom: 8 }}>
-              Confirm New Password
+              {t('authExtra.reset.confirmPasswordLabel')}
             </label>
             <div style={{ position: 'relative' }}>
               <input
                 type={showPassword ? 'text' : 'password'}
                 className="dash-input"
-                placeholder="Re-enter password"
+                placeholder={t('authExtra.reset.confirmPasswordPlaceholder')}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 style={{
@@ -216,10 +218,10 @@ export default function ResetPasswordPage() {
             {loading ? (
               <>
                 <Loader2 size={18} className="spin" />
-                <span>Saving Password...</span>
+                <span>{t('authExtra.reset.saving')}</span>
               </>
             ) : (
-              <span>Update Password</span>
+              <span>{t('authExtra.reset.submitBtn')}</span>
             )}
           </button>
         </form>

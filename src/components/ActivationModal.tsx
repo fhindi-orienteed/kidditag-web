@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import { X, CheckCircle2, ArrowRight, Sparkles } from 'lucide-react';
 
 export interface ActivationData {
@@ -22,6 +23,7 @@ export default function ActivationModal({
   initialCode, 
   onCompleteActivation 
 }: ActivationModalProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState(1);
   const [tagCode, setTagCode] = useState(initialCode || 'KT-9204');
   const [childName, setChildName] = useState('Maya Sinclair');
@@ -43,7 +45,7 @@ export default function ActivationModal({
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close-btn" onClick={onClose} aria-label="Close modal">
+        <button className="modal-close-btn" onClick={onClose} aria-label={t('activationModal.closeAria')}>
           <X size={20} />
         </button>
 
@@ -53,17 +55,17 @@ export default function ActivationModal({
             <div style={{ marginBottom: 20 }}>
               <div className="section-pill purple" style={{ marginBottom: 8 }}>
                 <Sparkles size={13} />
-                <span>STEP {step} OF 3: TAG ACTIVATION</span>
+                <span>{t('activationModal.stepBadge', { step })}</span>
               </div>
               <h3 style={{ fontSize: '1.45rem', marginBottom: 6 }}>
-                {step === 1 && 'Register Your New KiddieTag'}
-                {step === 2 && 'Child Information & Contacts'}
-                {step === 3 && 'Medical & Safety Notes'}
+                {step === 1 && t('activationModal.step1Title')}
+                {step === 2 && t('activationModal.step2Title')}
+                {step === 3 && t('activationModal.step3Title')}
               </h3>
               <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-                {step === 1 && 'Enter the 6-character code printed under the QR code on your physical tag or wristband.'}
-                {step === 2 && 'Add emergency contacts who will be notified when this tag is scanned.'}
-                {step === 3 && 'Optional critical notes that first responders and finders should immediately see.'}
+                {step === 1 && t('activationModal.step1Desc')}
+                {step === 2 && t('activationModal.step2Desc')}
+                {step === 3 && t('activationModal.step3Desc')}
               </p>
             </div>
 
@@ -71,13 +73,13 @@ export default function ActivationModal({
               {step === 1 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <label style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                    Tag Activation Code or Email:
+                    {t('activationModal.codeLabel')}
                   </label>
                   <input 
                     type="text"
                     value={tagCode}
                     onChange={(e) => setTagCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. KT-9204 or user@domain.com"
+                    placeholder={t('activationModal.codePlaceholder')}
                     required
                     style={{
                       background: 'var(--bg-subtle)',
@@ -91,7 +93,7 @@ export default function ActivationModal({
                   />
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.78rem', color: 'var(--accent-green)' }}>
                     <CheckCircle2 size={15} />
-                    <span>Tag validated! Ready to link with free lifetime profile.</span>
+                    <span>{t('activationModal.codeValidated')}</span>
                   </div>
                 </div>
               )}
@@ -99,13 +101,13 @@ export default function ActivationModal({
               {step === 2 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div>
-                    <label style={{ fontSize: '0.84rem', fontWeight: 600 }}>Child's First Name & Age:</label>
+                    <label style={{ fontSize: '0.84rem', fontWeight: 600 }}>{t('activationModal.childNameAgeLabel')}</label>
                     <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10, marginTop: 6 }}>
                       <input 
                         type="text"
                         value={childName}
                         onChange={(e) => setChildName(e.target.value)}
-                        placeholder="Child's Name"
+                        placeholder={t('activationModal.childNamePlaceholder')}
                         required
                         style={{
                           background: 'var(--bg-subtle)',
@@ -119,7 +121,7 @@ export default function ActivationModal({
                         type="number"
                         value={childAge}
                         onChange={(e) => setChildAge(e.target.value)}
-                        placeholder="Age"
+                        placeholder={t('activationModal.agePlaceholder')}
                         required
                         style={{
                           background: 'var(--bg-subtle)',
@@ -133,7 +135,7 @@ export default function ActivationModal({
                   </div>
 
                   <div>
-                    <label style={{ fontSize: '0.84rem', fontWeight: 600 }}>Primary Emergency Phone Number:</label>
+                    <label style={{ fontSize: '0.84rem', fontWeight: 600 }}>{t('activationModal.primaryPhoneLabel')}</label>
                     <input 
                       type="tel"
                       value={primaryPhone}
@@ -157,13 +159,13 @@ export default function ActivationModal({
               {step === 3 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <label style={{ fontSize: '0.84rem', fontWeight: 600 }}>
-                    Emergency Medical Notes / Allergy Information:
+                    {t('activationModal.medicalLabel')}
                   </label>
                   <textarea 
                     value={allergies}
                     onChange={(e) => setAllergies(e.target.value)}
                     rows={4}
-                    placeholder="E.g. Severe peanut allergy (EpiPen in backpack), mild asthma, non-verbal..."
+                    placeholder={t('activationModal.medicalPlaceholder')}
                     style={{
                       width: '100%',
                       fontFamily: 'inherit',
@@ -177,7 +179,7 @@ export default function ActivationModal({
                     }}
                   />
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    🔒 This information is stored in encrypted format and only visible when the tag is scanned.
+                    {t('activationModal.encryptedHint')}
                   </span>
                 </div>
               )}
@@ -190,7 +192,7 @@ export default function ActivationModal({
                     onClick={() => setStep(step - 1)}
                     style={{ padding: '10px 20px', fontSize: '0.9rem' }}
                   >
-                    Back
+                    {t('activationModal.back')}
                   </button>
                 ) : <div></div>}
 
@@ -199,7 +201,7 @@ export default function ActivationModal({
                   className="btn-primary"
                   style={{ padding: '10px 24px', fontSize: '0.9rem' }}
                 >
-                  <span>{step === 3 ? 'Complete Activation' : 'Continue'}</span>
+                  <span>{step === 3 ? t('activationModal.completeBtn') : t('activationModal.continueBtn')}</span>
                   <ArrowRight size={16} />
                 </button>
               </div>
@@ -221,9 +223,13 @@ export default function ActivationModal({
               <CheckCircle2 size={32} />
             </div>
 
-            <h3 style={{ fontSize: '1.45rem', marginBottom: 8 }}>Tag Successfully Activated!</h3>
+            <h3 style={{ fontSize: '1.45rem', marginBottom: 8 }}>{t('activationModal.successTitle')}</h3>
             <p style={{ fontSize: '0.92rem', color: 'var(--text-body)', marginBottom: 20 }}>
-              Tag <strong>{tagCode}</strong> is now live for <strong>{childName}</strong>. Whenever someone scans this tag, you will receive an instant notification.
+              <Trans
+                i18nKey="activationModal.successDesc"
+                values={{ tagCode, childName }}
+                components={{ strong: <strong /> }}
+              />
             </p>
 
             <button 
@@ -236,7 +242,7 @@ export default function ActivationModal({
                 }
               }}
             >
-              Go to Parent Dashboard →
+              {t('activationModal.goToDashboard')}
             </button>
           </div>
         )}

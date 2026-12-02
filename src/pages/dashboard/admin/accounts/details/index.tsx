@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   Building2,
@@ -59,6 +60,7 @@ interface AccountDetails {
 }
 
 export default function AdminAccountDetailsPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -85,7 +87,7 @@ export default function AdminAccountDetailsPage() {
       setAccount(data);
     } catch (err: any) {
       console.error('Failed to load account details:', err);
-      setError(err?.response?.data?.message || err?.message || 'Failed to fetch account details.');
+      setError(err?.response?.data?.message || err?.message || t('dashAdmin.details.errLoad'));
     } finally {
       setLoading(false);
     }
@@ -99,7 +101,7 @@ export default function AdminAccountDetailsPage() {
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUserEmail.trim()) {
-      setFormError('Email is required');
+      setFormError(t('dashAdmin.details.errEmailRequired'));
       return;
     }
 
@@ -125,7 +127,7 @@ export default function AdminAccountDetailsPage() {
       await fetchAccountDetails();
     } catch (err: any) {
       console.error('Failed to add user:', err);
-      setFormError(err?.response?.data?.message || err?.message || 'Failed to add user to this account.');
+      setFormError(err?.response?.data?.message || err?.message || t('dashAdmin.details.errAddUser'));
     } finally {
       setFormSubmitting(false);
     }
@@ -134,9 +136,10 @@ export default function AdminAccountDetailsPage() {
   // Handle Toggle User Status (Disable / Enable)
   const handleToggleStatus = async (user: UserItem) => {
     const newStatus = user.status === 'disabled' ? 'active' : 'disabled';
+    const userLabel = user.name || user.email;
     const confirmMsg = user.status === 'disabled'
-      ? `Re-enable account access for ${user.name || user.email}?`
-      : `Disable account access for ${user.name || user.email}? They will not be able to log in.`;
+      ? t('dashAdmin.details.confirmEnableUser', { user: userLabel })
+      : t('dashAdmin.details.confirmDisableUser', { user: userLabel });
 
     if (!window.confirm(confirmMsg)) return;
 
@@ -147,13 +150,13 @@ export default function AdminAccountDetailsPage() {
       await fetchAccountDetails();
     } catch (err: any) {
       console.error('Failed to update user status:', err);
-      alert(err?.response?.data?.message || 'Failed to update user status.');
+      alert(err?.response?.data?.message || t('dashAdmin.details.errUpdateStatus'));
     }
   };
 
   // Handle Delete User
   const handleDeleteUser = async (user: UserItem) => {
-    if (!window.confirm(`Are you sure you want to permanently delete user "${user.name || user.email}"? This cannot be undone.`)) {
+    if (!window.confirm(t('dashAdmin.details.confirmDeleteUser', { user: user.name || user.email }))) {
       return;
     }
 
@@ -162,7 +165,7 @@ export default function AdminAccountDetailsPage() {
       await fetchAccountDetails();
     } catch (err: any) {
       console.error('Failed to delete user:', err);
-      alert(err?.response?.data?.message || 'Failed to delete user.');
+      alert(err?.response?.data?.message || t('dashAdmin.details.errDeleteUser'));
     }
   };
 
@@ -184,7 +187,7 @@ export default function AdminAccountDetailsPage() {
       {/* Back Button */}
       <button className="account-back-btn" onClick={() => navigate('/dashboard/admin/accounts')}>
         <ArrowLeft size={16} />
-        <span>Back to Registered Accounts</span>
+        <span>{t('dashAdmin.details.backBtn')}</span>
       </button>
 
       {/* Error Alert */}
@@ -198,7 +201,7 @@ export default function AdminAccountDetailsPage() {
       {loading ? (
         <div className="admin-state-box" style={{ background: '#fff', borderRadius: 16, padding: 48 }}>
           <RefreshCw size={32} className="animate-spin" color="#6366f1" />
-          <p>Loading account details...</p>
+          <p>{t('dashAdmin.details.loading')}</p>
         </div>
       ) : account ? (
         <>
@@ -210,14 +213,14 @@ export default function AdminAccountDetailsPage() {
                   <Building2 size={28} />
                 </div>
                 <div>
-                  <h1>{account.name || 'Unnamed Account'}</h1>
+                  <h1>{account.name || t('dashAdmin.accounts.unnamedAccount')}</h1>
                   <div className="account-meta-line">
-                    <span className="account-id-badge">Account #{account.id}</span>
+                    <span className="account-id-badge">{t('dashAdmin.details.accountBadge', { id: account.id })}</span>
                     <span>•</span>
                     <span className={`status-badge ${account.status?.toLowerCase()}`}>
                       {account.status === 'active' && <CheckCircle2 size={12} />}
                       {account.status === 'pending' && <Clock size={12} />}
-                      {account.status}
+                      {account.status ? t(`dashAdmin.status.${account.status.toLowerCase()}`, { defaultValue: account.status }) : ''}
                     </span>
                   </div>
                 </div>
@@ -229,14 +232,14 @@ export default function AdminAccountDetailsPage() {
                 disabled={loading}
               >
                 <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-                <span>Refresh</span>
+                <span>{t('dashAdmin.accounts.refresh')}</span>
               </button>
             </div>
 
             {/* Info Grid */}
             <div className="account-info-grid">
               <div className="account-info-item">
-                <span className="account-info-label">Caregivers & Users</span>
+                <span className="account-info-label">{t('dashAdmin.details.caregiversUsersLabel')}</span>
                 <span className="account-info-value">
                   <Users size={16} color="#6366f1" />
                   {account.users?.length ?? 0}
@@ -244,7 +247,7 @@ export default function AdminAccountDetailsPage() {
               </div>
 
               <div className="account-info-item">
-                <span className="account-info-label">Assigned Tags</span>
+                <span className="account-info-label">{t('dashAdmin.details.assignedTagsLabel')}</span>
                 <span className="account-info-value">
                   <TagIcon size={16} color="#8b5cf6" />
                   {account.tags?.length ?? account._count?.tags ?? 0}
@@ -252,7 +255,7 @@ export default function AdminAccountDetailsPage() {
               </div>
 
               <div className="account-info-item">
-                <span className="account-info-label">Created At</span>
+                <span className="account-info-label">{t('dashAdmin.details.createdAtLabel')}</span>
                 <span className="account-info-value">
                   <Calendar size={16} color="#64748b" />
                   {formatDate(account.createdAt)}
@@ -260,9 +263,9 @@ export default function AdminAccountDetailsPage() {
               </div>
 
               <div className="account-info-item">
-                <span className="account-info-label">Tenant Status</span>
+                <span className="account-info-label">{t('dashAdmin.details.tenantStatusLabel')}</span>
                 <span className="account-info-value" style={{ textTransform: 'capitalize' }}>
-                  {account.status}
+                  {account.status ? t(`dashAdmin.status.${account.status.toLowerCase()}`, { defaultValue: account.status }) : ''}
                 </span>
               </div>
             </div>
@@ -272,11 +275,11 @@ export default function AdminAccountDetailsPage() {
           <div className="section-header-row">
             <h2>
               <Users size={20} color="#6366f1" />
-              Account Caregivers & Users
+              {t('dashAdmin.details.usersSectionTitle')}
             </h2>
             <button className="btn-add-user" onClick={() => setIsModalOpen(true)}>
               <Plus size={16} />
-              <span>Add New User</span>
+              <span>{t('dashAdmin.details.addNewUserBtn')}</span>
             </button>
           </div>
 
@@ -286,14 +289,14 @@ export default function AdminAccountDetailsPage() {
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th>User ID</th>
-                      <th>Caregiver Name</th>
-                      <th>Email</th>
-                      <th>Role</th>
-                      <th>Account Status</th>
-                      <th>Email Verified</th>
-                      <th>Joined Date</th>
-                      <th style={{ textAlign: 'right' }}>Actions</th>
+                      <th>{t('dashAdmin.details.headers.userId')}</th>
+                      <th>{t('dashAdmin.details.headers.caregiverName')}</th>
+                      <th>{t('dashAdmin.details.headers.email')}</th>
+                      <th>{t('dashAdmin.details.headers.role')}</th>
+                      <th>{t('dashAdmin.details.headers.accountStatus')}</th>
+                      <th>{t('dashAdmin.details.headers.emailVerified')}</th>
+                      <th>{t('dashAdmin.details.headers.joinedDate')}</th>
+                      <th style={{ textAlign: 'right' }}>{t('dashAdmin.details.headers.actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -325,25 +328,25 @@ export default function AdminAccountDetailsPage() {
                               }}
                             >
                               {u.role === 'admin' && <Shield size={11} style={{ marginRight: 4 }} />}
-                              {u.role}
+                              {t(`dashAdmin.roles.${u.role}`, { defaultValue: u.role })}
                             </span>
                           </td>
                           <td>
                             <span className={`user-status-pill ${isDisabled ? 'disabled' : 'active'}`}>
                               {isDisabled ? <UserX size={12} /> : <UserCheck size={12} />}
-                              {isDisabled ? 'Disabled' : 'Active'}
+                              {isDisabled ? t('dashAdmin.status.disabled') : t('dashAdmin.status.active')}
                             </span>
                           </td>
                           <td>
                             {u.isVerified ? (
                               <span style={{ color: '#059669', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
                                 <CheckCircle2 size={13} />
-                                Verified
+                                {t('dashAdmin.details.verified')}
                               </span>
                             ) : (
                               <span style={{ color: '#d97706', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', fontWeight: 600 }}>
                                 <Clock size={13} />
-                                Pending
+                                {t('dashAdmin.details.pending')}
                               </span>
                             )}
                           </td>
@@ -356,7 +359,7 @@ export default function AdminAccountDetailsPage() {
                               <button
                                 className={`btn-action-icon ${isDisabled ? 'enable' : 'disable'}`}
                                 onClick={() => handleToggleStatus(u)}
-                                title={isDisabled ? 'Re-enable User' : 'Disable User'}
+                                title={isDisabled ? t('dashAdmin.details.enableUserTitle') : t('dashAdmin.details.disableUserTitle')}
                               >
                                 {isDisabled ? <UserCheck size={16} /> : <UserX size={16} />}
                               </button>
@@ -365,7 +368,7 @@ export default function AdminAccountDetailsPage() {
                               <button
                                 className="btn-action-icon delete"
                                 onClick={() => handleDeleteUser(u)}
-                                title="Delete User"
+                                title={t('dashAdmin.details.deleteUserTitle')}
                               >
                                 <Trash2 size={16} />
                               </button>
@@ -380,7 +383,7 @@ export default function AdminAccountDetailsPage() {
             ) : (
               <div className="admin-state-box">
                 <Users size={32} color="#94a3b8" />
-                <p>No users currently attached to this account.</p>
+                <p>{t('dashAdmin.details.emptyUsers')}</p>
               </div>
             )}
           </div>
@@ -392,7 +395,7 @@ export default function AdminAccountDetailsPage() {
         <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Add New User to Account</h3>
+              <h3>{t('dashAdmin.details.modalTitle')}</h3>
               <button className="modal-close-btn" onClick={() => setIsModalOpen(false)}>
                 <X size={18} />
               </button>
@@ -408,18 +411,18 @@ export default function AdminAccountDetailsPage() {
                 )}
 
                 <div className="modal-field">
-                  <label>Caregiver / Full Name</label>
+                  <label>{t('dashAdmin.details.fullNameLabel')}</label>
                   <input
                     type="text"
                     className="modal-input"
-                    placeholder="e.g. Sarah Sinclair"
+                    placeholder={t('dashAdmin.details.fullNamePlaceholder')}
                     value={newUserName}
                     onChange={(e) => setNewUserName(e.target.value)}
                   />
                 </div>
 
                 <div className="modal-field">
-                  <label>Email Address *</label>
+                  <label>{t('dashAdmin.details.emailLabel')}</label>
                   <input
                     type="email"
                     className="modal-input"
@@ -431,25 +434,25 @@ export default function AdminAccountDetailsPage() {
                 </div>
 
                 <div className="modal-field">
-                  <label>Initial Password (Optional)</label>
+                  <label>{t('dashAdmin.details.passwordLabel')}</label>
                   <input
                     type="password"
                     className="modal-input"
-                    placeholder="Leave blank for auto-generated (KiddiTag@2026)"
+                    placeholder={t('dashAdmin.details.passwordPlaceholder')}
                     value={newUserPassword}
                     onChange={(e) => setNewUserPassword(e.target.value)}
                   />
                 </div>
 
                 <div className="modal-field">
-                  <label>Role</label>
+                  <label>{t('dashAdmin.details.roleLabel')}</label>
                   <select
                     className="modal-input"
                     value={newUserRole}
                     onChange={(e) => setNewUserRole(e.target.value)}
                   >
-                    <option value="user">User (Caregiver)</option>
-                    <option value="admin">Admin</option>
+                    <option value="user">{t('dashAdmin.details.roleUserOption')}</option>
+                    <option value="admin">{t('dashAdmin.roles.admin')}</option>
                   </select>
                 </div>
               </div>
@@ -461,7 +464,7 @@ export default function AdminAccountDetailsPage() {
                   onClick={() => setIsModalOpen(false)}
                   disabled={formSubmitting}
                 >
-                  Cancel
+                  {t('dashAdmin.details.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -471,10 +474,10 @@ export default function AdminAccountDetailsPage() {
                   {formSubmitting ? (
                     <>
                       <RefreshCw size={14} className="animate-spin" />
-                      <span>Adding...</span>
+                      <span>{t('dashAdmin.details.adding')}</span>
                     </>
                   ) : (
-                    <span>Create User</span>
+                    <span>{t('dashAdmin.details.createUserBtn')}</span>
                   )}
                 </button>
               </div>

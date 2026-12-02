@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation, Trans } from 'react-i18next';
 import {
   PhoneCall,
   MapPin,
@@ -22,6 +23,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import api from '../services/api';
+import LanguageToggle from '../components/LanguageToggle';
 import '@styles/pages/public-tag.scss';
 
 export interface EmergencyContactItem {
@@ -51,6 +53,7 @@ export interface TagScanResponse {
   tagType?: string;
   status?: string;
   location?: string;
+  emergencyContacts?: any[];
 }
 
 interface LocationDetails {
@@ -105,6 +108,7 @@ const DEMO_TAG_DATA: TagScanResponse = {
 };
 
 export default function PublicTagProfilePage() {
+  const { t } = useTranslation();
   const { tagCode } = useParams<{ tagCode: string }>();
   const [data, setData] = useState<TagScanResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -124,7 +128,7 @@ export default function PublicTagProfilePage() {
   // Fetch tag details from API with graceful fallback for testing
   const fetchTagInfo = useCallback(async (codeToFetch: string) => {
     if (!codeToFetch) {
-      setError('No tag code provided in the scan URL.');
+      setError(t('scanPage.errNoTagCode'));
       setLoading(false);
       return;
     }
@@ -143,7 +147,7 @@ export default function PublicTagProfilePage() {
       const payload = res.data?.data || res.data;
 
       const childObj = payload.child || {};
-      const normalizedChildName = payload.childName || childObj.name || payload.name || 'Child';
+      const normalizedChildName = payload.childName || childObj.name || payload.name || t('scanPage.defaultChildName');
       const normalizedImage = payload.photoUrl || payload.imageUrl || childObj.photoUrl || (codeToFetch.toUpperCase() === 'KT-7842' ? '/child_maya.jpg' : null);
 
       let normalizedContacts: EmergencyContactItem[] = [];
@@ -151,9 +155,9 @@ export default function PublicTagProfilePage() {
         normalizedContacts = payload.contacts;
       } else if (Array.isArray(payload.parentPhones) && payload.parentPhones.length > 0) {
         normalizedContacts = payload.parentPhones.map((phone: string, idx: number) => ({
-          name: idx === 0 ? (payload.parentContact || 'Primary Guardian') : `Alternate Contact #${idx + 1}`,
+          name: idx === 0 ? (payload.parentContact || t('scanPage.primaryGuardian')) : t('scanPage.alternateContact', { num: idx + 1 }),
           phone,
-          relation: idx === 0 ? 'Mother / Primary Guardian' : 'Emergency Contact',
+          relation: idx === 0 ? t('scanPage.relationMotherPrimary') : t('scanPage.relationEmergencyContact'),
           priority: idx === 0 ? 'Primary' : 'Secondary',
           verified: true
         }));
@@ -161,7 +165,7 @@ export default function PublicTagProfilePage() {
         normalizedContacts = [{
           name: payload.parentContact,
           phone: payload.parentContact,
-          relation: 'Guardian',
+          relation: t('scanPage.relationGuardian'),
           priority: 'Primary',
           verified: true
         }];
@@ -182,7 +186,7 @@ export default function PublicTagProfilePage() {
         parentPhones: payload.parentPhones || normalizedContacts.map(c => c.phone),
         contacts: normalizedContacts.length > 0 ? normalizedContacts : (codeToFetch.toUpperCase() === 'KT-7842' ? DEMO_TAG_DATA.contacts : []),
         imageUrl: normalizedImage,
-        tagType: payload.tagType || 'Smart Safety Tag',
+        tagType: payload.tagType || t('scanPage.defaultTagType'),
         status: payload.status || 'Active'
       });
     } catch (err: any) {
@@ -193,7 +197,7 @@ export default function PublicTagProfilePage() {
         setError(
           err.response?.data?.message ||
           err.message ||
-          'We could not find active child details for this tag. It may be inactive or expired.'
+          t('scanPage.errNotFound')
         );
       }
     } finally {
@@ -210,7 +214,7 @@ export default function PublicTagProfilePage() {
   // Handle sharing finder's location with parents
   const handleShareLocation = () => {
     if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your mobile browser.');
+      alert(t('scanPage.alertGeoUnsupported'));
       return;
     }
 
@@ -218,7 +222,7 @@ export default function PublicTagProfilePage() {
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude, accuracy } = position.coords;
-        let cleanCity = 'Current GPS Location';
+        let cleanCity = t('scanPage.gpsCurrentLocation');
 
         try {
           const geoRes = await fetch(
@@ -230,10 +234,10 @@ export default function PublicTagProfilePage() {
             const neighborhood = addr.neighbourhood || addr.suburb || addr.quarter || addr.road || '';
             const city = addr.city || addr.town || addr.village || addr.county || '';
             const state = addr.state || addr.country || '';
-            cleanCity = [neighborhood, city, state].filter(Boolean).join(', ') || 'Nearby Pinpoint';
+            cleanCity = [neighborhood, city, state].filter(Boolean).join(', ') || t('scanPage.gpsNearbyPinpoint');
           }
         } catch {
-          cleanCity = 'Exact GPS Pinpoint';
+          cleanCity = t('scanPage.gpsExactPinpoint');
         }
 
         const now = new Date();
@@ -247,6 +251,19 @@ export default function PublicTagProfilePage() {
           accuracy: Math.round(accuracy)
         });
 
+        // Log real scan incident to backend database
+        try {
+          await api.post('/tags/scan-location', {
+            tagCode: tagCode || data?.tagCode,
+            latitude,
+            longitude,
+            locationName: cleanCity,
+            accuracy: position.coords?.accuracy || 10
+          });
+        } catch (postErr) {
+          console.warn('Scan location logging:', postErr);
+        }
+
         setTimeout(() => {
           setSendingLocation(false);
           setLocationSent(true);
@@ -254,7 +271,7 @@ export default function PublicTagProfilePage() {
       },
       (_err) => {
         setSendingLocation(false);
-        alert('Could not obtain current GPS position. Please ensure location services are enabled on your device.');
+        alert(t('scanPage.alertGeoFailed'));
       },
       { enableHighAccuracy: true, timeout: 12000 }
     );
@@ -275,8 +292,8 @@ export default function PublicTagProfilePage() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Emergency Child Tag - ${data?.childName || 'Child'}`,
-          text: `Emergency child safety pass for ${data?.childName || 'Child'}.`,
+          title: t('scanPage.shareTitle', { name: data?.childName || t('scanPage.defaultChildName') }),
+          text: t('scanPage.shareText', { name: data?.childName || t('scanPage.defaultChildName') }),
           url: currentUrl,
         });
         return;
@@ -296,13 +313,18 @@ export default function PublicTagProfilePage() {
   const primaryPhone = primaryContact?.phone || (data?.parentPhones && data.parentPhones.length > 0 ? data.parentPhones[0] : null);
 
   const cleanPhoneForChat = primaryPhone ? primaryPhone.replace(/[^0-9]/g, '') : '';
-  const prefilledEmergencyMsg = `Hello! I have found ${data?.childName || 'your child'} via KiddiTag${currentLocation ? ` near ${currentLocation.shortCity}` : ''}. Please call me immediately!`;
+  const prefilledEmergencyMsg = currentLocation
+    ? t('scanPage.prefilledMsgWithLoc', { name: data?.childName || t('scanPage.yourChild'), location: currentLocation.shortCity })
+    : t('scanPage.prefilledMsg', { name: data?.childName || t('scanPage.yourChild') });
   const whatsappUrl = `https://wa.me/${cleanPhoneForChat}?text=${encodeURIComponent(prefilledEmergencyMsg)}`;
   const smsUrl = `sms:${cleanPhoneForChat}?body=${encodeURIComponent(prefilledEmergencyMsg)}`;
 
   return (
     <div className="public-tag-page pure-emergency-view">
       <div className="mobile-app-shell">
+        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '10px 14px 0' }}>
+          <LanguageToggle />
+        </div>
 
         {/* Loading State */}
         {loading ? (
@@ -310,15 +332,15 @@ export default function PublicTagProfilePage() {
             <div className="loader-pulse-ring">
               <Loader2 size={44} className="spin" />
             </div>
-            <h2>Accessing Child Safety Pass...</h2>
-            <p>Connecting to secure emergency registry</p>
+            <h2>{t('scanPage.loadingTitle')}</h2>
+            <p>{t('scanPage.loadingSubtitle')}</p>
           </div>
         ) : error && !data ? (
           <div className="fullscreen-state error-state">
             <div className="error-icon-box">
               <AlertTriangle size={42} />
             </div>
-            <h2>Tag Not Found or Inactive</h2>
+            <h2>{t('scanPage.errorTitle')}</h2>
             <p>{error}</p>
             <button
               type="button"
@@ -330,7 +352,7 @@ export default function PublicTagProfilePage() {
               }}
             >
               <Sparkles size={16} />
-              <span>Preview Demo Profile (Maya)</span>
+              <span>{t('scanPage.previewDemoBtn')}</span>
             </button>
           </div>
         ) : data ? (
@@ -349,13 +371,13 @@ export default function PublicTagProfilePage() {
                   <div className="photo-top-bar">
                     <div className="emergency-badge-floating">
                       <span className="pulsing-beacon" />
-                      <span>EMERGENCY SAFETY PASS</span>
+                      <span>{t('scanPage.emergencySafetyPass')}</span>
                     </div>
                     <button
                       type="button"
                       className="photo-share-btn"
                       onClick={handleShareProfile}
-                      title="Share link"
+                      title={t('scanPage.shareLinkTitle')}
                     >
                       {copiedLink ? <Check size={16} /> : <Share2 size={16} />}
                     </button>
@@ -366,18 +388,18 @@ export default function PublicTagProfilePage() {
                   <div className="photo-top-bar">
                     <div className="emergency-badge-floating">
                       <span className="pulsing-beacon" />
-                      <span>EMERGENCY SAFETY PASS</span>
+                      <span>{t('scanPage.emergencySafetyPass')}</span>
                     </div>
                   </div>
                   <div className="fallback-emoji-wrap">👧</div>
-                  <span className="fallback-label">No Photo Provided</span>
+                  <span className="fallback-label">{t('scanPage.noPhotoProvided')}</span>
                 </div>
               )}
 
               {/* Verified Active Tag Seal */}
               <div className="floating-verified-pill">
                 <ShieldCheck size={16} />
-                <span>Verified Child Safe Tag</span>
+                <span>{t('scanPage.verifiedSafeTag')}</span>
               </div>
             </div>
 
@@ -385,7 +407,7 @@ export default function PublicTagProfilePage() {
             {isDemoMode && (
               <div className="demo-strip">
                 <Sparkles size={13} />
-                <span>Simulated Emergency Profile • Real GPS & Calling are interactive</span>
+                <span>{t('scanPage.demoBanner')}</span>
               </div>
             )}
 
@@ -393,8 +415,8 @@ export default function PublicTagProfilePage() {
             <section className="child-identity-sheet">
               <div className="identity-title-row">
                 <h1 className="hero-child-name">{data.childName}</h1>
-                <div className="tag-code-badge" onClick={handleCopyTagCode} title="Tap to copy tag code">
-                  <span>Tag #{data.tagCode || tagCode}</span>
+                <div className="tag-code-badge" onClick={handleCopyTagCode} title={t('scanPage.copyTagTitle')}>
+                  <span>{t('scanPage.tagNumber', { code: data.tagCode || tagCode })}</span>
                   {copiedTag ? <Check size={12} className="green" /> : <Copy size={12} />}
                 </div>
               </div>
@@ -404,19 +426,19 @@ export default function PublicTagProfilePage() {
                 <div className="child-attributes-pills">
                   {data.age && (
                     <div className="attr-pill age">
-                      <span className="attr-label">Age</span>
-                      <strong className="attr-val">{data.age} Years Old</strong>
+                      <span className="attr-label">{t('scanPage.ageLabel')}</span>
+                      <strong className="attr-val">{t('scanPage.yearsOld', { age: data.age })}</strong>
                     </div>
                   )}
                   {data.bloodType && (
                     <div className="attr-pill blood">
-                      <span className="attr-label">Blood Type</span>
+                      <span className="attr-label">{t('scanPage.bloodTypeLabel')}</span>
                       <strong className="attr-val">{data.bloodType}</strong>
                     </div>
                   )}
                   {data.gender && (
                     <div className="attr-pill gender">
-                      <span className="attr-label">Gender</span>
+                      <span className="attr-label">{t('scanPage.genderLabel')}</span>
                       <strong className="attr-val">{data.gender}</strong>
                     </div>
                   )}
@@ -427,7 +449,7 @@ export default function PublicTagProfilePage() {
               {data.languages && (
                 <div className="spoken-language-row">
                   <span className="lang-icon">🗣️</span>
-                  <span>Speaks <strong>{data.languages}</strong></span>
+                  <span>{t('scanPage.speaks')} <strong>{data.languages}</strong></span>
                 </div>
               )}
             </section>
@@ -436,7 +458,7 @@ export default function PublicTagProfilePage() {
             <section className="urgent-call-section">
               <div className="urgent-call-label">
                 <AlertCircle size={15} />
-                <span>Immediate Action for Finder</span>
+                <span>{t('scanPage.immediateAction')}</span>
               </div>
 
               {primaryPhone ? (
@@ -444,21 +466,22 @@ export default function PublicTagProfilePage() {
                   href={`tel:${primaryPhone.replace(/[^0-9+]/g, '')}`}
                   className="hero-call-button"
                   id="btn-call-primary"
+
                 >
                   <div className="call-bubble-icon">
                     <PhoneCall size={26} />
                   </div>
                   <div className="call-text-box">
-                    <span className="call-title">CALL GUARDIAN NOW</span>
+                    <span className="call-title">{t('scanPage.callGuardianNow')}</span>
                     <span className="call-number">
-                      {primaryContact?.name || data.parentContact || 'Mother'} ({primaryPhone})
+                      {primaryContact?.name || data.parentContact || t('scanPage.motherFallback')} ({primaryPhone})
                     </span>
                   </div>
                 </a>
               ) : (
                 <div className="hero-call-disabled">
                   <HelpCircle size={22} />
-                  <span>Guardian phone hidden for privacy</span>
+                  <span>{t('scanPage.phoneHiddenPrivacy')}</span>
                 </div>
               )}
 
@@ -472,14 +495,14 @@ export default function PublicTagProfilePage() {
                     className="msg-btn whatsapp-btn"
                   >
                     <MessageSquare size={17} />
-                    <span>WhatsApp</span>
+                    <span>{t('scanPage.whatsappBtn')}</span>
                   </a>
                   <a
                     href={smsUrl}
                     className="msg-btn sms-btn"
                   >
                     <Phone size={17} />
-                    <span>Send SMS</span>
+                    <span>{t('scanPage.sendSmsBtn')}</span>
                   </a>
                 </div>
               )}
@@ -497,17 +520,17 @@ export default function PublicTagProfilePage() {
                 {sendingLocation ? (
                   <>
                     <Loader2 size={20} className="spin" />
-                    <span>Pinpointing GPS Coordinates...</span>
+                    <span>{t('scanPage.pinpointingGps')}</span>
                   </>
                 ) : locationSent ? (
                   <>
                     <CheckCircle2 size={20} />
-                    <span>Live GPS Dispatched to Parents!</span>
+                    <span>{t('scanPage.gpsDispatched')}</span>
                   </>
                 ) : (
                   <>
                     <Navigation size={20} />
-                    <span>Send My Current Location to Parents</span>
+                    <span>{t('scanPage.sendLocationBtn')}</span>
                   </>
                 )}
               </button>
@@ -541,14 +564,14 @@ export default function PublicTagProfilePage() {
                       className="btn-open-maps"
                     >
                       <ExternalLink size={14} />
-                      <span>Open in Maps</span>
+                      <span>{t('scanPage.openInMaps')}</span>
                     </a>
                     <button
                       type="button"
                       className="btn-re-locate"
                       onClick={handleShareLocation}
                     >
-                      Update Pinpoint
+                      {t('scanPage.updatePinpoint')}
                     </button>
                   </div>
                 </div>
@@ -561,8 +584,8 @@ export default function PublicTagProfilePage() {
                 <div className="sheet-heading-row">
                   <Heart size={20} className="heart-icon" />
                   <div>
-                    <h2 className="sheet-title">Medical & Safety Alert</h2>
-                    <p className="sheet-sub">Important health information for responders and finders</p>
+                    <h2 className="sheet-title">{t('scanPage.medicalSheetTitle')}</h2>
+                    <p className="sheet-sub">{t('scanPage.medicalSheetSub')}</p>
                   </div>
                 </div>
 
@@ -570,7 +593,7 @@ export default function PublicTagProfilePage() {
                   <div className="medical-item-box allergy-alert">
                     <div className="medical-label">
                       <AlertTriangle size={16} />
-                      <span>Known Allergies (High Caution)</span>
+                      <span>{t('scanPage.knownAllergies')}</span>
                     </div>
                     <p className="medical-desc">{data.allergies}</p>
                   </div>
@@ -580,7 +603,7 @@ export default function PublicTagProfilePage() {
                   <div className="medical-item-box condition-alert">
                     <div className="medical-label">
                       <Heart size={16} />
-                      <span>Medical Conditions & Medications</span>
+                      <span>{t('scanPage.medicalConditions')}</span>
                     </div>
                     <p className="medical-desc">{data.medicalInfo}</p>
                   </div>
@@ -590,7 +613,7 @@ export default function PublicTagProfilePage() {
                   <div className="medical-item-box comfort-alert">
                     <div className="medical-label">
                       <HelpCircle size={16} />
-                      <span>How to Comfort the Child</span>
+                      <span>{t('scanPage.howToComfort')}</span>
                     </div>
                     <p className="medical-desc">{data.emergencyNotes}</p>
                   </div>
@@ -603,7 +626,7 @@ export default function PublicTagProfilePage() {
               <section className="additional-contacts-sheet">
                 <h3 className="section-label-text">
                   <Phone size={16} />
-                  <span>Other Emergency Contacts</span>
+                  <span>{t('scanPage.otherContacts')}</span>
                 </h3>
                 <div className="contacts-grid">
                   {data.contacts.slice(1).map((contact, idx) => (
@@ -612,7 +635,7 @@ export default function PublicTagProfilePage() {
                         <div className="contact-card-name-row">
                           <strong className="contact-card-name">{contact.name}</strong>
                           <span className={`contact-pill ${contact.priority?.toLowerCase()}`}>
-                            {contact.relation || contact.priority || 'Secondary'}
+                            {contact.relation || contact.priority || t('scanPage.secondaryFallback')}
                           </span>
                         </div>
                         <span className="contact-card-phone">{contact.phone}</span>
@@ -620,10 +643,10 @@ export default function PublicTagProfilePage() {
                       <a
                         href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
                         className="btn-contact-call"
-                        title={`Call ${contact.name}`}
+                        title={t('scanPage.callTitle', { name: contact.name })}
                       >
                         <PhoneCall size={16} />
-                        <span>Call</span>
+                        <span>{t('scanPage.callBtn')}</span>
                       </a>
                     </div>
                   ))}
@@ -635,20 +658,20 @@ export default function PublicTagProfilePage() {
             <section className="finder-guide-sheet">
               <h3 className="section-label-text">
                 <ShieldCheck size={16} />
-                <span>What to Do Right Now</span>
+                <span>{t('scanPage.whatToDoTitle')}</span>
               </h3>
               <ol className="finder-steps-list">
                 <li>
-                  <strong>Stay Visible in Public:</strong> Keep the child safe near an information desk, store cashier, or park security.
+                  <Trans i18nKey="scanPage.step1" components={{ strong: <strong /> }} />
                 </li>
                 <li>
-                  <strong>Call Parents Above:</strong> Use the green call button to speak directly with the guardians.
+                  <Trans i18nKey="scanPage.step2" components={{ strong: <strong /> }} />
                 </li>
                 <li>
-                  <strong>Share GPS Location:</strong> Tap the location button so parents can navigate straight to you.
+                  <Trans i18nKey="scanPage.step3" components={{ strong: <strong /> }} />
                 </li>
                 <li>
-                  <strong>Cannot Reach Parents?</strong> Contact local police or dial emergency services below.
+                  <Trans i18nKey="scanPage.step4" components={{ strong: <strong /> }} />
                 </li>
               </ol>
 
@@ -659,7 +682,7 @@ export default function PublicTagProfilePage() {
                 onClick={() => setIsEmergencyModalOpen(true)}
               >
                 <Siren size={17} />
-                <span>Call Emergency Authorities (911)</span>
+                <span>{t('scanPage.call911Trigger')}</span>
               </button>
             </section>
 
@@ -673,7 +696,7 @@ export default function PublicTagProfilePage() {
             <span>www.kidditag.com</span>
           </Link>
           <p className="footer-copyright">
-            © {new Date().getFullYear()} KiddiTag. All rights reserved.
+            {t('scanPage.copyright', { year: new Date().getFullYear() })}
           </p>
         </footer>
 
@@ -684,9 +707,9 @@ export default function PublicTagProfilePage() {
               <div className="dialog-siren-icon">
                 <Siren size={36} />
               </div>
-              <h3>Call Local Emergency Services?</h3>
+              <h3>{t('scanPage.modal911Title')}</h3>
               <p>
-                Dial <strong>911 (or local dispatch)</strong> if the child is in immediate danger, requires urgent medical care, or if guardians do not answer after several calls.
+                <Trans i18nKey="scanPage.modal911Desc" components={{ strong: <strong /> }} />
               </p>
               <div className="dialog-buttons-row">
                 <button
@@ -694,7 +717,7 @@ export default function PublicTagProfilePage() {
                   className="dialog-btn-cancel"
                   onClick={() => setIsEmergencyModalOpen(false)}
                 >
-                  Cancel
+                  {t('scanPage.cancel')}
                 </button>
                 <a
                   href="tel:911"
@@ -702,7 +725,7 @@ export default function PublicTagProfilePage() {
                   onClick={() => setIsEmergencyModalOpen(false)}
                 >
                   <PhoneCall size={17} />
-                  <span>Call 911 Now</span>
+                  <span>{t('scanPage.call911Now')}</span>
                 </a>
               </div>
             </div>

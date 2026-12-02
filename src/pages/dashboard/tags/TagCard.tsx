@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   QrCode, 
   Radio, 
@@ -29,14 +30,16 @@ interface TagsCardProps {
 
 export default function TagsCard({ 
   tag, 
-  childName = 'Child', 
+  childName, 
   childAvatar = '👧',
   onSimulateScan,
   onInspectQr,
   onDelete,
   onToggleActive
 }: TagsCardProps) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const displayChildName = childName || t('dashTags.card.defaultChild');
 
   const colorTheme = getTagColorTheme(tag.color || 'purple');
   const meta = getTagFormFactorMeta(tag.type || 'wristband');
@@ -72,27 +75,27 @@ export default function TagsCard({
         <div 
           className="upgraded-qr-box"
           onClick={() => onInspectQr?.(tag)}
-          title="Click to inspect high-resolution QR & NFC code"
+          title={t('dashTags.card.inspectQrTitle')}
         >
           <div className="qr-mini-inner">
             <QrCode size={34} style={{ color: colorTheme.accent }} />
           </div>
           <div className="qr-hover-peek">
             <Search size={14} />
-            <span>QR</span>
+            <span>{t('dashTags.card.qrBadge')}</span>
           </div>
         </div>
 
         {/* Right Badges: Status + Child Assignment */}
         <div className="tag-card-top-right">
-          <div className="tag-child-chip" title={`Assigned to ${childName}`}>
+          <div className="tag-child-chip" title={t('dashTags.card.assignedTo', { name: displayChildName })}>
             <span className="tag-child-avatar">{childAvatar}</span>
-            <span className="tag-child-name">{childName.split(' ')[0]}</span>
+            <span className="tag-child-name">{displayChildName.split(' ')[0]}</span>
           </div>
 
           <div className={`tag-status-pill ${tag.status.toLowerCase()}`}>
             <span className={`status-pulse-dot ${isActive ? 'active-pulse' : ''}`} />
-            <span>{tag.status}</span>
+            <span>{t(`dashTags.card.status.${tag.status.toLowerCase()}`, { defaultValue: tag.status })}</span>
           </div>
         </div>
       </div>
@@ -100,7 +103,7 @@ export default function TagsCard({
       {/* Card Title & Hardware Spec */}
       <div className="tag-card-title-section">
         <div className="tag-type-row">
-          <h3 className="dash-tag-card-name tag-main-title">{tag.type || 'Smart Tag'}</h3>
+          <h3 className="dash-tag-card-name tag-main-title">{tag.type || t('dashTags.card.smartTagFallback')}</h3>
           <span className="tag-category-pill" style={{ background: colorTheme.bgLight, color: colorTheme.text, borderColor: colorTheme.borderLight }}>
             {meta.category}
           </span>
@@ -108,17 +111,17 @@ export default function TagsCard({
 
         {/* Tag ID with 1-Click Copy */}
         <div className="tag-id-code-row">
-          <span className="tag-code-prefix">ID:</span>
+          <span className="tag-code-prefix">{t('dashTags.card.idPrefix')}</span>
           <code className="tag-code-chip">{tag.id}</code>
           <button 
             type="button"
             className={`tag-code-copy-btn ${copied ? 'copied' : ''}`}
             onClick={handleCopyCode}
-            title="Copy Tag Code"
-            aria-label={`Copy Tag Code ${tag.id}`}
+            title={t('dashTags.card.copyCodeTitle')}
+            aria-label={t('dashTags.card.copyCodeAria', { id: tag.id })}
           >
             {copied ? <Check size={13} className="green" /> : <Copy size={13} />}
-            <span className="copy-tooltip">{copied ? 'Copied!' : 'Copy'}</span>
+            <span className="copy-tooltip">{copied ? t('dashTags.card.copied') : t('dashTags.card.copy')}</span>
           </button>
         </div>
 
@@ -126,7 +129,7 @@ export default function TagsCard({
         <div className="tag-hardware-specs">
           <span className="tag-color-swatch-badge">
             <span className="color-swatch-dot" style={{ background: colorTheme.dotColor }} />
-            <span className="color-name">{tag.color || 'Standard'}</span>
+            <span className="color-name">{tag.color || t('dashTags.card.standardColor')}</span>
           </span>
           <span className="tag-spec-dot">•</span>
           <span className="tag-material-text">{meta.material}</span>
@@ -135,21 +138,21 @@ export default function TagsCard({
 
       {/* Feature Pills */}
       <div className="tag-feature-pills-row">
-        <span className="feature-pill" title="Passive contactless RF chip">
+        <span className="feature-pill" title={t('dashTags.card.features.nfcTitle')}>
           <Radio size={12} className="feature-pill-icon purple" />
-          <span>NFC Tap</span>
+          <span>{t('dashTags.card.features.nfc')}</span>
         </span>
-        <span className="feature-pill" title="Instant optical finder scan">
+        <span className="feature-pill" title={t('dashTags.card.features.qrTitle')}>
           <QrCode size={12} className="feature-pill-icon blue" />
-          <span>Micro QR</span>
+          <span>{t('dashTags.card.features.qr')}</span>
         </span>
-        <span className="feature-pill" title="100% Waterproof submersible">
+        <span className="feature-pill" title={t('dashTags.card.features.ip68Title')}>
           <Droplets size={12} className="feature-pill-icon teal" />
-          <span>IP68 Proof</span>
+          <span>{t('dashTags.card.features.ip68')}</span>
         </span>
-        <span className="feature-pill" title="Zero charging required">
+        <span className="feature-pill" title={t('dashTags.card.features.batteryTitle')}>
           <Zap size={12} className="feature-pill-icon amber" />
-          <span>Zero Battery</span>
+          <span>{t('dashTags.card.features.battery')}</span>
         </span>
       </div>
 
@@ -157,11 +160,11 @@ export default function TagsCard({
       <div className="dash-tag-card-stats upgraded-stats-box">
         <div className="tag-stat-col">
           <div className="stat-label-row">
-            <span className="stat-label">Total Scans</span>
+            <span className="stat-label">{t('dashTags.card.totalScans')}</span>
           </div>
           <div className="stat-value-row">
             <span className="stat-scans-number">{tag.scans || 0}</span>
-            <span className="stat-scans-unit">{(tag.scans || 0) === 1 ? 'scan' : 'scans'}</span>
+            <span className="stat-scans-unit">{(tag.scans || 0) === 1 ? t('dashTags.card.scanSingular') : t('dashTags.card.scanPlural')}</span>
           </div>
         </div>
 
@@ -170,14 +173,14 @@ export default function TagsCard({
         <div className="tag-stat-col tag-stat-location-col">
           <div className="stat-label-row">
             <Clock size={11} className="stat-icon-muted" />
-            <span className="stat-label">Last Activity</span>
+            <span className="stat-label">{t('dashTags.card.lastActivity')}</span>
           </div>
           <div className={`stat-last-time ${isRecentScan ? 'recent-highlight' : ''}`}>
-            {tag.lastScan || 'Never scanned'}
+            {tag.lastScan || t('dashTags.card.neverScanned')}
           </div>
-          <div className="stat-location-row" title={tag.location || 'Location ready'}>
+          <div className="stat-location-row" title={tag.location || t('dashTags.card.locationReady')}>
             <MapPin size={11} className="stat-pin-icon" />
-            <span className="stat-location-text">{tag.location || 'Location ready'}</span>
+            <span className="stat-location-text">{tag.location || t('dashTags.card.locationReady')}</span>
           </div>
         </div>
       </div>
@@ -188,20 +191,20 @@ export default function TagsCard({
           type="button"
           className="btn-primary tag-action-simulate-btn"
           onClick={() => onSimulateScan?.(tag)}
-          title="Simulate what happens when a finder scans this tag"
+          title={t('dashTags.card.simulateTitle')}
         >
           <ExternalLink size={14} />
-          <span>Simulate Scan</span>
+          <span>{t('dashTags.card.simulateScan')}</span>
         </button>
 
         <button 
           type="button"
           className="btn-secondary tag-action-qr-btn"
           onClick={() => onInspectQr?.(tag)}
-          title="View full-size QR code and NFC details"
+          title={t('dashTags.card.viewQrTitle')}
         >
           <QrCode size={14} />
-          <span>View QR</span>
+          <span>{t('dashTags.card.viewQr')}</span>
         </button>
 
         {onToggleActive && (
@@ -209,11 +212,11 @@ export default function TagsCard({
             type="button"
             className="btn-secondary"
             onClick={() => onToggleActive(tag.apiId || tag.id, !isActive)}
-            title={isActive ? 'Deactivate tag' : 'Activate tag'}
+            title={isActive ? t('dashTags.card.deactivateTitle') : t('dashTags.card.activateTitle')}
             style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '0 10px' }}
           >
             {isActive ? <ToggleRight size={18} color="#059669" /> : <ToggleLeft size={18} color="#94a3b8" />}
-            <span style={{ fontSize: 12 }}>{isActive ? 'Active' : 'Paused'}</span>
+            <span style={{ fontSize: 12 }}>{isActive ? t('dashTags.card.active') : t('dashTags.card.paused')}</span>
           </button>
         )}
 
@@ -222,7 +225,7 @@ export default function TagsCard({
             type="button"
             className="btn-secondary"
             onClick={() => onDelete(tag.apiId || tag.id)}
-            title="Delete tag"
+            title={t('dashTags.card.deleteTitle')}
             style={{ color: '#ef4444', borderColor: '#fecaca', padding: '0 10px' }}
           >
             <Trash2 size={14} />

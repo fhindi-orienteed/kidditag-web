@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Plus, 
   LayoutGrid, 
@@ -32,6 +33,7 @@ interface TagsPageProps {
 }
 
 export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsPageProps) {
+  const { t } = useTranslation();
   const ctx = useDashboardContext();
   const childrenData = ctx?.childrenData || initialChildrenData;
   const onOpenActivation = propOpenActivation || ctx?.onOpenActivation;
@@ -72,14 +74,14 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
         if (createdChild?.id) {
           targetChildId = String(createdChild.id);
         } else {
-          alert('Failed to create child');
+          alert(t('dashTags.errors.createChildFailed'));
           setAdding(false);
           return;
         }
       }
 
       if (!targetChildId || targetChildId === '__new__') {
-        alert('Please select a child or enter a new child name');
+        alert(t('dashTags.errors.selectOrEnterChild'));
         setAdding(false);
         return;
       }
@@ -89,7 +91,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
       setTagCode('');
       setNewChildName('');
     } catch (err: any) {
-      alert(err.message || 'Failed to add tag');
+      alert(err.message || t('dashTags.errors.addTagFailed'));
     } finally {
       setAdding(false);
     }
@@ -97,11 +99,11 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
 
   // Delete tag handler using custom hook
   const handleDelete = async (id: number | string) => {
-    if (!confirm('Are you sure you want to delete this tag?')) return;
+    if (!confirm(t('dashTags.confirmDelete'))) return;
     try {
       await deleteTag(id);
     } catch (err: any) {
-      alert(err.message || 'Failed to delete tag');
+      alert(err.message || t('dashTags.errors.deleteTagFailed'));
     }
   };
 
@@ -110,7 +112,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
     try {
       await updateTag(id, { isActive });
     } catch (err: any) {
-      alert(err.message || 'Failed to update tag');
+      alert(err.message || t('dashTags.errors.updateTagFailed'));
     }
   };
 
@@ -149,13 +151,13 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
       return apiTags.map((tag) => ({
         id: tag.tagCode,
         apiId: tag.id,
-        type: 'Smart Safety Tag',
-        color: 'Electric Purple',
+        type: t('dashTags.defaultType'),
+        color: t('dashTags.defaultColor'),
         status: tag.isActive ? 'Active' : 'Inactive',
         scans: 0,
         lastScan: new Date(tag.createdAt).toLocaleDateString(),
-        location: 'Safe Zone',
-        childName: tag.child?.name || 'Child',
+        location: t('dashTags.defaultLocation'),
+        childName: tag.child?.name || t('dashTags.defaultChildName'),
         childAvatar: '👧',
       }));
     }
@@ -171,7 +173,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
       });
     });
     return list;
-  }, [apiTags, childrenData, isAuthenticated]);
+  }, [apiTags, childrenData, isAuthenticated, t]);
 
   // Filtered & Sorted Tags
   const filteredTags = useMemo(() => {
@@ -235,18 +237,18 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
       {/* 1. HEADER ROW: TITLE & ACTION */}
       <div className="dash-section-headline-row">
         <div>
-          <h2 className="dash-section-h2">Physical Smart Tags ({allTagsWithChild.length})</h2>
+          <h2 className="dash-section-h2">{t('dashTags.title', { count: allTagsWithChild.length })}</h2>
           <p className="dash-card-sub">
-            Dual Passive NFC & Micro QR tags assigned to your children. 100% waterproof, zero charging required.
+            {t('dashTags.subtitle')}
           </p>
         </div>
         <button 
           className="btn-primary" 
           onClick={() => setShowAddForm(prev => !prev)}
-          title="Register or pair a new physical KiddieTag"
+          title={t('dashTags.registerTitle')}
         >
           <Plus size={16} />
-          <span>{showAddForm ? 'Close Form' : 'Register Another Tag'}</span>
+          <span>{showAddForm ? t('dashTags.closeForm') : t('dashTags.registerAnother')}</span>
         </button>
       </div>
 
@@ -263,16 +265,16 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
           boxShadow: '0 4px 12px rgba(0,0,0,0.04)'
         }}>
           <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: '#1e293b' }}>
-            Register & Assign New Smart Tag
+            {t('dashTags.form.title')}
           </h3>
           <form onSubmit={handleAddTag} style={{ display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 200px' }}>
               <label style={{ fontSize: 13, fontWeight: 500, display: 'block', marginBottom: 6, color: '#475569' }}>
-                Tag Code (Serial / Barcode)
+                {t('dashTags.form.tagCodeLabel')}
               </label>
               <input
                 className="input-field"
-                placeholder="e.g. KT-9902"
+                placeholder={t('dashTags.form.tagCodePlaceholder')}
                 value={tagCode}
                 onChange={e => setTagCode(e.target.value)}
                 required
@@ -282,7 +284,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
             
             <div style={{ flex: '1 1 220px' }}>
               <label style={{ fontSize: 13, fontWeight: 500, display: 'block', marginBottom: 6, color: '#475569' }}>
-                Assign to Child
+                {t('dashTags.form.assignToChild')}
               </label>
               {children.length > 0 ? (
                 <>
@@ -304,12 +306,12 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
                     {children.map(c => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
-                    <option value="__new__">+ Register New Child...</option>
+                    <option value="__new__">{t('dashTags.form.registerNewChildOption')}</option>
                   </select>
 
                   {childId === '__new__' && (
                     <input
-                      placeholder="Enter new child name"
+                      placeholder={t('dashTags.form.newChildPlaceholder')}
                       value={newChildName}
                       onChange={e => setNewChildName(e.target.value)}
                       required
@@ -325,7 +327,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
                 </>
               ) : (
                 <input
-                  placeholder="Enter child name (e.g. Maya)"
+                  placeholder={t('dashTags.form.childNamePlaceholder')}
                   value={newChildName}
                   onChange={e => setNewChildName(e.target.value)}
                   required
@@ -341,7 +343,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
                 disabled={adding}
                 style={{ height: 42, padding: '0 20px', borderRadius: 8 }}
               >
-                {adding ? 'Saving...' : 'Save Tag'}
+                {adding ? t('dashTags.form.saving') : t('dashTags.form.saveTag')}
               </button>
               <button
                 type="button"
@@ -349,7 +351,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
                 onClick={() => setShowAddForm(false)}
                 style={{ height: 42, padding: '0 18px', borderRadius: 8, background: '#f1f5f9', border: 'none', color: '#64748b' }}
               >
-                Cancel
+                {t('dashTags.form.cancel')}
               </button>
             </div>
           </form>
@@ -364,7 +366,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
           </div>
           <div className="tags-summary-meta">
             <span className="tags-summary-value">{totalTagsCount}</span>
-            <span className="tags-summary-label">Total Smart Tags</span>
+            <span className="tags-summary-label">{t('dashTags.summary.totalTags')}</span>
           </div>
         </div>
 
@@ -373,8 +375,8 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
             <ShieldCheck size={22} />
           </div>
           <div className="tags-summary-meta">
-            <span className="tags-summary-value">{activeTagsCount} Active</span>
-            <span className="tags-summary-label">100% Protected Status</span>
+            <span className="tags-summary-value">{t('dashTags.summary.activeCount', { count: activeTagsCount })}</span>
+            <span className="tags-summary-label">{t('dashTags.summary.protectedStatus')}</span>
           </div>
         </div>
 
@@ -384,7 +386,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
           </div>
           <div className="tags-summary-meta">
             <span className="tags-summary-value">{totalScansCount}</span>
-            <span className="tags-summary-label">Total Scans Recorded</span>
+            <span className="tags-summary-label">{t('dashTags.summary.totalScans')}</span>
           </div>
         </div>
 
@@ -393,8 +395,8 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
             <Zap size={22} />
           </div>
           <div className="tags-summary-meta">
-            <span className="tags-summary-value">Passive NFC</span>
-            <span className="tags-summary-label">Zero Battery Required</span>
+            <span className="tags-summary-value">{t('dashTags.summary.passiveNfc')}</span>
+            <span className="tags-summary-label">{t('dashTags.summary.zeroBattery')}</span>
           </div>
         </div>
       </div>
@@ -408,7 +410,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
             <input 
               type="text"
               className="tags-search-input"
-              placeholder="Search by code, type, color, location..."
+              placeholder={t('dashTags.controls.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -416,8 +418,8 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
               <button 
                 className="tags-search-clear-btn" 
                 onClick={() => setSearchQuery('')}
-                title="Clear search"
-                aria-label="Clear search"
+                title={t('dashTags.controls.clearSearch')}
+                aria-label={t('dashTags.controls.clearSearch')}
               >
                 <X size={14} />
               </button>
@@ -430,7 +432,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
               className={`tags-filter-pill-btn ${childFilter === 'all' ? 'active' : ''}`}
               onClick={() => setChildFilter('all')}
             >
-              <span>All Children</span>
+              <span>{t('dashTags.controls.allChildren')}</span>
               <span className="tags-filter-count-badge">{allTagsWithChild.length}</span>
             </button>
 
@@ -454,12 +456,12 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
               className="tags-filter-select"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              aria-label="Filter by tag status"
+              aria-label={t('dashTags.controls.filterByStatus')}
             >
-              <option value="all">All Status</option>
-              <option value="active">Active Only</option>
-              <option value="pending">Pending Only</option>
-              <option value="inactive">Inactive Only</option>
+              <option value="all">{t('dashTags.controls.allStatus')}</option>
+              <option value="active">{t('dashTags.controls.activeOnly')}</option>
+              <option value="pending">{t('dashTags.controls.pendingOnly')}</option>
+              <option value="inactive">{t('dashTags.controls.inactiveOnly')}</option>
             </select>
           </div>
 
@@ -468,26 +470,26 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
               className="tags-filter-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              aria-label="Sort tags"
+              aria-label={t('dashTags.controls.sortTags')}
             >
-              <option value="recent">Latest Activity</option>
-              <option value="scans-desc">Most Scans</option>
-              <option value="id-asc">Tag ID (A-Z)</option>
-              <option value="type-asc">Tag Type (A-Z)</option>
+              <option value="recent">{t('dashTags.controls.sortRecent')}</option>
+              <option value="scans-desc">{t('dashTags.controls.sortScans')}</option>
+              <option value="id-asc">{t('dashTags.controls.sortId')}</option>
+              <option value="type-asc">{t('dashTags.controls.sortType')}</option>
             </select>
           </div>
 
-          <div className="tags-layout-switcher" role="radiogroup" aria-label="Layout view mode">
+          <div className="tags-layout-switcher" role="radiogroup" aria-label={t('dashTags.controls.layoutMode')}>
             <button 
               type="button"
               role="radio"
               aria-checked={layoutMode === 'grid'}
               className={`tags-layout-btn ${layoutMode === 'grid' ? 'active' : ''}`}
               onClick={() => handleSetLayoutMode('grid')}
-              title="Grid Card Layout"
+              title={t('dashTags.controls.gridTitle')}
             >
               <LayoutGrid size={15} />
-              <span>Grid</span>
+              <span>{t('dashTags.controls.grid')}</span>
             </button>
 
             <button 
@@ -496,10 +498,10 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
               aria-checked={layoutMode === 'table'}
               className={`tags-layout-btn ${layoutMode === 'table' ? 'active' : ''}`}
               onClick={() => handleSetLayoutMode('table')}
-              title="List & Table Layout"
+              title={t('dashTags.controls.tableTitle')}
             >
               <Table2 size={15} />
-              <span>Table</span>
+              <span>{t('dashTags.controls.table')}</span>
             </button>
           </div>
         </div>
@@ -515,14 +517,14 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
           <div className="tags-empty-icon-wrap">
             <TagIcon size={28} />
           </div>
-          <h3 className="tags-empty-title">No Smart Tags Found</h3>
+          <h3 className="tags-empty-title">{t('dashTags.empty.title')}</h3>
           <p className="tags-empty-sub">
             {searchQuery 
-              ? `No tags matched your search term "${searchQuery}". Try searching for tag ID or color.` 
-              : 'No tags matched your current filters.'}
+              ? t('dashTags.empty.searchNoMatch', { query: searchQuery })
+              : t('dashTags.empty.filterNoMatch')}
           </p>
           <button className="btn-secondary" onClick={resetFilters}>
-            Reset Search & Filters
+            {t('dashTags.empty.resetFilters')}
           </button>
         </div>
       ) : layoutMode === 'grid' ? (

@@ -1,132 +1,104 @@
-import { ShieldCheck, Lock, EyeOff, HeartHandshake, ArrowLeft, Mail } from 'lucide-react';
+import { ShieldCheck, Lock, EyeOff, HeartHandshake, ArrowLeft, ArrowRight, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function PrivacyPage() {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
+
+  const s1List = t('privacy.s1List', { returnObjects: true }) as string[];
+  const s2List = t('privacy.s2List', { returnObjects: true }) as string[];
+
   return (
     <div className="content-page-wrapper">
       <div className="container">
-        {/* Breadcrumb Header */}
         <div className="content-page-header">
-          <Link to="/" className="back-link">
-            <ArrowLeft size={16} />
-            <span>Back to Home</span>
-          </Link>
+          <div>
+            <Link to="/" className="back-link">
+              {isArabic ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
+              <span>{t('privacy.backToHome')}</span>
+            </Link>
+          </div>
 
           <div className="section-pill green" style={{ marginTop: 12, marginBottom: 12 }}>
             <ShieldCheck size={14} />
-            <span>COPPA & HIPAA COMPLIANT PRIVACY PROTOCOL</span>
+            <span>{t('privacy.pill')}</span>
           </div>
 
-          <h1 className="content-page-title">Privacy Policy</h1>
-          <p className="content-page-subtitle">
-            At KiddieTag, child safety and caregiver privacy are our foundational mission. We design our tags, cloud infrastructure, and proxy calling system so your family stays protected without compromising sensitive personal data.
-          </p>
+          <h1 className="content-page-title">{t('privacy.title')}</h1>
+          <p className="content-page-subtitle">{t('privacy.subtitle')}</p>
           <div className="content-page-meta">
-            <span>Effective Date: October 1, 2026</span>
+            <span>{t('privacy.effectiveDate')}</span>
             <span>•</span>
-            <span>Version 2.4</span>
+            <span>{t('privacy.version')}</span>
           </div>
         </div>
 
-        {/* 4 Core Privacy Pillars */}
         <div className="privacy-pillars-grid">
           <div className="pillar-card">
-            <div className="pillar-icon-box purple">
-              <Lock size={22} />
-            </div>
-            <h3>Masked Phone Calling</h3>
-            <p>
-              When a finder taps to call from a scanned tag, our secure VoIP proxy connects the call without revealing your personal cell phone number.
-            </p>
+            <div className="pillar-icon-box purple"><Lock size={22} /></div>
+            <h3>{t('privacy.pillar1Title')}</h3>
+            <p>{t('privacy.pillar1Desc')}</p>
           </div>
-
           <div className="pillar-card">
-            <div className="pillar-icon-box green">
-              <ShieldCheck size={22} />
-            </div>
-            <h3>AES-256 Cloud Encryption</h3>
-            <p>
-              All child medical protocols, emergency contacts, and allergy alerts are encrypted at rest and in transit via AWS Health Vault standards.
-            </p>
+            <div className="pillar-icon-box green"><ShieldCheck size={22} /></div>
+            <h3>{t('privacy.pillar2Title')}</h3>
+            <p>{t('privacy.pillar2Desc')}</p>
           </div>
-
           <div className="pillar-card">
-            <div className="pillar-icon-box violet">
-              <EyeOff size={22} />
-            </div>
-            <h3>Zero Data Selling or Ads</h3>
-            <p>
-              We never sell family information, advertise to children, or share contact directories with data brokers. Ever.
-            </p>
+            <div className="pillar-icon-box violet"><EyeOff size={22} /></div>
+            <h3>{t('privacy.pillar3Title')}</h3>
+            <p>{t('privacy.pillar3Desc')}</p>
           </div>
-
           <div className="pillar-card">
-            <div className="pillar-icon-box blue">
-              <HeartHandshake size={22} />
-            </div>
-            <h3>Instant Profile Revocation</h3>
-            <p>
-              You maintain total control. Deactivate a lost tag or wipe child emergency profiles instantly from your caregiver dashboard with 1 click.
-            </p>
+            <div className="pillar-icon-box blue"><HeartHandshake size={22} /></div>
+            <h3>{t('privacy.pillar4Title')}</h3>
+            <p>{t('privacy.pillar4Desc')}</p>
           </div>
         </div>
 
-        {/* Detailed Legal Sections */}
         <div className="legal-article-card">
           <section className="legal-section">
-            <h2>1. Information We Collect</h2>
-            <p>
-              We collect only the minimal data necessary to reunite lost children with authorized caregivers and communicate critical medical directives:
-            </p>
+            <h2>{t('privacy.s1Title')}</h2>
+            <p>{t('privacy.s1Intro')}</p>
             <ul>
-              <li><strong>Caregiver Account Data:</strong> Name, verified email address, and billing information (processed via PCI-compliant Stripe).</li>
-              <li><strong>Child Profile Data:</strong> First name or nickname, age, optional blood type, and emergency contact phone numbers provided by parents.</li>
-              <li><strong>Critical Safety & Allergy Directives:</strong> Voluntary instructions you enter (such as EpiPen location, asthma notes, or sensory sensitivities).</li>
-              <li><strong>What We Do NOT Collect:</strong> Home addresses, Social Security numbers, government IDs, or passive background GPS coordinates from children.</li>
+              {Array.isArray(s1List) && s1List.map((item, idx) => (
+                <li key={idx} dangerouslySetInnerHTML={{ __html: item }} />
+              ))}
             </ul>
           </section>
 
           <section className="legal-section">
-            <h2>2. How Finder Scans & Location Coordinates Work</h2>
-            <p>
-              KiddieTag physical tags use passive QR and NFC technology. The physical tags do not emit radiation or store on-tag batteries:
-            </p>
+            <h2>{t('privacy.s2Title')}</h2>
+            <p>{t('privacy.s2Intro')}</p>
             <ul>
-              <li>When a Good Samaritan scans a tag, their mobile web browser requests permission to share their approximate GPS coordinates.</li>
-              <li>If granted, this location is dispatched directly to the caregiver via priority SMS alert and pinned on your dashboard map.</li>
-              <li>Finders never receive access to your child's historic routes or home location.</li>
+              {Array.isArray(s2List) && s2List.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
             </ul>
           </section>
 
           <section className="legal-section">
-            <h2>3. Safe Proxy Calling Protocol</h2>
-            <p>
-              To protect caregivers from spam, unwanted contact, or unsolicited callbacks after an incident is resolved, KiddieTag routes finder phone calls through a secure telecommunication proxy. The finder sees a temporary virtual number, and you receive an identified emergency screen with child identification before connecting.
-            </p>
+            <h2>{t('privacy.s3Title')}</h2>
+            <p>{t('privacy.s3Body')}</p>
           </section>
 
           <section className="legal-section">
-            <h2>4. Compliance with COPPA & Children's Privacy Laws</h2>
-            <p>
-              We strictly comply with the Children's Online Privacy Protection Act (COPPA). KiddieTag is engineered exclusively for parents, guardians, and authorized school educators over the age of 18. We do not permit minors to register accounts, nor do we market services directly to children.
-            </p>
+            <h2>{t('privacy.s4Title')}</h2>
+            <p>{t('privacy.s4Body')}</p>
           </section>
 
           <section className="legal-section">
-            <h2>5. Data Retention & Deletion Rights</h2>
-            <p>
-              You have the right to inspect, download, or permanently erase all family records stored with KiddieTag. Upon choosing "Delete Account" in your caregiver settings, all cloud records, scan timeline logs, and tag associations are cryptographically shredded within 24 hours.
-            </p>
+            <h2>{t('privacy.s5Title')}</h2>
+            <p>{t('privacy.s5Body')}</p>
           </section>
 
           <section className="legal-section">
-            <h2>6. Contacting our Data Protection Office</h2>
-            <p>
-              For privacy inquiries, HIPAA compliance verification, or educator group data processing agreements:
-            </p>
+            <h2>{t('privacy.s6Title')}</h2>
+            <p>{t('privacy.s6Body')}</p>
             <div className="contact-callout-box">
               <Mail size={18} />
-              <span>Email: <strong>privacy@kidditag.com</strong> • Attention: Chief Privacy Officer</span>
+              <span dangerouslySetInnerHTML={{ __html: t('privacy.s6Email') }} />
             </div>
           </section>
         </div>

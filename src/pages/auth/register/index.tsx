@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation, Trans } from "react-i18next";
 import {
   User,
   Mail,
@@ -13,6 +14,7 @@ import {
 import api from "../../../services/api";
 
 export default function RegisterPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -30,12 +32,12 @@ export default function RegisterPage() {
     setSuccessMsg("");
 
     if (password !== confirmPassword) {
-      setErrorMsg("Passwords do not match.");
+      setErrorMsg(t("authExtra.register.errPasswordMismatch"));
       return;
     }
 
     if (password.length < 6) {
-      setErrorMsg("Password must be at least 6 characters.");
+      setErrorMsg(t("authExtra.register.errPasswordLength"));
       return;
     }
 
@@ -51,19 +53,19 @@ export default function RegisterPage() {
 
       setIsLoading(false);
       setIsSubmitted(true);
-      setSuccessMsg("Account created! Please check your email to activate your account.");
+      setSuccessMsg(t("authExtra.register.successMsg"));
     } catch (err: any) {
       setIsLoading(false);
-      setErrorMsg(err.message || "Registration failed. Please try again.");
+      setErrorMsg(err.message || t("authExtra.register.errFailed"));
     }
   };
 
   return (
     <>
       <div className="login-header">
-        <h1 className="login-title">Create your account</h1>
+        <h1 className="login-title">{t("authExtra.register.title")}</h1>
         <p className="login-subtitle">
-          Join thousands of parents keeping their children safe with smart QR tags.
+          {t("authExtra.register.subtitle")}
         </p>
       </div>
 
@@ -101,9 +103,13 @@ export default function RegisterPage() {
           >
             <CheckCircle2 size={36} />
           </div>
-          <h2 className="login-title" style={{ fontSize: "1.4rem" }}>Check your inbox!</h2>
+          <h2 className="login-title" style={{ fontSize: "1.4rem" }}>{t("authExtra.register.checkInboxTitle")}</h2>
           <p className="login-subtitle" style={{ marginTop: 8 }}>
-            We've sent a verification link to <strong>{email}</strong>. Please click the link in your email to activate your account before logging in.
+            <Trans
+              i18nKey="authExtra.register.checkInboxDesc"
+              values={{ email }}
+              components={{ strong: <strong /> }}
+            />
           </p>
           <Link
             to="/auth/login"
@@ -117,7 +123,7 @@ export default function RegisterPage() {
               textDecoration: "none",
             }}
           >
-            <span>Go to Login</span>
+            <span>{t("authExtra.register.goToLogin")}</span>
             <ArrowRight size={18} />
           </Link>
         </div>
@@ -126,13 +132,13 @@ export default function RegisterPage() {
           {/* Register Form */}
           <form onSubmit={handleSubmit} className="login-form">
             <div className="form-group">
-              <label htmlFor="reg-name">Caregiver / Parent Name</label>
+              <label htmlFor="reg-name">{t("authExtra.register.nameLabel")}</label>
               <div className="input-with-icon">
                 <User size={18} className="input-icon" />
                 <input
                   id="reg-name"
                   type="text"
-                  placeholder="e.g. Sarah Sinclair"
+                  placeholder={t("authExtra.register.namePlaceholder")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -141,13 +147,13 @@ export default function RegisterPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="reg-email">Email Address</label>
+              <label htmlFor="reg-email">{t("authExtra.register.emailLabel")}</label>
               <div className="input-with-icon">
                 <Mail size={18} className="input-icon" />
                 <input
                   id="reg-email"
                   type="email"
-                  placeholder="name@domain.com"
+                  placeholder={t("authExtra.register.emailPlaceholder")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -157,14 +163,14 @@ export default function RegisterPage() {
 
             <div className="form-group">
               <div className="form-label-row">
-                <label htmlFor="reg-password">Password</label>
+                <label htmlFor="reg-password">{t("authExtra.register.passwordLabel")}</label>
               </div>
               <div className="input-with-icon">
                 <Lock size={18} className="input-icon" />
                 <input
                   id="reg-password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Minimum 6 characters"
+                  placeholder={t("authExtra.register.passwordPlaceholder")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -173,7 +179,7 @@ export default function RegisterPage() {
                   type="button"
                   className="password-toggle-btn"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label="Toggle password visibility"
+                  aria-label={t("authExtra.register.togglePasswordAria")}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -182,14 +188,14 @@ export default function RegisterPage() {
 
             <div className="form-group">
               <div className="form-label-row">
-                <label htmlFor="reg-confirm-password">Confirm Password</label>
+                <label htmlFor="reg-confirm-password">{t("authExtra.register.confirmPasswordLabel")}</label>
               </div>
               <div className="input-with-icon">
                 <Lock size={18} className="input-icon" />
                 <input
                   id="reg-confirm-password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Re-enter password"
+                  placeholder={t("authExtra.register.confirmPasswordPlaceholder")}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -203,10 +209,10 @@ export default function RegisterPage() {
               disabled={isLoading}
             >
               {isLoading ? (
-                <span>Creating account...</span>
+                <span>{t("authExtra.register.submitting")}</span>
               ) : (
                 <>
-                  <span>Create Free Account</span>
+                  <span>{t("authExtra.register.submitBtn")}</span>
                   <ArrowRight size={18} />
                 </>
               )}
@@ -214,7 +220,7 @@ export default function RegisterPage() {
           </form>
 
           <div className="login-divider">
-            <span>or sign up with</span>
+            <span>{t("authExtra.register.orSignUpWith")}</span>
           </div>
 
           {/* Social Register Buttons */}
@@ -242,7 +248,7 @@ export default function RegisterPage() {
                   d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.93 6.72-4.93z"
                 />
               </svg>
-              <span>Google</span>
+              <span>{t("authExtra.register.google")}</span>
             </button>
 
             <button
@@ -258,15 +264,15 @@ export default function RegisterPage() {
               >
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.42c.62-.75 1.04-1.8 0.93-2.85-.9.04-1.98.6-2.63 1.35-.57.65-1.07 1.72-.94 2.74 1.01.08 2.02-.49 2.64-1.24z" />
               </svg>
-              <span>Apple</span>
+              <span>{t("authExtra.register.apple")}</span>
             </button>
           </div>
 
           {/* Switch to Login Link */}
           <div style={{ textAlign: "center", marginTop: 18, fontSize: "0.86rem", color: "var(--text-muted)" }}>
-            Already have an account?{" "}
+            {t("authExtra.register.alreadyHaveAccount")}{" "}
             <Link to="/auth/login" className="link-highlight" style={{ fontWeight: 600 }}>
-              Sign in →
+              {t("authExtra.register.signInLink")}
             </Link>
           </div>
         </>

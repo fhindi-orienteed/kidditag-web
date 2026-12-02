@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   QrCode, 
   MapPin, 
@@ -25,6 +26,7 @@ export default function TagTable({
   onSimulateScan,
   onInspectQr
 }: TagTableProps) {
+  const { t } = useTranslation();
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopy = (id: string, e: React.MouseEvent) => {
@@ -40,14 +42,14 @@ export default function TagTable({
         <table className="dash-tags-table">
           <thead>
             <tr>
-              <th className="th-tag-info">Hardware & Model</th>
-              <th className="th-tag-id">Tag ID</th>
-              <th className="th-child">Assigned Child</th>
-              <th className="th-status">Status</th>
-              <th className="th-scans">Activity & Scans</th>
-              <th className="th-location">Last Known Location</th>
-              <th className="th-specs">Technology</th>
-              <th className="th-actions text-right">Actions</th>
+              <th className="th-tag-info">{t('dashTags.table.headers.hardware')}</th>
+              <th className="th-tag-id">{t('dashTags.table.headers.tagId')}</th>
+              <th className="th-child">{t('dashTags.table.headers.assignedChild')}</th>
+              <th className="th-status">{t('dashTags.table.headers.status')}</th>
+              <th className="th-scans">{t('dashTags.table.headers.activity')}</th>
+              <th className="th-location">{t('dashTags.table.headers.location')}</th>
+              <th className="th-specs">{t('dashTags.table.headers.technology')}</th>
+              <th className="th-actions text-right">{t('dashTags.table.headers.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -64,7 +66,7 @@ export default function TagTable({
                       <div 
                         className="table-qr-mini-btn"
                         onClick={() => onInspectQr(tag)}
-                        title="Click to inspect QR & NFC"
+                        title={t('dashTags.table.inspectQrTitle')}
                         style={{ borderColor: colorTheme.borderLight, background: colorTheme.bgLight }}
                       >
                         <QrCode size={22} style={{ color: colorTheme.accent }} />
@@ -92,14 +94,14 @@ export default function TagTable({
                         type="button"
                         className={`table-copy-icon-btn ${copiedId === tag.id ? 'copied' : ''}`}
                         onClick={(e) => handleCopy(tag.id, e)}
-                        title="Copy Tag Code"
+                        title={t('dashTags.table.copyCodeTitle')}
                       >
                         {copiedId === tag.id ? (
                           <Check size={12} className="green" />
                         ) : (
                           <Copy size={12} />
                         )}
-                        <span className="copy-tooltip">{copiedId === tag.id ? 'Copied!' : 'Copy'}</span>
+                        <span className="copy-tooltip">{copiedId === tag.id ? t('dashTags.table.copied') : t('dashTags.table.copy')}</span>
                       </button>
                     </div>
                   </td>
@@ -116,7 +118,7 @@ export default function TagTable({
                   <td className="td-status">
                     <div className={`tag-status-pill ${tag.status.toLowerCase()}`}>
                       <span className={`status-pulse-dot ${tag.status === 'Active' ? 'active-pulse' : ''}`} />
-                      <span>{tag.status}</span>
+                      <span>{t(`dashTags.table.status.${tag.status.toLowerCase()}`, { defaultValue: tag.status })}</span>
                     </div>
                   </td>
 
@@ -126,7 +128,7 @@ export default function TagTable({
                       <div className="table-scans-counter">
                         <Activity size={13} className="scans-icon-activity" />
                         <strong>{tag.scans}</strong>
-                        <span className="scans-label">{tag.scans === 1 ? 'scan' : 'scans'}</span>
+                        <span className="scans-label">{tag.scans === 1 ? t('dashTags.table.scanSingular') : t('dashTags.table.scanPlural')}</span>
                       </div>
                       {tag.scans > 0 && (
                         <div className="table-scans-meter">
@@ -147,7 +149,7 @@ export default function TagTable({
                     <div className="table-location-cell">
                       <div className="table-location-title" title={tag.location}>
                         <MapPin size={13} className="stat-pin-icon" />
-                        <span className="truncate-text">{tag.location || 'Location ready'}</span>
+                        <span className="truncate-text">{tag.location || t('dashTags.table.locationReady')}</span>
                       </div>
                       <div className={`table-location-time ${isRecent ? 'recent-highlight' : ''}`}>
                         <Clock size={11} />
@@ -159,17 +161,17 @@ export default function TagTable({
                   {/* Technology */}
                   <td className="td-specs">
                     <div className="table-tech-badges">
-                      <span className="table-tech-pill" title="Passive contactless NFC">
+                      <span className="table-tech-pill" title={t('dashTags.table.tech.nfcTitle')}>
                         <Radio size={11} style={{ color: '#7c3aed' }} />
-                        <span>NFC</span>
+                        <span>{t('dashTags.table.tech.nfc')}</span>
                       </span>
-                      <span className="table-tech-pill" title="Submersible IP68">
+                      <span className="table-tech-pill" title={t('dashTags.table.tech.ip68Title')}>
                         <Droplets size={11} style={{ color: '#0d9488' }} />
-                        <span>IP68</span>
+                        <span>{t('dashTags.table.tech.ip68')}</span>
                       </span>
-                      <span className="table-tech-pill" title="Passive energy (Zero battery needed)">
+                      <span className="table-tech-pill" title={t('dashTags.table.tech.batteryTitle')}>
                         <Zap size={11} style={{ color: '#d97706' }} />
-                        <span>0% Bat</span>
+                        <span>{t('dashTags.table.tech.battery')}</span>
                       </span>
                     </div>
                   </td>
@@ -181,20 +183,20 @@ export default function TagTable({
                         type="button"
                         className="btn-primary table-btn-simulate"
                         onClick={() => onSimulateScan(tag)}
-                        title="Simulate a Good Samaritan scanning this tag"
+                        title={t('dashTags.table.simulateTitle')}
                       >
                         <ExternalLink size={13} />
-                        <span>Simulate</span>
+                        <span>{t('dashTags.table.simulate')}</span>
                       </button>
 
                       <button 
                         type="button"
                         className="btn-secondary table-btn-qr"
                         onClick={() => onInspectQr(tag)}
-                        title="View Full QR Code"
+                        title={t('dashTags.table.viewQrTitle')}
                       >
                         <QrCode size={13} />
-                        <span>QR</span>
+                        <span>{t('dashTags.table.qr')}</span>
                       </button>
                     </div>
                   </td>

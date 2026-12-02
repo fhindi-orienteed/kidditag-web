@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation, Trans } from 'react-i18next';
 import { Mail, ArrowLeft, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import api from '../../../services/api';
 
 export default function ForgotPasswordPage() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -20,7 +22,7 @@ export default function ForgotPasswordPage() {
       await api.post('/auth/forgot-password', { email: email.trim().toLowerCase() });
       setSuccess(true);
     } catch (err: any) {
-      setError(err.response?.data?.message || err.message || 'Failed to send reset link.');
+      setError(err.response?.data?.message || err.message || t('authExtra.forgot.errFailed'));
     } finally {
       setLoading(false);
     }
@@ -43,10 +45,10 @@ export default function ForgotPasswordPage() {
           <ShieldCheck size={28} />
         </div>
         <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a', margin: '0 0 8px' }}>
-          Reset Password
+          {t('authExtra.forgot.title')}
         </h1>
         <p style={{ color: '#595573', fontSize: '0.92rem', margin: 0 }}>
-          Enter the email associated with your KiddiTag account and we'll send you a recovery link.
+          {t('authExtra.forgot.subtitle')}
         </p>
       </div>
 
@@ -60,13 +62,17 @@ export default function ForgotPasswordPage() {
         }}>
           <CheckCircle2 size={40} style={{ color: '#16a34a', margin: '0 auto 12px' }} />
           <h3 style={{ color: '#14532d', fontSize: '1.1rem', fontWeight: 700, margin: '0 0 8px' }}>
-            Recovery Link Sent!
+            {t('authExtra.forgot.successTitle')}
           </h3>
           <p style={{ color: '#166534', fontSize: '0.88rem', lineHeight: 1.5, margin: '0 0 20px' }}>
-            If an account exists for <strong>{email}</strong>, you will receive an email shortly with instructions to reset your password.
+            <Trans
+              i18nKey="authExtra.forgot.successDesc"
+              values={{ email }}
+              components={{ strong: <strong /> }}
+            />
           </p>
           <Link to="/auth/login" className="btn-primary" style={{ display: 'inline-flex', textDecoration: 'none', padding: '10px 20px', fontSize: '0.9rem' }}>
-            Return to Login
+            {t('authExtra.forgot.returnToLogin')}
           </Link>
         </div>
       ) : (
@@ -87,13 +93,13 @@ export default function ForgotPasswordPage() {
 
           <div style={{ marginBottom: 20 }}>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#140d3a', marginBottom: 8 }}>
-              Account Email Address
+              {t('authExtra.forgot.emailLabel')}
             </label>
             <div style={{ position: 'relative' }}>
               <input
                 type="email"
                 className="dash-input"
-                placeholder="name@example.com"
+                placeholder={t('authExtra.forgot.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 style={{
@@ -128,10 +134,10 @@ export default function ForgotPasswordPage() {
             {loading ? (
               <>
                 <Loader2 size={18} className="spin" />
-                <span>Sending link...</span>
+                <span>{t('authExtra.forgot.sending')}</span>
               </>
             ) : (
-              <span>Send Reset Link</span>
+              <span>{t('authExtra.forgot.submitBtn')}</span>
             )}
           </button>
 
@@ -146,7 +152,7 @@ export default function ForgotPasswordPage() {
               textDecoration: 'none',
             }}>
               <ArrowLeft size={14} />
-              <span>Back to Login</span>
+              <span>{t('authExtra.forgot.backToLogin')}</span>
             </Link>
           </div>
         </form>

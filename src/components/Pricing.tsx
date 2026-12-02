@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface PricingProps {
   onOpenActivation?: () => void;
@@ -7,16 +8,18 @@ interface PricingProps {
 
 export default function Pricing({ onOpenActivation }: PricingProps) {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const { t } = useTranslation();
+
+  const explorerFeatures = t('pricingDetails.explorerFeatures', { returnObjects: true }) as string[];
+  const familyFeatures = t('pricingDetails.familyFeatures', { returnObjects: true }) as string[];
 
   return (
     <section className="pricing-section" id="pricing">
       <div className="container">
         {/* Header */}
         <div className="section-header">
-          <h2 className="section-title">Pricing</h2>
-          <p className="section-desc">
-            One-time tag purchase, or optional Family Care membership for auto SMS pings and family management. Always affordable.
-          </p>
+          <h2 className="section-title">{t('pricing.title')}</h2>
+          <p className="section-desc">{t('pricing.desc')}</p>
         </div>
 
         {/* Billing Cycle Toggle */}
@@ -26,13 +29,16 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
               className={`billing-toggle-btn ${billingCycle === 'monthly' ? 'active' : ''}`}
               onClick={() => setBillingCycle('monthly')}
             >
-              Monthly
+              {t('pricing.monthly')}
             </button>
             <button
               className={`billing-toggle-btn ${billingCycle === 'yearly' ? 'active' : ''}`}
               onClick={() => setBillingCycle('yearly')}
             >
-              Yearly <span className="badge-save" style={{ marginLeft: 6 }}>SAVE 20%</span>
+              {t('pricing.yearly')}{' '}
+              <span className="badge-save" style={{ marginInlineStart: 6 }}>
+                {t('pricing.savePercent')}
+              </span>
             </button>
           </div>
         </div>
@@ -41,12 +47,14 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
         <div className="pricing-grid">
           {/* Plan 1: Explorer */}
           <div className="pricing-card">
-            <h3 className="pricing-plan-name">Explorer</h3>
-            <p className="pricing-plan-desc">Perfect for single child or occasional outings</p>
+            <h3 className="pricing-plan-name">{t('pricing.explorer.name')}</h3>
+            <p className="pricing-plan-desc">{t('pricing.explorer.desc')}</p>
 
             <div className="pricing-price-row">
-              <span className="price-amount">Free</span>
-              <span className="price-period" style={{ marginLeft: 8 }}>/ forever with tag</span>
+              <span className="price-amount">{t('pricingDetails.freeLabel')}</span>
+              <span className="price-period" style={{ marginInlineStart: 8 }}>
+                {t('pricing.foreverWithTag')}
+              </span>
             </div>
 
             <button
@@ -54,44 +62,33 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
               onClick={() => onOpenActivation?.()}
               id="plan-explorer-btn"
             >
-              Get Started
+              {t('pricing.getStarted')}
             </button>
 
             <ul className="pricing-features-list">
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span>Lifetime QR tag profile hosting</span>
-              </li>
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span>Mobile QR web page (no app required)</span>
-              </li>
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span>Multi-parent emergency phone numbers</span>
-              </li>
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span>Vital medical condition & allergy notes</span>
-              </li>
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span>Standard email notification on scan</span>
-              </li>
+              {Array.isArray(explorerFeatures) &&
+                explorerFeatures.map((feat, idx) => (
+                  <li key={idx} className="pricing-feature-item">
+                    <Check size={18} />
+                    <span>{feat}</span>
+                  </li>
+                ))}
             </ul>
           </div>
 
           {/* Plan 2: Family Care (Featured) */}
           <div className="pricing-card featured">
-            <span className="featured-badge-top">BEST VALUE</span>
-            <h3 className="pricing-plan-name">Family Care</h3>
-            <p className="pricing-plan-desc">Complete protection for the entire family</p>
+            <span className="featured-badge-top">{t('pricingDetails.bestValue')}</span>
+            <h3 className="pricing-plan-name">{t('pricingDetails.familyCareName')}</h3>
+            <p className="pricing-plan-desc">{t('pricingDetails.familyCareDesc')}</p>
 
             <div className="pricing-price-row">
               <span className="price-currency">$</span>
               <span className="price-amount">{billingCycle === 'monthly' ? '1.99' : '19.99'}</span>
               <span className="price-period">
-                {billingCycle === 'monthly' ? '/ month' : '/ year (billed annually)'}
+                {billingCycle === 'monthly'
+                  ? t('pricing.perMonth')
+                  : t('pricingDetails.perYearBilled')}
               </span>
             </div>
 
@@ -100,34 +97,17 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
               onClick={() => onOpenActivation?.()}
               id="plan-family-btn"
             >
-              Subscribe Now
+              {t('pricingDetails.subscribeNow')}
             </button>
 
             <ul className="pricing-features-list">
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span><strong>Unlimited</strong> child profiles & tag linkings</span>
-              </li>
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span><strong>Instant SMS & WhatsApp</strong> emergency alerts</span>
-              </li>
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span><strong>Real-time GPS pin</strong> on Google Maps</span>
-              </li>
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span>Safe phone proxy (masks private cell number)</span>
-              </li>
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span>24/7 Priority Emergency Support hotline</span>
-              </li>
-              <li className="pricing-feature-item">
-                <Check size={18} />
-                <span>Free replacement tag if lost or worn</span>
-              </li>
+              {Array.isArray(familyFeatures) &&
+                familyFeatures.map((feat, idx) => (
+                  <li key={idx} className="pricing-feature-item">
+                    <Check size={18} />
+                    <span dangerouslySetInnerHTML={{ __html: feat }} />
+                  </li>
+                ))}
             </ul>
           </div>
         </div>

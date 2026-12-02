@@ -1,13 +1,16 @@
 import { useState, useRef } from 'react';
-import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useAuth } from '../../../context/AuthContext';
+import { PrintableSafetyCardModal } from '../../../components/PrintableSafetyCardModal';
 
 interface ChildrenPageProps {
   onOpenActivation?: () => void;
 }
 
 export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
+  const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
   const { children, loading, error, updateChild, createChild } = useChildren();
 
@@ -28,6 +31,9 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [editMedical, setEditMedical] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
 
+  // Printable ID badge modal state
+  const [badgeChild, setBadgeChild] = useState<any | null>(null);
+
   // Open file picker for specific child
   const handleOpenPhotoPicker = (childId: number) => {
     setActiveChildId(childId);
@@ -43,7 +49,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
     if (!file || !activeChildId) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      alert('Photo is too large. Please select an image under 2MB.');
+      alert(t('dashChildren.photoTooLarge'));
       return;
     }
 
@@ -56,7 +62,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         setSuccessId(activeChildId);
         setTimeout(() => setSuccessId(null), 3000);
       } catch (err: any) {
-        alert(err.message || 'Failed to upload photo');
+        alert(err.message || t('dashChildren.failedUploadPhoto'));
       } finally {
         setUploadingId(null);
         setActiveChildId(null);
@@ -86,7 +92,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       });
       setEditingChild(null);
     } catch (err: any) {
-      alert(err.message || 'Failed to update child details');
+      alert(err.message || t('dashChildren.failedUpdateChild'));
     } finally {
       setSavingEdit(false);
     }
@@ -102,7 +108,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       setNewName('');
       setShowAddModal(false);
     } catch (err: any) {
-      alert(err.message || 'Failed to add child');
+      alert(err.message || t('dashChildren.failedAddChild'));
     } finally {
       setAddingChild(false);
     }
@@ -121,15 +127,15 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
 
       <div className="dash-section-headline-row">
         <div>
-          <h2 className="dash-section-h2">Children Under Your Care</h2>
-          <p className="dash-card-sub">Real database profiles, medical information, and emergency photos.</p>
+          <h2 className="dash-section-h2">{t('dashChildren.title')}</h2>
+          <p className="dash-card-sub">{t('dashChildren.subtitle')}</p>
         </div>
         <button 
           className="btn-primary" 
-          onClick={() => (onOpenActivation ? onOpenActivation() : setShowAddModal(true))}
+          onClick={() => setShowAddModal(true)}
         >
           <Plus size={16} />
-          <span>Add Child</span>
+          <span>{t('dashChildren.addChildProfile')}</span>
         </button>
       </div>
 
@@ -144,13 +150,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       ) : children.length === 0 ? (
         <div className="tags-empty-state" style={{ background: '#ffffff', borderRadius: 20, padding: 40, textAlign: 'center', border: '1px solid #e7e2f5' }}>
           <ShieldCheck size={40} style={{ color: 'var(--brand-purple)', margin: '0 auto 12px' }} />
-          <h3>No Children Added Yet</h3>
+          <h3>{t('dashChildren.noChildrenTitle')}</h3>
           <p style={{ color: '#8d89a5', maxWidth: 400, margin: '0 auto 20px' }}>
-            Add your children to link physical smart tags and upload their emergency contact cards.
+            {t('dashChildren.noChildrenDesc')}
           </p>
           <button className="btn-primary" onClick={() => setShowAddModal(true)}>
             <Plus size={16} />
-            <span>Add First Child</span>
+            <span>{t('dashChildren.addFirstChild')}</span>
           </button>
         </div>
       ) : (
@@ -197,7 +203,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   <button 
                     type="button"
                     onClick={() => handleOpenPhotoPicker(child.id)}
-                    title="Upload or change child photo"
+                    title={t('dashChildren.uploadOrChangePhotoTitle')}
                     style={{
                       position: 'absolute',
                       bottom: -2,
@@ -233,7 +239,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     <button 
                       type="button"
                       onClick={() => handleOpenEditModal(child)}
-                      title="Edit child profile details"
+                      title={t('dashChildren.editProfileTitle')}
                       style={{
                         background: '#f5f3fc',
                         border: '1px solid #e4d8ff',
@@ -249,20 +255,20 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                       }}
                     >
                       <Edit3 size={12} />
-                      <span>Edit</span>
+                      <span>{t('dashChildren.edit')}</span>
                     </button>
                   </div>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f5f3fc', padding: '3px 10px', borderRadius: 99, fontSize: '0.78rem', color: '#582be8', fontWeight: 600 }}>
                     <ShieldCheck size={13} />
-                    <span>Database ID: #{child.id}</span>
+                    <span>{t('dashChildren.databaseId', { id: child.id })}</span>
                   </div>
                 </div>
               </div>
 
               <div className="dash-child-meta-list" style={{ marginTop: 16 }}>
-                <div>🏷️ <strong>{child.tags?.length || 0} Linked Tag(s)</strong> {child.tags && child.tags.length > 0 ? `(${child.tags.map((t: any) => t.tagCode).join(', ')})` : ''}</div>
-                <div>⚠️ <strong>Allergies:</strong> {child.allergies || 'None recorded'}</div>
-                <div>🩺 <strong>Medical:</strong> {child.medicalInfo || 'Standard Emergency Profile'}</div>
+                <div>🏷️ <strong>{t('dashChildren.linkedTagsCount', { count: child.tags?.length || 0 })}</strong> {child.tags && child.tags.length > 0 ? `(${child.tags.map((t: any) => t.tagCode).join(', ')})` : ''}</div>
+                <div>⚠️ <strong>{t('dashChildren.allergiesLabel')}</strong> {child.allergies || t('dashChildren.noneRecorded')}</div>
+                <div>🩺 <strong>{t('dashChildren.medicalLabel')}</strong> {child.medicalInfo || t('dashChildren.standardProfile')}</div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 18 }}>
@@ -282,7 +288,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   disabled={uploadingId === child.id}
                 >
                   <Camera size={14} />
-                  <span>{child.photoUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                  <span>{child.photoUrl ? t('dashChildren.changePhoto') : t('dashChildren.uploadPhoto')}</span>
                 </button>
 
                 <button 
@@ -300,7 +306,41 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   onClick={() => handleOpenEditModal(child)}
                 >
                   <Edit3 size={14} />
-                  <span>Edit Details</span>
+                  <span>{t('dashChildren.editDetails')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setBadgeChild(child)}
+                  style={{
+                    gridColumn: '1 / -1',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                    fontWeight: 700,
+                    padding: '10px 14px',
+                    fontSize: '0.85rem',
+                    background: '#f8fafc',
+                    border: '1.5px dashed #cbd5e1',
+                    color: '#334155',
+                    borderRadius: 10,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = '#582be8';
+                    e.currentTarget.style.color = '#582be8';
+                    e.currentTarget.style.background = '#f5f3fc';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = '#cbd5e1';
+                    e.currentTarget.style.color = '#334155';
+                    e.currentTarget.style.background = '#f8fafc';
+                  }}
+                >
+                  <Printer size={15} style={{ color: '#582be8' }} />
+                  <span>{t('dashChildren.generateBadge')}</span>
                 </button>
               </div>
             </div>
@@ -314,12 +354,12 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
           <div className="modal-content-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480, padding: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
               <Heart size={20} style={{ color: '#582be8' }} />
-              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700 }}>Edit Emergency Profile: {editingChild.name}</h3>
+              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700 }}>{t('dashChildren.editModalTitle', { name: editingChild.name })}</h3>
             </div>
             
             <form onSubmit={handleSaveEdit}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>Full Name</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.fullNameLabel')}</label>
                 <input 
                   type="text" 
                   className="dash-input" 
@@ -331,10 +371,10 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>Known Allergies (Emergency Alert)</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.knownAllergiesLabel')}</label>
                 <textarea 
                   className="dash-input" 
-                  placeholder="e.g. Severe Peanut Allergy (EpiPen required)"
+                  placeholder={t('dashChildren.allergiesPlaceholder')}
                   value={editAllergies}
                   onChange={(e) => setEditAllergies(e.target.value)}
                   style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5', minHeight: 70 }}
@@ -342,10 +382,10 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
               </div>
 
               <div style={{ marginBottom: 18 }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>Medical Conditions & Notes</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.medicalNotesLabel')}</label>
                 <textarea 
                   className="dash-input" 
-                  placeholder="e.g. Type 1 Diabetes, Asthma inhaler in bag"
+                  placeholder={t('dashChildren.medicalPlaceholder')}
                   value={editMedical}
                   onChange={(e) => setEditMedical(e.target.value)}
                   style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5', minHeight: 70 }}
@@ -353,9 +393,9 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
               </div>
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-                <button type="button" className="btn-secondary" onClick={() => setEditingChild(null)}>Cancel</button>
+                <button type="button" className="btn-secondary" onClick={() => setEditingChild(null)}>{t('dashChildren.cancel')}</button>
                 <button type="submit" className="btn-primary" disabled={savingEdit}>
-                  {savingEdit ? 'Saving...' : 'Save Emergency Details'}
+                  {savingEdit ? t('dashChildren.saving') : t('dashChildren.saveDetails')}
                 </button>
               </div>
             </form>
@@ -367,14 +407,14 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       {showAddModal && (
         <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
           <div className="modal-content-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440, padding: 24 }}>
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.2rem', fontWeight: 700 }}>Add New Child</h3>
+            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.2rem', fontWeight: 700 }}>{t('dashChildren.addModalTitle')}</h3>
             <form onSubmit={handleAddChild}>
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>Child Name</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.childNameLabel')}</label>
                 <input 
                   type="text" 
                   className="dash-input" 
-                  placeholder="e.g. Maya Ahmad"
+                  placeholder={t('dashChildren.childNamePlaceholder')}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
@@ -382,15 +422,21 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                 />
               </div>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-                <button type="button" className="btn-secondary" onClick={() => setShowAddModal(false)}>Cancel</button>
+                <button type="button" className="btn-secondary" onClick={() => setShowAddModal(false)}>{t('dashChildren.cancel')}</button>
                 <button type="submit" className="btn-primary" disabled={addingChild}>
-                  {addingChild ? 'Adding...' : 'Create Child Profile'}
+                  {addingChild ? t('dashChildren.adding') : t('dashChildren.createProfile')}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+      {/* Printable Safety ID Badge Modal */}
+      <PrintableSafetyCardModal
+        child={badgeChild}
+        isOpen={!!badgeChild}
+        onClose={() => setBadgeChild(null)}
+      />
     </div>
   );
 }

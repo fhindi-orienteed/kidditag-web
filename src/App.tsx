@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import WebsiteLayout from "./layout/WebsiteLayout";
 import LandingPage from "./pages/LandingPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import TermsPage from "./pages/TermsPage";
 import ContactPage from "./pages/ContactPage";
+import AboutPage from "./pages/AboutPage";
+import SupportPage from "./pages/SupportPage";
+import SafeguardPage from "./pages/SafeguardPage";
 import AuthLayout from "./layout/AuthLayout";
 import LoginPage from "./pages/auth/login";
 import RegisterPage from "./pages/auth/register";
@@ -30,6 +34,13 @@ export default function App() {
   const [isActivationOpen, setIsActivationOpen] = useState(false);
   const [activationCode, setActivationCode] = useState("");
   const navigate = useNavigate();
+  const { i18n } = useTranslation();
+
+  useEffect(() => {
+    const isArabic = i18n.language === "ar";
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+    document.documentElement.lang = isArabic ? "ar" : "en";
+  }, [i18n.language]);
 
   const handleOpenActivation = (code: string = "") => {
     setActivationCode(code || "KT-7842");
@@ -56,6 +67,9 @@ export default function App() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/support" element={<SupportPage />} />
+          <Route path="/safeguard" element={<SafeguardPage />} />
         </Route>
 
         {/* Auth Pages with Common AuthLayout */}
