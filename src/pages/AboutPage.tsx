@@ -25,6 +25,13 @@ export default function AboutPage() {
 
           <h1 className="content-page-title">{t('about.title')}</h1>
           <p className="content-page-subtitle">{t('about.subtitle')}</p>
+          <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
+            <img
+              src="/logo-kids.png"
+              alt="KiddiTag"
+              style={{ maxHeight: 76, width: 'auto', display: 'block' }}
+            />
+          </div>
         </div>
 
         {/* 4 Core Values Grid */}

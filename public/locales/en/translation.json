@@ -80,8 +80,8 @@
     "perYear": "/ year",
     "foreverWithTag": "/ forever with tag",
     "explorer": {
-      "name": "Explorer",
-      "desc": "Perfect for single child or occasional outings"
+      "name": "Free",
+      "desc": "Ideal for single use and trying KiddieTag"
     },
     "guardian": {
       "name": "Guardian",
@@ -272,24 +272,33 @@
   "pricingDetails": {
     "freeLabel": "Free",
     "explorerFeatures": [
-      "Lifetime QR tag profile hosting",
-      "Mobile QR web page (no app required)",
-      "Multi-parent emergency phone numbers",
-      "Vital medical condition & allergy notes",
-      "Standard email notification on scan"
+      "<strong>1 child profile & 1 smart tag</strong>",
+      "Lifetime web profile hosting for QR scan",
+      "Mobile-friendly scan page (no app required)",
+      "Primary emergency contact phone",
+      "Allergy & medical condition notes"
     ],
     "bestValue": "BEST VALUE",
-    "familyCareName": "Family Care",
-    "familyCareDesc": "Complete protection for the entire family",
+    "familyCareName": "Family",
+    "familyCareDesc": "Complete protection for families (up to 10 children & tags)",
     "perYearBilled": "/ year (billed annually)",
     "subscribeNow": "Subscribe Now",
     "familyFeatures": [
-      "<strong>Unlimited</strong> child profiles & tag linkings",
-      "<strong>Instant SMS & WhatsApp</strong> emergency alerts",
-      "<strong>Real-time GPS pin</strong> on Google Maps",
-      "Safe phone proxy (masks private cell number)",
-      "24/7 Priority Emergency Support hotline",
-      "Free replacement tag if lost or worn"
+      "<strong>Up to 10 children & smart tags</strong>",
+      "Instant SMS & WhatsApp alert broadcasts",
+      "<strong>Live GPS location</strong> on scan map",
+      "Safe Proxy calling (hides your personal number)",
+      "Priority 24/7 emergency dispatch support"
+    ],
+    "advanceName": "Advance",
+    "advanceDesc": "Built for schools, camps & commercial organizations",
+    "advanceCta": "Start School / Group Plan",
+    "advanceFeatures": [
+      "<strong>Unlimited children & smart tags</strong>",
+      "Multi-admin & teacher caregiver accounts",
+      "Centralized Live GPS & group scan alerts",
+      "Bulk tag provisioning & printable ID badges",
+      "Dedicated onboarding & priority SLA support"
     ]
   },
   "cta": {

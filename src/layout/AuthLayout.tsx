@@ -1,5 +1,5 @@
 import { Outlet, Link } from "react-router-dom";
-import { ShieldCheck, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import LoginPageDetails from "../pages/auth/details";
 import type { AuthContextType } from "../pages/auth/context";
@@ -33,15 +33,11 @@ export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
                 }}
               >
                 <Link to="/" className="nav-brand" style={{ gap: 8 }}>
-                  <div
-                    className="brand-icon-box"
-                    style={{ width: 34, height: 34 }}
-                  >
-                    <ShieldCheck size={18} strokeWidth={2.4} />
-                  </div>
-                  <span className="brand-name" style={{ fontSize: "1.2rem" }}>
-                    KiddieTag
-                  </span>
+                  <img
+                    src="/logo-primary.png"
+                    alt="KiddieTag"
+                    style={{ height: 34, width: "auto", display: "block" }}
+                  />
                 </Link>
 
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

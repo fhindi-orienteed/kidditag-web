@@ -10,8 +10,9 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const { t } = useTranslation();
 
-  const explorerFeatures = t('pricingDetails.explorerFeatures', { returnObjects: true }) as string[];
+  const freeFeatures = t('pricingDetails.explorerFeatures', { returnObjects: true }) as string[];
   const familyFeatures = t('pricingDetails.familyFeatures', { returnObjects: true }) as string[];
+  const advanceFeatures = t('pricingDetails.advanceFeatures', { returnObjects: true }) as string[];
 
   return (
     <section className="pricing-section" id="pricing">
@@ -43,9 +44,9 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
           </div>
         </div>
 
-        {/* Pricing Cards */}
+        {/* Pricing Cards (3 Plans: Free, Family, Advance) */}
         <div className="pricing-grid">
-          {/* Plan 1: Explorer */}
+          {/* Plan 1: Free */}
           <div className="pricing-card">
             <h3 className="pricing-plan-name">{t('pricing.explorer.name')}</h3>
             <p className="pricing-plan-desc">{t('pricing.explorer.desc')}</p>
@@ -60,23 +61,23 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
             <button
               className="btn-secondary pricing-cta-btn"
               onClick={() => onOpenActivation?.()}
-              id="plan-explorer-btn"
+              id="plan-free-btn"
             >
               {t('pricing.getStarted')}
             </button>
 
             <ul className="pricing-features-list">
-              {Array.isArray(explorerFeatures) &&
-                explorerFeatures.map((feat, idx) => (
+              {Array.isArray(freeFeatures) &&
+                freeFeatures.map((feat, idx) => (
                   <li key={idx} className="pricing-feature-item">
                     <Check size={18} />
-                    <span>{feat}</span>
+                    <span dangerouslySetInnerHTML={{ __html: feat }} />
                   </li>
                 ))}
             </ul>
           </div>
 
-          {/* Plan 2: Family Care (Featured) */}
+          {/* Plan 2: Family (Featured) */}
           <div className="pricing-card featured">
             <span className="featured-badge-top">{t('pricingDetails.bestValue')}</span>
             <h3 className="pricing-plan-name">{t('pricingDetails.familyCareName')}</h3>
@@ -103,6 +104,40 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
             <ul className="pricing-features-list">
               {Array.isArray(familyFeatures) &&
                 familyFeatures.map((feat, idx) => (
+                  <li key={idx} className="pricing-feature-item">
+                    <Check size={18} />
+                    <span dangerouslySetInnerHTML={{ __html: feat }} />
+                  </li>
+                ))}
+            </ul>
+          </div>
+
+          {/* Plan 3: Advance (Schools & Commercial) */}
+          <div className="pricing-card">
+            <h3 className="pricing-plan-name">{t('pricingDetails.advanceName')}</h3>
+            <p className="pricing-plan-desc">{t('pricingDetails.advanceDesc')}</p>
+
+            <div className="pricing-price-row">
+              <span className="price-currency">$</span>
+              <span className="price-amount">{billingCycle === 'monthly' ? '9.99' : '99.99'}</span>
+              <span className="price-period">
+                {billingCycle === 'monthly'
+                  ? t('pricing.perMonth')
+                  : t('pricingDetails.perYearBilled')}
+              </span>
+            </div>
+
+            <button
+              className="btn-secondary pricing-cta-btn"
+              onClick={() => onOpenActivation?.()}
+              id="plan-advance-btn"
+            >
+              {t('pricingDetails.advanceCta')}
+            </button>
+
+            <ul className="pricing-features-list">
+              {Array.isArray(advanceFeatures) &&
+                advanceFeatures.map((feat, idx) => (
                   <li key={idx} className="pricing-feature-item">
                     <Check size={18} />
                     <span dangerouslySetInnerHTML={{ __html: feat }} />
