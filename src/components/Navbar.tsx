@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ShieldCheck, Menu, X, ChevronRight } from 'lucide-react';
+import { Menu, X, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from './LanguageToggle';
 
@@ -35,10 +35,11 @@ export default function Navbar({ onOpenActivation }: NavbarProps) {
         <nav className="navbar" aria-label="Main Navigation">
           {/* Brand Logo */}
           <Link to="/" className="nav-brand">
-            <div className="brand-icon-box">
-              <ShieldCheck size={22} strokeWidth={2.4} />
-            </div>
-            <span className="brand-name">KiddieTag</span>
+            <img
+              src="/logo-primary.png"
+              alt="KiddieTag"
+              style={{ height: 38, width: 'auto', display: 'block' }}
+            />
           </Link>
 
           {/* Desktop Nav Links */}

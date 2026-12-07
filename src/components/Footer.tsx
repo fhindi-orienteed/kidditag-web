@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, ArrowRight, Phone, Check } from 'lucide-react';
+import { ArrowRight, Phone, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface FooterProps {
@@ -30,10 +30,11 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
           {/* Col 1: Brand & Newsletter */}
           <div className="footer-brand-col">
             <div className="nav-brand">
-              <div className="brand-icon-box">
-                <ShieldCheck size={22} strokeWidth={2.4} />
-              </div>
-              <span className="brand-name">KiddieTag</span>
+              <img
+                src="/logo-primary.png"
+                alt="KiddieTag"
+                style={{ height: 36, width: 'auto', display: 'block' }}
+              />
             </div>
 
             <p className="footer-desc">{t('footer.desc')}</p>
