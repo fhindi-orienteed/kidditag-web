@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import LoginPageDetails from "../pages/auth/details";
 import type { AuthContextType } from "../pages/auth/context";
 import LanguageToggle from "../components/LanguageToggle";
+import Logo from "../components/Logo";
 
 interface AuthLayoutProps {
   onOpenActivation?: () => void;
@@ -33,11 +34,7 @@ export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
                 }}
               >
                 <Link to="/" className="nav-brand" style={{ gap: 8 }}>
-                  <img
-                    src="/logo-primary.png"
-                    alt="KiddieTag"
-                    style={{ height: 34, width: "auto", display: "block" }}
-                  />
+                  <Logo height={34} />
                 </Link>
 
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

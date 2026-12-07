@@ -1,6 +1,7 @@
 import { ShieldCheck, Lock, Zap, Globe, Heart, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import Logo from '../components/Logo';
 
 export default function AboutPage() {
   const { t, i18n } = useTranslation();
@@ -26,11 +27,7 @@ export default function AboutPage() {
           <h1 className="content-page-title">{t('about.title')}</h1>
           <p className="content-page-subtitle">{t('about.subtitle')}</p>
           <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
-            <img
-              src="/logo-kids.png"
-              alt="KiddiTag"
-              style={{ maxHeight: 76, width: 'auto', display: 'block' }}
-            />
+            <Logo variant="kids" height={76} alt="KiddiTag" />
           </div>
         </div>
 

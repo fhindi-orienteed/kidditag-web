@@ -310,11 +310,22 @@
   font-weight: 700;
 }
 
-/* Hero Right: Live Interactive Card */
+/* Hero Visual: QR Card & Mobile Scan Preview */
 .hero-card-container {
   display: flex;
   justify-content: center;
+  align-items: center;
   position: relative;
+}
+
+.hero-visual-img {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  object-fit: contain;
+  -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 72%, transparent 100%);
 }
 
 .hero-preview-card {

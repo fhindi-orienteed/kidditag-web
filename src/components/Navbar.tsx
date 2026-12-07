@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from './LanguageToggle';
+import Logo from './Logo';
 
 interface NavbarProps {
   onOpenActivation?: () => void;
@@ -35,11 +36,7 @@ export default function Navbar({ onOpenActivation }: NavbarProps) {
         <nav className="navbar" aria-label="Main Navigation">
           {/* Brand Logo */}
           <Link to="/" className="nav-brand">
-            <img
-              src="/logo-primary.png"
-              alt="KiddieTag"
-              style={{ height: 38, width: 'auto', display: 'block' }}
-            />
+            <Logo height={50} />
           </Link>
 
           {/* Desktop Nav Links */}

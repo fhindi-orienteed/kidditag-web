@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Phone, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import Logo from './Logo';
 
 interface FooterProps {
   onOpenActivation?: () => void;
@@ -30,11 +31,7 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
           {/* Col 1: Brand & Newsletter */}
           <div className="footer-brand-col">
             <div className="nav-brand">
-              <img
-                src="/logo-primary.png"
-                alt="KiddieTag"
-                style={{ height: 36, width: 'auto', display: 'block' }}
-              />
+              <Logo height={36} />
             </div>
 
             <p className="footer-desc">{t('footer.desc')}</p>

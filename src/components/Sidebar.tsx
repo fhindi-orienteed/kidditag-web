@@ -15,6 +15,7 @@ import {
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 
 interface Props {
@@ -54,10 +55,11 @@ export default function Sidebar({ onOpenActivation }: Props) {
       {/* Sidebar Brand Header */}
       <div className="dash-sidebar-header">
         <div className="dash-sidebar-brand" onClick={() => navigate('/')}>
-          <img
-            src="/logo-icon.png"
-            alt="KiddieTag"
-            style={{ width: 38, height: 38, borderRadius: 10, objectFit: 'contain', flexShrink: 0 }}
+          <Logo
+            variant="icon"
+            height={38}
+            width={38}
+            style={{ borderRadius: 10, flexShrink: 0 }}
           />
           <div>
             <div className="dash-brand-title">KiddieTag</div>
