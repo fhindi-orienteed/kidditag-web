@@ -106,6 +106,7 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
             <Link to="/terms">{t('footer.termsOfService')}</Link>
             <Link to="/safeguard">{t('footer.childSafeguard')}</Link>
             <Link to="/support">{t('footer.supportCenter')}</Link>
+            <Link to="/contact">{t('footer.contactUs')}</Link>
           </div>
         </div>
       </div>

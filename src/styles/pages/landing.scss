@@ -2631,7 +2631,7 @@
     grid-template-columns: 1fr;
     gap: 40px;
   }
-  .nav-links, .nav-actions .nav-login-btn {
+  .nav-links, .nav-actions .nav-login-btn, .nav-actions .nav-cta-btn {
     display: none;
   }
   .mobile-menu-btn {
@@ -2667,6 +2667,13 @@
 }
 
 @media (max-width: 540px) {
+  .nav-actions {
+    gap: 8px;
+  }
+  .lang-toggle-btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
   .hero-headline {
     font-size: 2.1rem;
   }
