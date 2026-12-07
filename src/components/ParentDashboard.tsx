@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { ChildProfile } from '../types';
+import Logo from './Logo';
 import { 
   ShieldCheck, 
   LayoutDashboard, 
@@ -143,9 +144,12 @@ export default function ParentDashboard({ onBackToLanding, onOpenActivation }: P
         {/* Sidebar Brand Header */}
         <div className="dash-sidebar-header">
           <div className="dash-sidebar-brand" onClick={onBackToLanding}>
-            <div className="brand-icon-box">
-              <ShieldCheck size={22} strokeWidth={2.4} />
-            </div>
+            <Logo
+              variant="icon"
+              height={38}
+              width={38}
+              style={{ borderRadius: 10, flexShrink: 0 }}
+            />
             <div>
               <div className="dash-brand-title">KiddieTag</div>
               <span className="dash-brand-badge">CAREGIVER HUB</span>

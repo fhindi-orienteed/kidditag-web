@@ -33,7 +33,7 @@ export default function TrustLogos() {
             return (
               <div key={idx} className="partner-item">
                 <div className="partner-icon-circle">
-                  <Icon size={24} />
+                  <Icon size={36} strokeWidth={1.8} />
                 </div>
                 <span>{item.label}</span>
               </div>
