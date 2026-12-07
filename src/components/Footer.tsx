@@ -31,7 +31,7 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
           {/* Col 1: Brand & Newsletter */}
           <div className="footer-brand-col">
             <div className="nav-brand">
-              <Logo height={36} />
+              <Logo height={80} />
             </div>
 
             <p className="footer-desc">{t('footer.desc')}</p>

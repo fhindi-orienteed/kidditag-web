@@ -5,7 +5,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import heroQrScanImg from '../assets/hero-qr-scan.jpg';
+import heroVisualImg from '../assets/hero-visual.jpg';
 
 interface HeroProps {
   onOpenActivation?: (code?: string) => void;
@@ -22,9 +22,17 @@ export default function Hero({ onOpenActivation }: HeroProps) {
 
   return (
     <section className="hero-section" id="hero">
-      <div className="container">
+      <div className="hero-bg-media" aria-hidden="true">
+        <img
+          src={heroVisualImg}
+          alt="KiddieTag QR safety card scanned via iPhone showing emergency profile"
+          className="hero-bg-img"
+        />
+      </div>
+
+      <div className="container hero-container">
         <div className="hero-grid">
-          {/* Left Column */}
+          {/* Text & CTA Column */}
           <div className="hero-content">
             <div className="section-pill green">
               <Sparkles size={14} />
@@ -82,14 +90,8 @@ export default function Hero({ onOpenActivation }: HeroProps) {
             </div>
           </div>
 
-          {/* Hero Visual: QR Card & Mobile Scan Preview */}
-          <div className="hero-card-container">
-            <img
-              src={heroQrScanImg}
-              alt="KiddieTag QR safety card scanned via smartphone showing emergency profile"
-              className="hero-visual-img"
-            />
-          </div>
+          {/* Spacer column to keep hero photo subject unobstructed */}
+          <div className="hero-card-container" aria-hidden="true" />
         </div>
       </div>
     </section>
