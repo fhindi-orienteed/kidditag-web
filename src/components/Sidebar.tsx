@@ -17,6 +17,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
+import { useChildren } from '../hooks/useChildren';
 
 interface Props {
   onOpenActivation?: () => void;
@@ -27,12 +28,13 @@ export default function Sidebar({ onOpenActivation }: Props) {
   const location = useLocation();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const { user, displayName, initials, logout } = useAuth();
+  const { children } = useChildren();
   const { t } = useTranslation();
 
   const navItems = [
     { id: 'overview', path: '/dashboard', label: t('dashboard.nav.overview'), icon: LayoutDashboard },
     { id: 'tags', path: '/dashboard/tags', label: t('dashboard.nav.tags'), icon: Tag },
-    { id: 'children', path: '/dashboard/children', label: t('dashboard.nav.children'), icon: Users, count: 2 },
+    { id: 'children', path: '/dashboard/children', label: t('dashboard.nav.children'), icon: Users, count: children.length > 0 ? children.length : undefined },
     { id: 'map', path: '/dashboard/map', label: t('dashboard.nav.map'), icon: MapPin, badge: t('dashboard.nav.liveBadge') },
     { id: 'contacts', path: '/dashboard/contacts', label: t('dashboard.nav.contacts'), icon: PhoneCall },
     { id: 'medical', path: '/dashboard/medical', label: t('dashboard.nav.medical'), icon: HeartPulse },

@@ -10,12 +10,16 @@ import {
   Shield,
   Siren,
   CheckCircle2,
-  Clock
+  Clock,
+  Tag,
+  Users
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useChildren } from '../hooks/useChildren';
+import { useTags } from '../hooks/useTags';
+import { useContacts } from '../hooks/useContacts';
 import LanguageToggle from './LanguageToggle';
 
 interface HeaderDashboardProps {
@@ -26,13 +30,89 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
   const navigate = useNavigate();
   const location = useLocation();
   const { children } = useChildren();
-  const { t } = useTranslation();
+  const { tags } = useTags();
+  const firstChildId = children.length > 0 ? children[0].id : undefined;
+  const { contacts, fetchContacts } = useContacts(firstChildId);
+  const { t, i18n } = useTranslation();
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [lostModeActive, setLostModeActive] = useState(false);
   const [showLostModal, setShowLostModal] = useState(false);
   const [lostActivatedAt, setLostActivatedAt] = useState<Date | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (firstChildId) {
+      fetchContacts(firstChildId);
+    }
+  }, [firstChildId, fetchContacts]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const results: Array<{ id: string; type: 'child' | 'tag' | 'contact'; title: string; subtitle: string; path: string }> = [];
+
+    children.forEach((c) => {
+      if (
+        c.name.toLowerCase().includes(q) ||
+        (c.allergies && c.allergies.toLowerCase().includes(q)) ||
+        (c.medicalInfo && c.medicalInfo.toLowerCase().includes(q))
+      ) {
+        results.push({
+          id: `child-${c.id}`,
+          type: 'child',
+          title: c.name,
+          subtitle: i18n.language === 'ar' ? 'ملف طفل' : 'Child Profile',
+          path: '/dashboard/children',
+        });
+      }
+    });
+
+    tags.forEach((tag) => {
+      const childName = tag.child?.name || '';
+      if (tag.tagCode.toLowerCase().includes(q) || childName.toLowerCase().includes(q)) {
+        results.push({
+          id: `tag-${tag.id}`,
+          type: 'tag',
+          title: tag.tagCode,
+          subtitle: childName
+            ? `${i18n.language === 'ar' ? 'بطاقة' : 'Smart Tag'} · ${childName}`
+            : (i18n.language === 'ar' ? 'بطاقة ذكية' : 'Smart Tag'),
+          path: '/dashboard/tags',
+        });
+      }
+    });
+
+    contacts.forEach((ct) => {
+      if (
+        ct.name.toLowerCase().includes(q) ||
+        ct.phoneNumber.toLowerCase().includes(q) ||
+        ct.relationship.toLowerCase().includes(q)
+      ) {
+        results.push({
+          id: `contact-${ct.id}`,
+          type: 'contact',
+          title: ct.name,
+          subtitle: `${ct.relationship} · ${ct.phoneNumber}`,
+          path: '/dashboard/contacts',
+        });
+      }
+    });
+
+    return results.slice(0, 6);
+  }, [searchQuery, children, tags, contacts, i18n.language]);
 
   const getPageTitle = () => {
     if (location.pathname === '/dashboard/tags') return t('dashboard.titles.tags');
@@ -81,14 +161,81 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
 
         <div className="dash-topbar-right">
           {/* Search Input */}
-          <div className="dash-search-box">
+          <div className="dash-search-box" ref={searchBoxRef} style={{ position: 'relative' }}>
             <Search size={16} className="dash-search-icon" />
             <input
               type="text"
               placeholder={t('dashboard.searchPlaceholder')}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchFocused(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setSearchFocused(false);
+                } else if (e.key === 'Enter' && searchResults.length > 0) {
+                  navigate(searchResults[0].path);
+                  setSearchFocused(false);
+                }
+              }}
             />
+            {searchFocused && searchQuery.trim().length > 0 && (
+              <div
+                className="dash-search-dropdown"
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 6px)',
+                  insetInlineStart: 0,
+                  width: '100%',
+                  minWidth: '260px',
+                  background: '#ffffff',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '12px',
+                  boxShadow: '0 10px 25px rgba(15, 23, 42, 0.12)',
+                  zIndex: 60,
+                  overflow: 'hidden',
+                }}
+              >
+                {searchResults.length > 0 ? (
+                  searchResults.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        navigate(item.path);
+                        setSearchFocused(false);
+                      }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        width: '100%',
+                        padding: '10px 12px',
+                        border: 'none',
+                        borderBottom: '1px solid #f1f5f9',
+                        background: 'transparent',
+                        textAlign: 'start',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {item.type === 'tag' && <Tag size={15} color="#6366f1" />}
+                      {item.type === 'child' && <Users size={15} color="#10b981" />}
+                      {item.type === 'contact' && <PhoneCall size={15} color="#f59e0b" />}
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>{item.title}</div>
+                        <div style={{ fontSize: '11px', color: '#64748b' }}>{item.subtitle}</div>
+                      </div>
+                    </button>
+                  ))
+                ) : (
+                  <div style={{ padding: '12px', fontSize: '12.5px', color: '#64748b', textAlign: 'center' }}>
+                    {i18n.language === 'ar' ? 'لا توجد نتائج مطابقة' : 'No matching results'}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Lost Child Mode Button */}
