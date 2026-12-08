@@ -13,13 +13,14 @@ import {
   Users
 } from 'lucide-react';
 import { useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { DashboardContextType } from '../pages/dashboard/context';
 import { initialChildrenData } from '../pages/dashboard/mockData';
 import type { ChildProfile } from '../types';
 import Sidebar from '../components/Sidebar';
 import HeaderDashboard from '../components/HeaderDashboard';
+import { useAuth } from '../context/AuthContext';
 import { useChildren } from '../hooks/useChildren';
 import { useScans } from '../hooks/useScans';
 
@@ -30,6 +31,7 @@ interface DashboardLayoutProps {
 export default function DashboardLayout({ onOpenActivation }: DashboardLayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isAuthenticated } = useAuth();
 
   const [childrenData] = useState<Record<string, ChildProfile>>(initialChildrenData);
   const [selectedChild, setSelectedChild] = useState<string>('maya');
@@ -76,6 +78,10 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
     setLostModeActive,
     onOpenActivation
   };
+
+  if (!isAuthenticated) {
+    return <Navigate to="/auth/login" replace />;
+  }
 
   return (
     <div className="full-dashboard-app">
