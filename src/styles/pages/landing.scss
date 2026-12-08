@@ -356,8 +356,20 @@
   background: #ddd;
 }
 
+.avatar-stack img:first-child,
 .avatar-stack .avatar-circle:first-child {
   margin-left: 0;
+}
+
+[dir='rtl'] .avatar-stack img,
+[dir='rtl'] .avatar-stack .avatar-circle {
+  margin-left: 0;
+  margin-right: -8px;
+}
+
+[dir='rtl'] .avatar-stack img:first-child,
+[dir='rtl'] .avatar-stack .avatar-circle:first-child {
+  margin-right: 0;
 }
 
 .social-proof-text {
@@ -378,20 +390,47 @@
   .hero-section {
     height: auto;
     min-height: auto;
-    padding: 48px 0 0;
+    padding: 20px 0 0;
     flex-direction: column;
+    gap: 20px;
   }
 
-  .hero-content {
-    padding-right: 0;
-    padding-left: 0;
-    padding-bottom: 36px;
+  .hero-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hero-content,
+  [dir='rtl'] .hero-content {
+    max-width: 100%;
+    width: 100%;
+    padding: 26px 22px;
+    border-radius: 24px;
+  }
+
+  .hero-headline {
+    font-size: 2.25rem;
+    margin-bottom: 14px;
+  }
+
+  .hero-subtitle {
+    font-size: 0.98rem;
+    margin-bottom: 22px;
+  }
+
+  .hero-trust-bullets {
+    gap: 10px 16px;
+    margin-bottom: 20px;
+  }
+
+  .hero-card-container {
+    display: none;
   }
 
   .hero-bg-media {
     position: relative;
     width: 100%;
-    height: 360px;
+    height: 300px;
     order: 2;
   }
 
@@ -399,7 +438,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
+    object-position: 86% center;
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -2786,7 +2825,7 @@
 @media (max-width: 860px) {
   .hero-grid {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 0;
   }
 
   .nav-links,
@@ -2846,7 +2885,52 @@
   }
 
   .hero-headline {
-    font-size: 2.1rem;
+    font-size: 1.95rem;
+  }
+
+  .hero-input-box {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 18px;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .hero-input-box input {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 0.92rem;
+  }
+
+  .hero-input-box .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-social-proof {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .hero-bg-media {
+    height: 260px;
+  }
+
+  .partners-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 16px;
+  }
+
+  .partner-icon-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+  }
+
+  .partner-item {
+    font-size: 0.88rem;
   }
 
   .use-cases-grid {
