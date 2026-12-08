@@ -5,7 +5,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import heroVisualImg from '../assets/hero-visual.jpg';
+import heroVisualImg from '../assets/hero-visual.png';
 
 interface HeroProps {
   onOpenActivation?: (code?: string) => void;
@@ -71,7 +71,7 @@ export default function Hero({ onOpenActivation }: HeroProps) {
                 <span>{t('hero.trust1')}</span>
               </span>
               <span className="hero-trust-bullet">
-                <Lock size={16} style={{ color: 'var(--brand-purple)' }} />
+                <Lock size={16} style={{ color: '#c4b5fd' }} />
                 <span>{t('hero.trust2')}</span>
               </span>
             </div>
