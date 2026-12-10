@@ -1864,6 +1864,19 @@
   font-weight: 700;
 }
 
+.dash-nav-btn-danger {
+  color: var(--accent-red);
+}
+
+.dash-nav-btn-danger .dash-nav-icon {
+  color: var(--accent-red);
+}
+
+.dash-nav-btn-danger:hover {
+  background: var(--accent-red-soft);
+  color: var(--accent-red-dark);
+}
+
 .dash-nav-btn-left {
   display: flex;
   align-items: center;
