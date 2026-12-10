@@ -78,6 +78,18 @@ export default function Navbar({ onOpenActivation }: NavbarProps) {
             {/* Language Toggle */}
             <LanguageToggle />
 
+            {onOpenActivation && (
+              <button
+                type="button"
+                className="nav-login-btn"
+                id="nav-register-tag-btn"
+                onClick={() => onOpenActivation()}
+                style={{ background: 'none', border: '1px solid var(--border-card)', cursor: 'pointer' }}
+              >
+                {t('nav.registerTag')}
+              </button>
+            )}
+
             <Link to="/auth/login" className="nav-cta-btn" id="nav-login-btn">
               <span>{t('nav.login')}</span>
             </Link>

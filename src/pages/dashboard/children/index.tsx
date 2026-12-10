@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer } from 'lucide-react';
+import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2 } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useAuth } from '../../../context/AuthContext';
 import { PrintableSafetyCardModal } from '../../../components/PrintableSafetyCardModal';
@@ -10,9 +10,9 @@ interface ChildrenPageProps {
 }
 
 export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isAuthenticated } = useAuth();
-  const { children, loading, error, updateChild, createChild } = useChildren();
+  const { children, loading, error, updateChild, createChild, deleteChild } = useChildren();
 
   const [uploadingId, setUploadingId] = useState<number | null>(null);
   const [successId, setSuccessId] = useState<number | null>(null);
@@ -294,27 +294,57 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     <h3 className="dash-child-name" style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 4px' }}>
                       {child.name}
                     </h3>
-                    <button 
-                      type="button"
-                      onClick={() => handleOpenEditModal(child)}
-                      title={t('dashChildren.editProfileTitle')}
-                      style={{
-                        background: '#f5f3fc',
-                        border: '1px solid #e4d8ff',
-                        color: '#582be8',
-                        borderRadius: 8,
-                        padding: '4px 8px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <Edit3 size={12} />
-                      <span>{t('dashChildren.edit')}</span>
-                    </button>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <button 
+                        type="button"
+                        onClick={() => handleOpenEditModal(child)}
+                        title={t('dashChildren.editProfileTitle')}
+                        style={{
+                          background: '#f5f3fc',
+                          border: '1px solid #e4d8ff',
+                          color: '#582be8',
+                          borderRadius: 8,
+                          padding: '4px 8px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Edit3 size={12} />
+                        <span>{t('dashChildren.edit')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const msg = i18n.language === 'ar'
+                            ? `هل أنت متأكد من حذف ملف ${child.name}؟`
+                            : `Are you sure you want to delete ${child.name}'s profile?`;
+                          if (!window.confirm(msg)) return;
+                          try {
+                            await deleteChild(child.id);
+                          } catch (err: any) {
+                            alert(err.message || 'Failed to delete child');
+                          }
+                        }}
+                        title={i18n.language === 'ar' ? 'حذف ملف الطفل' : 'Delete Child'}
+                        style={{
+                          background: '#fef2f2',
+                          border: '1px solid #fecaca',
+                          color: '#dc2626',
+                          borderRadius: 8,
+                          padding: '4px 7px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                   </div>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f5f3fc', padding: '3px 10px', borderRadius: 99, fontSize: '0.78rem', color: '#582be8', fontWeight: 600 }}>
                     <ShieldCheck size={13} />

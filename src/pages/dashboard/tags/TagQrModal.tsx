@@ -76,13 +76,19 @@ export default function TagQrModal({
   };
 
   const handleDownload = () => {
-    if (qrDataUrl) {
-      const link = document.createElement('a');
-      link.href = qrDataUrl;
-      link.download = `kidditag-${tag.id}.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    const svgEl = document.querySelector('.tag-qr-svg');
+    if (svgEl) {
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svgEl);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KiddieTag-${tag.id}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
     setDownloadSuccess(true);
     setTimeout(() => setDownloadSuccess(false), 2500);

@@ -99,6 +99,15 @@ export const useChildren = () => {
     }
   }, [fetchChildren]);
 
+  const deleteChild = useCallback(async (id: number): Promise<void> => {
+    try {
+      await api.delete(`/children/${id}`);
+      await fetchChildren();
+    } catch (err: any) {
+      throw new Error(err.message || 'Failed to delete child');
+    }
+  }, [fetchChildren]);
+
   useEffect(() => {
     fetchChildren();
   }, [fetchChildren]);
@@ -110,6 +119,7 @@ export const useChildren = () => {
     fetchChildren,
     createChild,
     updateChild,
+    deleteChild,
   };
 };
 
