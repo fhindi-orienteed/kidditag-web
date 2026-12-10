@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 interface PricingProps {
   onOpenActivation?: () => void;
 }
 
-export default function Pricing({ onOpenActivation }: PricingProps) {
+export default function Pricing(_props: PricingProps) {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const freeFeatures = t('pricingDetails.explorerFeatures', { returnObjects: true }) as string[];
   const familyFeatures = t('pricingDetails.familyFeatures', { returnObjects: true }) as string[];
@@ -60,7 +62,7 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
 
             <button
               className="btn-secondary pricing-cta-btn"
-              onClick={() => onOpenActivation?.()}
+              onClick={() => navigate('/auth/register')}
               id="plan-free-btn"
             >
               {t('pricing.getStarted')}
@@ -95,10 +97,10 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
 
             <button
               className="btn-primary pricing-cta-btn"
-              onClick={() => onOpenActivation?.()}
+              onClick={() => navigate('/auth/register')}
               id="plan-family-btn"
             >
-              {t('pricingDetails.subscribeNow')}
+              {t('pricing.getStarted')}
             </button>
 
             <ul className="pricing-features-list">
@@ -129,10 +131,10 @@ export default function Pricing({ onOpenActivation }: PricingProps) {
 
             <button
               className="btn-secondary pricing-cta-btn"
-              onClick={() => onOpenActivation?.()}
+              onClick={() => navigate('/auth/register')}
               id="plan-advance-btn"
             >
-              {t('pricingDetails.advanceCta')}
+              {t('pricing.getStarted')}
             </button>
 
             <ul className="pricing-features-list">
