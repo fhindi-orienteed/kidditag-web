@@ -1,1110 +1,990 @@
+@use '../abstracts' as *;
+
 // ===================================================================
-// Public Tag Emergency Profile SCSS (Pure Mobile Pass Experience)
-// Big Child Photo • No Website Header/Footer • Full-Screen Mobile
+// KiddieTag Public Emergency Scan Profile (/scan/:tagCode)
+// Clean, calming, high-trust mobile-first emergency pass UI
 // ===================================================================
-@use "../abstracts" as *;
 
 .public-tag-page.pure-emergency-view {
-  min-height: 100dvh;
   min-height: 100vh;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(88, 43, 232, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(14, 167, 107, 0.1) 0%, transparent 45%),
+    linear-gradient(180deg, #f3efff 0%, #faf9fe 52%, #f4f2fc 100%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 28px 16px 48px;
+  font-family: $font-body;
+  color: $text-main;
+}
+
+.mobile-app-shell {
   width: 100%;
-  background: #0f0a28;
+  max-width: 456px;
+  background: #ffffff;
+  border-radius: 28px;
+  border: 1px solid rgba(231, 226, 245, 0.9);
+  box-shadow:
+    0 24px 60px -12px rgba(20, 13, 58, 0.14),
+    0 8px 20px -6px rgba(88, 43, 232, 0.08);
+  overflow: hidden;
+}
+
+// -------------------------------------------------------------------
+// Top Brand Header
+// -------------------------------------------------------------------
+.scan-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: #ffffff;
+  border-bottom: 1px solid $border-light;
+}
+
+.scan-brand-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.scan-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scan-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: $bg-subtle;
+  border: 1px solid $border-card;
+  color: $text-body;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: $transition-base;
+
+  &:hover {
+    color: $brand-purple;
+    border-color: $brand-purple-border;
+    background: $brand-purple-soft;
+  }
+}
+
+// -------------------------------------------------------------------
+// Loading & Error States
+// -------------------------------------------------------------------
+.fullscreen-state {
+  padding: 64px 28px;
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  color: $text-main;
-  font-family: $font-body;
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
+  gap: 12px;
 
-  // Mobile App Shell: Full screen on mobile devices, centered device mockup on desktop
-  .mobile-app-shell {
-    width: 100%;
-    max-width: 480px;
-    min-height: 100dvh;
-    min-height: 100vh;
-    background: #ffffff;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-
-    @media (min-width: 769px) {
-      margin: 20px auto;
-      min-height: calc(100vh - 40px);
-      border-radius: 36px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
+  h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: $text-main;
+    margin: 4px 0 0;
   }
 
-  // Scrollable Emergency Content Wrapper
-  .emergency-content-wrapper {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  // =================================================================
-  // 1. BIG HERO CHILD PHOTO SECTION
-  // =================================================================
-  .hero-photo-container {
-    position: relative;
-    width: 100%;
-    height: 340px;
-    background: #1e1548;
-    overflow: hidden;
-
-    @media (max-width: 380px) {
-      height: 300px;
-    }
-
-    .big-photo-frame {
-      position: relative;
-      width: 100%;
-      height: 100%;
-
-      .big-child-photo {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 25%;
-        display: block;
-      }
-
-      // Top gradient overlay so top emergency badge is readable
-      &::before {
-        content: "";
-        position: absolute;
-        inset: 0 0 auto 0;
-        height: 90px;
-        background: linear-gradient(
-          180deg,
-          rgba(15, 10, 40, 0.75) 0%,
-          rgba(15, 10, 40, 0) 100%
-        );
-        z-index: 1;
-        pointer-events: none;
-      }
-
-      // Bottom subtle vignette
-      &::after {
-        content: "";
-        position: absolute;
-        inset: auto 0 0 0;
-        height: 80px;
-        background: linear-gradient(
-          0deg,
-          rgba(0, 0, 0, 0.5) 0%,
-          rgba(0, 0, 0, 0) 100%
-        );
-        z-index: 1;
-        pointer-events: none;
-      }
-    }
-
-    // Top Bar Floating on Photo
-    .photo-top-bar {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 5;
-      padding: max(14px, env(safe-area-inset-top, 14px)) 16px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-
-      .emergency-badge-floating {
-        background: rgba(220, 38, 38, 0.92);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        color: #ffffff;
-        padding: 6px 12px;
-        border-radius: $radius-full;
-        font-size: 0.74rem;
-        font-weight: 800;
-        letter-spacing: 0.6px;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-
-        .pulsing-beacon {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: #ffffff;
-          box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
-          animation: beaconPulse 1.6s infinite;
-        }
-      }
-
-      .photo-share-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: rgba(15, 10, 40, 0.65);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: $transition-fast;
-
-        &:hover {
-          background: rgba(15, 10, 40, 0.85);
-          transform: scale(1.05);
-        }
-      }
-    }
-
-    // Verified Child Safe Tag Badge (Floating bottom right of photo)
-    .floating-verified-pill {
-      position: absolute;
-      bottom: 12px;
-      right: 16px;
-      z-index: 2;
-      background: #0ea76b;
-      color: #ffffff;
-      padding: 5px 12px;
-      border-radius: $radius-full;
-      font-size: 0.75rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 12px rgba(14, 167, 107, 0.35);
-      border: 1.5px solid #ffffff;
-    }
-
-    // Fallback if no photo is available
-    .big-photo-fallback {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(135deg, #2e1d6d 0%, #150d3a 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      position: relative;
-
-      .fallback-emoji-wrap {
-        font-size: 5rem;
-        line-height: 1;
-        margin-bottom: 8px;
-      }
-
-      .fallback-label {
-        font-size: 0.85rem;
-        color: rgba(255, 255, 255, 0.7);
-        font-weight: 600;
-      }
-    }
-  }
-
-  // Interactive Demo Notice Strip
-  .demo-strip {
-    background: linear-gradient(90deg, #f5f3ff 0%, #ede9fe 100%);
-    border-bottom: 1px solid #ddd6fe;
-    color: #5b21b6;
-    padding: 8px 16px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    text-align: center;
-  }
-
-  // =================================================================
-  // 2. CHILD IDENTITY HEADER SHEET
-  // =================================================================
-  .child-identity-sheet {
-    background: #ffffff;
-    padding: 16px;
-
-    .identity-title-row {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 10px;
-
-      .hero-child-name {
-        width: 100%;
-        font-family: $font-heading;
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: #140d3a;
-        margin: 0;
-        line-height: 1.15;
-        letter-spacing: -0.5px;
-      }
-
-      .tag-code-badge {
-        align-self: flex-start;
-        background: #f5f3fc;
-        color: #595573;
-        border: 1px solid #e7e2f5;
-        padding: 5px 10px;
-        border-radius: $radius-sm;
-        font-size: 0.76rem;
-        font-family: $font-mono;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        cursor: pointer;
-        flex-shrink: 0;
-        transition: $transition-fast;
-
-        &:hover {
-          background: #eeeaf8;
-          color: $brand-purple;
-        }
-
-        .green {
-          color: $accent-green;
-        }
-      }
-    }
-
-    // Child Attribute Pills (Age, Blood, Gender)
-    .child-attributes-pills {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-
-      .attr-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 5px 12px;
-        border-radius: $radius-full;
-        font-size: 0.8rem;
-
-        .attr-label {
-          font-weight: 500;
-          opacity: 0.85;
-        }
-
-        .attr-val {
-          font-weight: 800;
-        }
-
-        &.age {
-          background: #eff6ff;
-          color: #1d4ed8;
-          border: 1px solid #bfdbfe;
-        }
-
-        &.blood {
-          background: #fef2f2;
-          color: #b91c1c;
-          border: 1px solid #fecaca;
-        }
-
-        &.gender {
-          background: #faf5ff;
-          color: #7e22ce;
-          border: 1px solid #e9d5ff;
-        }
-      }
-    }
-
-    .spoken-language-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
-      color: #595573;
-      background: #f8fafc;
-      padding: 4px 10px;
-      border-radius: $radius-sm;
-      border: 1px solid #e2e8f0;
-
-      .lang-icon {
-        font-size: 0.95rem;
-      }
-    }
-  }
-
-  // =================================================================
-  // 3. URGENT CALL TO ACTION (CALL GUARDIAN)
-  // =================================================================
-  .urgent-call-section {
-    padding: 18px 18px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-
-    .urgent-call-label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: #dc2626;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    // Huge Emerald Green Call Button
-    .hero-call-button {
-      width: 100%;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
-      border-radius: 20px;
-      padding: 16px 20px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      transition: $transition-base;
-      cursor: pointer;
-
-      &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 32px rgba(16, 185, 129, 0.44);
-        color: #ffffff;
-      }
-
-      &:active {
-        transform: translateY(0);
-      }
-
-      .call-bubble-icon {
-        width: 45px;
-        height: 45px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.24);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        animation: phonePulse 2s infinite ease-in-out;
-      }
-
-      .call-text-box {
-        display: flex;
-        flex-direction: column;
-        line-height: 1.25;
-
-        .call-title {
-          font-family: $font-heading;
-          font-size: 1rem;
-          font-weight: 800;
-          letter-spacing: 0.4px;
-        }
-
-        .call-number {
-          font-size: 0.75rem;
-          font-weight: 600;
-          margin-top: 4px;
-        }
-      }
-    }
-
-    .hero-call-disabled {
-      width: 100%;
-      background: #f1f0f7;
-      color: $text-muted;
-      border-radius: 20px;
-      padding: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    // WhatsApp & SMS Grid
-    .quick-msg-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-
-      .msg-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 13px 14px;
-        border-radius: $radius-md;
-        font-size: 0.86rem;
-        font-weight: 700;
-        text-decoration: none;
-        transition: $transition-fast;
-
-        &.whatsapp-btn {
-          background: #f0fdf4;
-          color: #15803d;
-          border: 1.5px solid #bbf7d0;
-
-          &:hover {
-            background: #dcfce7;
-          }
-        }
-
-        &.sms-btn {
-          background: #eff6ff;
-          color: #1d4ed8;
-          border: 1.5px solid #bfdbfe;
-
-          &:hover {
-            background: #dbeafe;
-          }
-        }
-      }
-    }
-  }
-
-  // =================================================================
-  // 4. SMART GPS PINPOINT DISPATCH
-  // =================================================================
-  .gps-dispatch-section {
-    padding: 0 18px 14px;
-
-    .btn-gps-trigger {
-      width: 100%;
-      background: #ffffff;
-      color: $brand-purple;
-      border: 1.5px solid $brand-purple-border;
-      border-radius: $radius-lg;
-      padding: 14px 18px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(88, 43, 232, 0.08);
-      transition: $transition-base;
-
-      &:hover:not(:disabled) {
-        background: $brand-purple-soft;
-        border-color: $brand-purple;
-      }
-
-      &:disabled {
-        opacity: 0.75;
-        cursor: not-allowed;
-      }
-
-      &.sent {
-        background: #f0fdf4;
-        border-color: #86efac;
-        color: #15803d;
-      }
-    }
-
-    .gps-live-card {
-      margin-top: 10px;
-      padding: 14px 16px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: $radius-md;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      animation: fadeIn 0.3s ease;
-
-      .gps-live-header {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-
-        .gps-pin-icon {
-          width: 38px;
-          height: 38px;
-          border-radius: 50%;
-          background: #dcfce7;
-          color: #16a34a;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-
-        .gps-live-text {
-          flex: 1;
-
-          .gps-city-text {
-            display: block;
-            font-size: 0.94rem;
-            color: #14532d;
-            font-weight: 700;
-            line-height: 1.3;
-          }
-
-          .gps-coords-text {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-size: 0.76rem;
-            color: #16a34a;
-            margin-top: 4px;
-
-            .gps-accuracy-chip {
-              background: #dcfce7;
-              padding: 1px 6px;
-              border-radius: $radius-xs;
-              font-weight: 700;
-            }
-
-            .gps-time {
-              display: inline-flex;
-              align-items: center;
-              gap: 4px;
-            }
-          }
-        }
-      }
-
-      .gps-card-actions {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        border-top: 1px solid #dcfce7;
-        padding-top: 10px;
-
-        .btn-open-maps {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          background: #ffffff;
-          border: 1px solid #86efac;
-          color: #15803d;
-          padding: 6px 14px;
-          border-radius: $radius-sm;
-          font-size: 0.8rem;
-          font-weight: 700;
-          text-decoration: none;
-
-          &:hover {
-            background: #f7fee7;
-          }
-        }
-
-        .btn-re-locate {
-          background: none;
-          border: none;
-          color: #15803d;
-          font-size: 0.78rem;
-          font-weight: 700;
-          cursor: pointer;
-          text-decoration: underline;
-
-          &:hover {
-            color: #0f5132;
-          }
-        }
-      }
-    }
-  }
-
-  // =================================================================
-  // 5. CRITICAL MEDICAL & ALLERGIES SHEET
-  // =================================================================
-  .emergency-medical-sheet {
-    margin: 0 18px 16px;
-    padding: 18px;
-    background: #ffffff;
-    border: 1px solid #fecdd3;
-    border-radius: 20px;
-    box-shadow: 0 4px 16px rgba(239, 68, 68, 0.08);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-
-    .sheet-heading-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-
-      .heart-icon {
-        color: #ef4444;
-      }
-
-      .sheet-title {
-        font-size: 0.85rem;
-        font-weight: 800;
-        color: #991b1b;
-        margin: 0;
-      }
-
-      .sheet-sub {
-        font-size: 0.6rem;
-        color: #7f1d1d;
-        margin: 2px 0 0 0;
-      }
-    }
-
-    .medical-item-box {
-      border-radius: $radius-md;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-
-      .medical-label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.75rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-
-      .medical-desc {
-        font-size: 0.75rem;
-        line-height: 1.45;
-        font-weight: 600;
-        margin: 0;
-      }
-
-      &.allergy-alert {
-        background: #fff1f2;
-        border: 1px solid #fecdd3;
-        border-left: 4px solid #ef4444;
-
-        .medical-label {
-          color: #be123c;
-        }
-
-        .medical-desc {
-          color: #9f1239;
-        }
-      }
-
-      &.condition-alert {
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-left: 4px solid #f59e0b;
-
-        .medical-label {
-          color: #b45309;
-        }
-
-        .medical-desc {
-          color: #92400e;
-        }
-      }
-
-      &.comfort-alert {
-        background: #f5f3ff;
-        border: 1px solid #ddd6fe;
-        border-left: 4px solid $brand-purple;
-
-        .medical-label {
-          color: #6d28d9;
-        }
-
-        .medical-desc {
-          color: #4c1d95;
-        }
-      }
-    }
-  }
-
-  // =================================================================
-  // 6. ADDITIONAL EMERGENCY CONTACTS SHEET
-  // =================================================================
-  .additional-contacts-sheet {
-    margin: 0 18px 16px;
-    padding: 16px 18px;
-    background: #ffffff;
-    border: 1px solid $border-card;
-    border-radius: 20px;
-    box-shadow: $shadow-sm;
-
-    .section-label-text {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: $text-main;
-      margin: 0 0 12px 0;
-    }
-
-    .contacts-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-
-      .contact-card-box {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 10px 14px;
-        background: #f8f7fd;
-        border-radius: $radius-md;
-        border: 1px solid $border-light;
-
-        .contact-card-meta {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-
-          .contact-card-name-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-
-            .contact-card-name {
-              font-size: 0.9rem;
-              font-weight: 700;
-              color: $text-main;
-            }
-
-            .contact-pill {
-              font-size: 0.68rem;
-              font-weight: 800;
-              padding: 2px 8px;
-              border-radius: $radius-full;
-              background: #f4f0ff;
-              color: $brand-purple;
-
-              &.doctor {
-                background: #ecfeff;
-                color: #0e7490;
-              }
-            }
-          }
-
-          .contact-card-phone {
-            font-size: 0.8rem;
-            color: $text-muted;
-            font-family: $font-mono;
-          }
-        }
-
-        .btn-contact-call {
-          background: #ffffff;
-          border: 1px solid #bbf7d0;
-          color: #15803d;
-          padding: 8px 16px;
-          border-radius: $radius-full;
-          font-size: 0.8rem;
-          font-weight: 700;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          text-decoration: none;
-          box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);
-          transition: $transition-fast;
-
-          &:hover {
-            background: #10b981;
-            color: #ffffff;
-            border-color: #10b981;
-          }
-        }
-      }
-    }
-  }
-
-  // =================================================================
-  // 7. IMMEDIATE FINDER SAFETY CHECKLIST
-  // =================================================================
-  .finder-guide-sheet {
-    margin: 0 18px 8px;
-    padding: 18px;
-    background: #ffffff;
-    border: 1px solid $border-card;
-    border-radius: 20px;
-    box-shadow: $shadow-sm;
-
-    .section-label-text {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: $text-main;
-      margin: 0 0 12px 0;
-    }
-
-    .finder-steps-list {
-      padding-left: 18px;
-      margin: 0 0 16px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-
-      li {
-        font-size: 0.85rem;
-        color: $text-body;
-        line-height: 1.45;
-
-        strong {
-          color: $text-main;
-        }
-      }
-    }
-
-    .btn-call-911-trigger {
-      width: 100%;
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1.5px solid #fecaca;
-      border-radius: $radius-md;
-      padding: 12px 14px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      transition: $transition-fast;
-
-      &:hover {
-        background: #fee2e2;
-      }
-    }
-  }
-
-  // =================================================================
-  // 8. PUBLIC TAG FOOTER
-  // =================================================================
-  .public-tag-footer {
-    margin-top: auto;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    text-align: center;
-
-    .footer-website-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: $brand-purple;
-      text-decoration: none;
-      transition: $transition-fast;
-
-      &:hover {
-        opacity: 0.8;
-        text-decoration: underline;
-      }
-    }
-
-    .footer-copyright {
-      margin: 0;
-      font-size: 0.75rem;
-      color: $text-muted;
-      font-weight: 500;
-    }
-  }
-
-  // =================================================================
-  // 9. FULLSCREEN STATE VIEWS (LOADING / ERROR)
-  // =================================================================
-  .fullscreen-state {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px 24px;
-    text-align: center;
-
-    h2 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: $text-main;
-      margin: 16px 0 6px;
-    }
-
-    p {
-      color: $text-body;
-      font-size: 0.9rem;
-      max-width: 320px;
-      margin: 0;
-      line-height: 1.45;
-    }
-
-    &.loading-state {
-      .loader-pulse-ring {
-        color: $brand-purple;
-      }
-    }
-
-    &.error-state {
-      .error-icon-box {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background: #fee2e2;
-        color: #ef4444;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .btn-demo-trigger {
-        margin-top: 20px;
-        background: linear-gradient(135deg, $brand-purple 0%, #7c3aed 100%);
-        color: #ffffff;
-        border: none;
-        padding: 12px 20px;
-        border-radius: $radius-md;
-        font-weight: 700;
-        font-size: 0.9rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        cursor: pointer;
-        box-shadow: 0 4px 14px rgba(88, 43, 232, 0.25);
-      }
-    }
-  }
-
-  // =================================================================
-  // 10. MODALS (911 CONFIRMATION)
-  // =================================================================
-  .emergency-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(10, 6, 24, 0.8);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    animation: fadeIn 0.2s ease;
-
-    .emergency-dialog-card {
-      background: #ffffff;
-      border-radius: 24px;
-      max-width: 380px;
-      width: 100%;
-      padding: 24px;
-      text-align: center;
-      border: 1px solid #fecaca;
-      box-shadow: 0 20px 48px rgba(220, 38, 38, 0.25);
-
-      .dialog-siren-icon {
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        background: #fee2e2;
-        color: #dc2626;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 14px;
-      }
-
-      h3 {
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: #991b1b;
-        margin: 0 0 8px 0;
-      }
-
-      p {
-        font-size: 0.86rem;
-        color: $text-body;
-        line-height: 1.45;
-        margin: 0 0 20px 0;
-      }
-
-      .dialog-buttons-row {
-        display: grid;
-        grid-template-columns: 1fr 1.3fr;
-        gap: 10px;
-
-        .dialog-btn-cancel {
-          background: #f1f0f7;
-          border: 1px solid $border-card;
-          color: $text-body;
-          padding: 12px;
-          border-radius: $radius-md;
-          font-weight: 700;
-          font-size: 0.88rem;
-          cursor: pointer;
-
-          &:hover {
-            background: #e7e2f5;
-          }
-        }
-
-        .dialog-btn-call {
-          background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-          color: #ffffff;
-          padding: 12px;
-          border-radius: $radius-md;
-          font-weight: 800;
-          font-size: 0.88rem;
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
-
-          &:hover {
-            background: #b91c1c;
-          }
-        }
-      }
-    }
+  p {
+    font-size: 0.9rem;
+    color: $text-body;
+    max-width: 320px;
+    line-height: 1.55;
+    margin: 0;
   }
 }
 
-// Keyframe Animations
+.loader-pulse-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: $brand-purple-soft;
+  color: $brand-purple;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-icon-box {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: $accent-red-soft;
+  color: $accent-red;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-demo-trigger {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: $brand-purple;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(88, 43, 232, 0.28);
+  transition: $transition-base;
+
+  &:hover {
+    background: $brand-purple-hover;
+    transform: translateY(-1px);
+  }
+}
+
+// -------------------------------------------------------------------
+// Profile Hero Section (Slim Banner + Centered Circular Avatar)
+// -------------------------------------------------------------------
+.emergency-content-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.scan-profile-hero {
+  position: relative;
+  text-align: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid $border-light;
+}
+
+.scan-hero-banner {
+  background: linear-gradient(135deg, #4b22ce 0%, #6d3ff8 62%, #0ea76b 150%);
+  padding: 14px 16px 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.emergency-badge-floating {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pulsing-beacon {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.35);
+  animation: beaconPulse 1.8s infinite;
+}
+
 @keyframes beaconPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8);
-  }
-  70% {
-    box-shadow: 0 0 0 7px rgba(255, 255, 255, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
-  }
-}
-
-@keyframes phonePulse {
-  0%,
-  100% {
+  0%, 100% {
     transform: scale(1);
+    opacity: 1;
   }
   50% {
-    transform: scale(1.08);
+    transform: scale(1.25);
+    opacity: 0.7;
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
+.verified-chip-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(14, 167, 107, 0.92);
+  color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.scan-avatar-wrapper {
+  width: 98px;
+  height: 98px;
+  margin: -48px auto 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.scan-child-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #ffffff;
+  box-shadow: 0 10px 24px rgba(20, 13, 58, 0.18);
+  display: block;
+}
+
+.scan-child-avatar-monogram {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  background: linear-gradient(135deg, #f0eaff 0%, #e4d8ff 100%);
+  color: $brand-purple;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-heading;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: 0 10px 24px rgba(88, 43, 232, 0.16);
+}
+
+.demo-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: $accent-amber-soft;
+  border: 1px solid $accent-amber-border;
+  color: $accent-amber-dark;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.child-identity-sheet {
+  padding: 0 20px;
+}
+
+.hero-child-name {
+  font-family: $font-heading;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: $text-main;
+  margin: 0 0 10px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.child-meta-chips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: $bg-subtle;
+  border: 1px solid $border-card;
+  color: $text-body;
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover {
+    border-color: $brand-purple;
+    color: $brand-purple;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .green {
+    color: $accent-green;
+  }
+}
+
+.attr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+
+  &.age {
+    background: $brand-purple-soft;
+    color: $brand-purple;
+  }
+
+  &.gender {
+    background: #eef2ff;
+    color: #4338ca;
+  }
+
+  &.blood {
+    background: $accent-red-soft;
+    color: $accent-red-dark;
+  }
+}
+
+.spoken-language-row {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: $text-body;
+
+  strong {
+    color: $text-main;
+    font-weight: 700;
+  }
+}
+
+// -------------------------------------------------------------------
+// Urgent Call & Quick Actions
+// -------------------------------------------------------------------
+.urgent-call-section {
+  padding: 20px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.urgent-call-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: $accent-red;
+}
+
+.hero-call-button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0ea76b 0%, #088c58 100%);
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 12px 24px -6px rgba(14, 167, 107, 0.45);
+  transition: $transition-base;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -6px rgba(14, 167, 107, 0.55);
+  }
+}
+
+.call-bubble-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.call-text-box {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: start;
+}
+
+.call-title {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+.call-number {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-call-disabled {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: $bg-subtle;
+  border: 1px solid $border-card;
+  color: $text-body;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.quick-msg-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.msg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: $transition-base;
+
+  &.whatsapp-btn {
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    color: #047857;
+
+    &:hover {
+      background: #d1fae5;
+    }
+  }
+
+  &.sms-btn {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+
+    &:hover {
+      background: #dbeafe;
+    }
+  }
+}
+
+// -------------------------------------------------------------------
+// GPS Location Dispatch
+// -------------------------------------------------------------------
+.gps-dispatch-section {
+  padding: 0 20px 18px;
+}
+
+.btn-gps-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: $brand-purple-soft;
+  border: 1px solid $brand-purple-border;
+  color: $brand-purple;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: $transition-base;
+
+  &:hover:not(:disabled) {
+    background: #ebe3ff;
+    border-color: $brand-purple;
+  }
+
+  &.sent {
+    background: $accent-green-soft;
+    border-color: $accent-green-border;
+    color: $accent-green-dark;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+}
+
+.gps-live-card {
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid $border-card;
+}
+
+.gps-live-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gps-pin-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: $accent-green-soft;
+  color: $accent-green-dark;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gps-city-text {
+  display: block;
+  font-size: 0.9rem;
+  color: $text-main;
+}
+
+.gps-coords-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: $text-muted;
+}
+
+.gps-accuracy-chip {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: $brand-purple-soft;
+  color: $brand-purple;
+  font-weight: 700;
+}
+
+.gps-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gps-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-open-maps {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: $brand-purple;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.btn-re-locate {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid $border-card;
+  color: $text-body;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+// -------------------------------------------------------------------
+// Medical & Allergies Sheet
+// -------------------------------------------------------------------
+.emergency-medical-sheet {
+  padding: 18px 20px;
+  border-top: 1px solid $border-light;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sheet-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .heart-icon {
+    color: $accent-red;
+    flex-shrink: 0;
+  }
+}
+
+.sheet-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: $text-main;
+  margin: 0;
+}
+
+.sheet-sub {
+  font-size: 0.78rem;
+  color: $text-muted;
+  margin: 2px 0 0;
+}
+
+.medical-item-box {
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+
+  &.allergy-alert {
+    background: #fff5f5;
+    border-color: #fed7d7;
+    .medical-label {
+      color: #c53030;
+    }
+    .medical-desc {
+      color: #742a2a;
+    }
+  }
+
+  &.condition-alert {
+    background: #faf7ff;
+    border-color: #e4d8ff;
+    .medical-label {
+      color: $brand-purple;
+    }
+    .medical-desc {
+      color: $text-body;
+    }
+  }
+
+  &.comfort-alert {
+    background: #f0f9ff;
+    border-color: #bae6fd;
+    .medical-label {
+      color: #0369a1;
+    }
+    .medical-desc {
+      color: #0c4a6e;
+    }
+  }
+}
+
+.medical-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.medical-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+// -------------------------------------------------------------------
+// Additional Emergency Contacts
+// -------------------------------------------------------------------
+.additional-contacts-sheet {
+  padding: 18px 20px;
+  border-top: 1px solid $border-light;
+}
+
+.section-label-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: $text-main;
+  margin: 0 0 12px;
+
+  svg {
+    color: $brand-purple;
+  }
+}
+
+.contacts-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-card-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: $bg-subtle;
+  border: 1px solid $border-light;
+}
+
+.contact-card-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.contact-card-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.contact-card-name {
+  font-size: 0.9rem;
+  color: $text-main;
+}
+
+.contact-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: $brand-purple;
+  border: 1px solid $brand-purple-border;
+}
+
+.contact-card-phone {
+  display: block;
+  font-size: 0.8rem;
+  color: $text-muted;
+  margin-top: 2px;
+}
+
+.btn-contact-call {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: $accent-green;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: $transition-fast;
+
+  &:hover {
+    background: $accent-green-dark;
+  }
+}
+
+// -------------------------------------------------------------------
+// Finder Guide Checklist & 911 Trigger
+// -------------------------------------------------------------------
+.finder-guide-sheet {
+  padding: 18px 20px 22px;
+  border-top: 1px solid $border-light;
+  background: #fcfbfe;
+}
+
+.finder-steps-list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  counter-reset: finder-step;
+
+  li {
+    counter-increment: finder-step;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: $text-body;
+
+    &::before {
+      content: counter(finder-step);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: $brand-purple-soft;
+      color: $brand-purple;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    strong {
+      color: $text-main;
+    }
+  }
+}
+
+.btn-call-911-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: $accent-red-soft;
+  border: 1px solid $accent-red-border;
+  color: $accent-red-dark;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover {
+    background: #fee2e2;
+  }
+}
+
+// -------------------------------------------------------------------
+// Footer
+// -------------------------------------------------------------------
+.public-tag-footer {
+  padding: 16px 20px 20px;
+  border-top: 1px solid $border-light;
+  background: #ffffff;
+  text-align: center;
+}
+
+.footer-website-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: $brand-purple;
+  text-decoration: none;
+  margin-bottom: 4px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.footer-copyright {
+  margin: 0;
+  font-size: 0.72rem;
+  color: $text-muted;
+}
+
+// -------------------------------------------------------------------
+// Emergency 911 Confirmation Modal
+// -------------------------------------------------------------------
+.emergency-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 13, 58, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: $z-modal;
+}
+
+.emergency-dialog-card {
+  width: 100%;
+  max-width: 360px;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 26px 22px 22px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(20, 13, 58, 0.28);
+
+  h3 {
+    margin: 12px 0 8px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: $text-main;
+  }
+
+  p {
+    margin: 0 0 20px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: $text-body;
+  }
+}
+
+.dialog-siren-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 18px;
+  background: $accent-red-soft;
+  color: $accent-red;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog-buttons-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.dialog-btn-cancel {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: $bg-subtle;
+  border: 1px solid $border-card;
+  color: $text-body;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.dialog-btn-call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: $accent-red;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+
+// -------------------------------------------------------------------
+// Mobile Full-Bleed Adaptation
+// -------------------------------------------------------------------
+@media (max-width: 520px) {
+  .public-tag-page.pure-emergency-view {
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .mobile-app-shell {
+    max-width: 100%;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    min-height: 100vh;
   }
 }
