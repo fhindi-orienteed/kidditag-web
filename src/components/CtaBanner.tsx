@@ -1,13 +1,15 @@
-import { Sparkles, ArrowRight, LayoutDashboard } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 interface CtaBannerProps {
   onOpenActivation?: () => void;
   onToggleDashboard?: () => void;
 }
 
-export default function CtaBanner({ onOpenActivation, onToggleDashboard }: CtaBannerProps) {
+export default function CtaBanner(_props: CtaBannerProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   return (
     <section className="cta-section">
@@ -26,19 +28,11 @@ export default function CtaBanner({ onOpenActivation, onToggleDashboard }: CtaBa
           <div className="cta-actions-right">
             <button
               className="btn-white"
-              onClick={() => onOpenActivation?.()}
-              id="cta-order-btn"
+              onClick={() => navigate('/auth/register')}
+              id="cta-get-started-btn"
             >
-              <span>{t('cta.orderBtn')}</span>
+              <span>{t('pricing.getStarted')}</span>
               <ArrowRight size={16} />
-            </button>
-            <button
-              className="btn-outline-white"
-              onClick={onToggleDashboard}
-              id="cta-dashboard-btn"
-            >
-              <LayoutDashboard size={17} />
-              <span>{t('cta.dashboardBtn')}</span>
             </button>
           </div>
         </div>
