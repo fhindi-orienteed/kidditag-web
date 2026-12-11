@@ -7,6 +7,7 @@ import {
   Heart,
   AlertTriangle,
   ShieldCheck,
+  Shield,
   CheckCircle2,
   Loader2,
   HelpCircle,
@@ -18,14 +19,15 @@ import {
   Check,
   Siren,
   Sparkles,
-  Navigation,
-  Phone,
-  AlertCircle
+  Lock,
+  Volume2,
+  Hand,
+  Star,
+  Plus
 } from 'lucide-react';
 import api from '../services/api';
 import LanguageToggle from '../components/LanguageToggle';
 import Logo from '../components/Logo';
-import { getAppBaseUrl } from '../utils/tagUrl';
 import '@styles/pages/public-tag.scss';
 
 export interface EmergencyContactItem {
@@ -321,6 +323,11 @@ export default function PublicTagProfilePage() {
   const whatsappUrl = `https://wa.me/${cleanPhoneForChat}?text=${encodeURIComponent(prefilledEmergencyMsg)}`;
   const smsUrl = `sms:${cleanPhoneForChat}?body=${encodeURIComponent(prefilledEmergencyMsg)}`;
 
+  const childFirstName = (data?.childName || t('scanPage.defaultChildName'))
+    .replace(/,/g, ' ')
+    .trim()
+    .split(/\s+/)[0] || t('scanPage.defaultChildName');
+
   const childInitials = (data?.childName || 'KT')
     .replace(/,/g, ' ')
     .trim()
@@ -329,17 +336,41 @@ export default function PublicTagProfilePage() {
     .map((part) => part.charAt(0).toUpperCase())
     .join('') || 'KT';
 
-  const displayHost = getAppBaseUrl().replace(/^https?:\/\//, '');
+  const getContactInitials = (name: string) =>
+    name
+      .replace(/[_,-]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p.charAt(0).toUpperCase())
+      .join('') || 'G';
+
+  const subtitleParts: string[] = [];
+  if (data?.age !== undefined && data?.age !== null) {
+    subtitleParts.push(t('scanPage.yearsOldFull', { age: data.age }));
+  }
+  if (data?.languages) {
+    subtitleParts.push(`${t('scanPage.speaks')} ${data.languages}`);
+  }
+  if (data?.gender) {
+    subtitleParts.push(data.gender.charAt(0).toUpperCase() + data.gender.slice(1));
+  }
 
   return (
     <div className="public-tag-page pure-emergency-view">
       <div className="mobile-app-shell">
-        {/* Clean Brand Top Bar */}
+        {/* Clean Top Brand Header (Logo + Verified + Share + Language Dropdown) */}
         <header className="scan-topbar">
           <Link to="/" className="scan-brand-link" aria-label="KiddieTag Home">
-            <Logo variant="primary" height={30} />
+            <Logo variant="primary" height={28} />
           </Link>
           <div className="scan-topbar-actions">
+            {data && (
+              <span className="topbar-verified-pill">
+                <Check size={12} strokeWidth={3} />
+                <span>{t('scanPage.verifiedShort')}</span>
+              </span>
+            )}
             {data && (
               <button
                 type="button"
@@ -348,7 +379,7 @@ export default function PublicTagProfilePage() {
                 title={t('scanPage.shareLinkTitle')}
                 aria-label={t('scanPage.shareLinkTitle')}
               >
-                {copiedLink ? <Check size={16} /> : <Share2 size={16} />}
+                {copiedLink ? <Check size={15} /> : <Share2 size={15} />}
               </button>
             )}
             <LanguageToggle />
@@ -385,21 +416,31 @@ export default function PublicTagProfilePage() {
             </button>
           </div>
         ) : data ? (
-          <div className="emergency-content-wrapper">
-            {/* Compact Hero Profile Banner + Circular Avatar */}
-            <section className="scan-profile-hero">
-              <div className="scan-hero-banner">
-                <div className="emergency-badge-floating">
-                  <span className="pulsing-beacon" />
-                  <span>{t('scanPage.emergencySafetyPass')}</span>
-                </div>
-                <div className="verified-chip-inline">
-                  <ShieldCheck size={14} />
-                  <span>{t('scanPage.verifiedSafeTag')}</span>
-                </div>
+          <main className="scan-cards-stack">
+            {/* Demo Notice Banner (if active) */}
+            {isDemoMode && (
+              <div className="demo-strip">
+                <Sparkles size={13} />
+                <span>{t('scanPage.demoBanner')}</span>
               </div>
+            )}
 
-              <div className="scan-avatar-wrapper">
+            {/* 1. Deep Navy Reassurance Banner */}
+            <section className="scan-thanks-banner">
+              <div className="thanks-heart-icon" aria-hidden="true">
+                <Heart size={18} />
+              </div>
+              <div className="thanks-text-col">
+                <h2 className="thanks-title">
+                  {t('scanPage.thankYouTitle', { name: childFirstName })}
+                </h2>
+                <p className="thanks-body">{t('scanPage.thankYouBody')}</p>
+              </div>
+            </section>
+
+            {/* 2. Main Child Identity + Primary Actions Card */}
+            <section className="scan-card scan-hero-card">
+              <div className="scan-avatar-circle">
                 {data.imageUrl ? (
                   <img
                     src={data.imageUrl}
@@ -413,143 +454,77 @@ export default function PublicTagProfilePage() {
                 )}
               </div>
 
-              {/* Demo Notice Banner (if active) */}
-              {isDemoMode && (
-                <div className="demo-strip">
-                  <Sparkles size={13} />
-                  <span>{t('scanPage.demoBanner')}</span>
+              <h1 className="hero-child-name">{data.childName}</h1>
+
+              {subtitleParts.length > 0 && (
+                <p className="hero-child-subtitle">{subtitleParts.join(' · ')}</p>
+              )}
+
+              {/* Highlight Pills (Allergy / Condition) */}
+              {(data.allergies || data.medicalInfo) && (
+                <div className="hero-highlight-pills">
+                  {data.allergies && (
+                    <span className="hero-pill-alert">
+                      {data.allergies.length > 42 ? `${data.allergies.slice(0, 42)}…` : data.allergies}
+                    </span>
+                  )}
+                  {data.medicalInfo && (
+                    <span className="hero-pill-note">
+                      {data.medicalInfo.length > 42 ? `${data.medicalInfo.slice(0, 42)}…` : data.medicalInfo}
+                    </span>
+                  )}
                 </div>
               )}
 
-              {/* Centered Child Identity */}
-              <div className="child-identity-sheet">
-                <h1 className="hero-child-name">{data.childName}</h1>
-
-                <div className="child-meta-chips">
-                  <button
-                    type="button"
-                    className="tag-code-badge"
-                    onClick={handleCopyTagCode}
-                    title={t('scanPage.copyTagTitle')}
-                  >
-                    <span>{t('scanPage.tagNumber', { code: data.tagCode || tagCode })}</span>
-                    {copiedTag ? <Check size={12} className="green" /> : <Copy size={12} />}
-                  </button>
-
-                  {data.age !== undefined && data.age !== null && (
-                    <span className="attr-pill age">
-                      {t('scanPage.ageLabel')} <strong>{t('scanPage.yearsOld', { age: data.age })}</strong>
-                    </span>
-                  )}
-
-                  {data.gender && (
-                    <span className="attr-pill gender">
-                      <strong>{data.gender.charAt(0).toUpperCase() + data.gender.slice(1)}</strong>
-                    </span>
-                  )}
-
-                  {data.bloodType && (
-                    <span className="attr-pill blood">
-                      {t('scanPage.bloodTypeLabel')} <strong>{data.bloodType}</strong>
-                    </span>
-                  )}
-                </div>
-
-                {data.languages && (
-                  <div className="spoken-language-row">
-                    <span>{t('scanPage.speaks')} <strong>{data.languages}</strong></span>
-                  </div>
-                )}
-              </div>
-            </section>
-
-            {/* URGENT CALL TO ACTION: CALL GUARDIAN */}
-            <section className="urgent-call-section">
-              <div className="urgent-call-label">
-                <AlertCircle size={15} />
-                <span>{t('scanPage.immediateAction')}</span>
-              </div>
-
+              {/* Primary Green Call Parent CTA */}
               {primaryPhone ? (
                 <a
                   href={`tel:${primaryPhone.replace(/[^0-9+]/g, '')}`}
-                  className="hero-call-button"
+                  className="scan-btn-call-primary"
                   id="btn-call-primary"
-
                 >
-                  <div className="call-bubble-icon">
-                    <PhoneCall size={26} />
-                  </div>
-                  <div className="call-text-box">
-                    <span className="call-title">{t('scanPage.callGuardianNow')}</span>
-                    <span className="call-number">
-                      {primaryContact?.name || data.parentContact || t('scanPage.motherFallback')} ({primaryPhone})
-                    </span>
-                  </div>
+                  <PhoneCall size={18} />
+                  <span>{t('scanPage.callChildParent', { name: childFirstName })}</span>
                 </a>
               ) : (
                 <div className="hero-call-disabled">
-                  <HelpCircle size={22} />
+                  <HelpCircle size={18} />
                   <span>{t('scanPage.phoneHiddenPrivacy')}</span>
                 </div>
               )}
 
-              {/* Quick Messaging Actions (WhatsApp & SMS) */}
-              {primaryPhone && (
-                <div className="quick-msg-grid">
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="msg-btn whatsapp-btn"
-                  >
-                    <MessageSquare size={17} />
-                    <span>{t('scanPage.whatsappBtn')}</span>
-                  </a>
-                  <a
-                    href={smsUrl}
-                    className="msg-btn sms-btn"
-                  >
-                    <Phone size={17} />
-                    <span>{t('scanPage.sendSmsBtn')}</span>
-                  </a>
-                </div>
-              )}
-            </section>
-
-            {/* SMART GPS PINPOINT DISPATCH */}
-            <section className="gps-dispatch-section">
+              {/* Secondary Solid Purple Send Location CTA */}
               <button
                 type="button"
-                className={`btn-gps-trigger ${locationSent ? 'sent' : ''}`}
+                className={`scan-btn-location-primary ${locationSent ? 'sent' : ''}`}
                 onClick={handleShareLocation}
                 disabled={sendingLocation}
                 id="btn-share-gps"
               >
                 {sendingLocation ? (
                   <>
-                    <Loader2 size={20} className="spin" />
+                    <Loader2 size={18} className="spin" />
                     <span>{t('scanPage.pinpointingGps')}</span>
                   </>
                 ) : locationSent ? (
                   <>
-                    <CheckCircle2 size={20} />
+                    <CheckCircle2 size={18} />
                     <span>{t('scanPage.gpsDispatched')}</span>
                   </>
                 ) : (
                   <>
-                    <Navigation size={20} />
-                    <span>{t('scanPage.sendLocationBtn')}</span>
+                    <MapPin size={18} />
+                    <span>{t('scanPage.sendMyLocationShort')}</span>
                   </>
                 )}
               </button>
 
-              {/* Dispatched GPS Card */}
+              {/* Dispatched GPS Live Card */}
               {locationSent && currentLocation && (
                 <div className="gps-live-card">
                   <div className="gps-live-header">
                     <div className="gps-pin-icon">
-                      <MapPin size={20} />
+                      <MapPin size={18} />
                     </div>
                     <div className="gps-live-text">
                       <strong className="gps-city-text">{currentLocation.shortCity}</strong>
@@ -559,12 +534,11 @@ export default function PublicTagProfilePage() {
                           <span className="gps-accuracy-chip">±{currentLocation.accuracy}m</span>
                         )}
                         <span className="gps-time">
-                          <Clock size={12} /> {currentLocation.timestamp}
+                          <Clock size={11} /> {currentLocation.timestamp}
                         </span>
                       </div>
                     </div>
                   </div>
-
                   <div className="gps-card-actions">
                     <a
                       href={`https://www.google.com/maps?q=${currentLocation.lat},${currentLocation.lng}`}
@@ -572,7 +546,7 @@ export default function PublicTagProfilePage() {
                       rel="noreferrer"
                       className="btn-open-maps"
                     >
-                      <ExternalLink size={14} />
+                      <ExternalLink size={13} />
                       <span>{t('scanPage.openInMaps')}</span>
                     </a>
                     <button
@@ -585,77 +559,161 @@ export default function PublicTagProfilePage() {
                   </div>
                 </div>
               )}
+
+              {/* 2-Column Message & WhatsApp */}
+              {primaryPhone && (
+                <div className="quick-msg-grid">
+                  <a href={smsUrl} className="scan-btn-soft">
+                    <MessageSquare size={16} />
+                    <span>{t('scanPage.messageShort')}</span>
+                  </a>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="scan-btn-whatsapp"
+                  >
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.3-1.65a11.87 11.87 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.88 9.88 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.88-9.9 9.88Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.88 1.21 3.08.15.2 2.09 3.19 5.06 4.47.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z" />
+                    </svg>
+                    <span>{t('scanPage.whatsappBtn')}</span>
+                  </a>
+                </div>
+              )}
+
+              {/* Subtle Privacy Note */}
+              <div className="hero-privacy-note">
+                <Lock size={12} />
+                <span>{t('scanPage.privacyReassurance')}</span>
+              </div>
             </section>
 
-            {/* CRITICAL MEDICAL & ALLERGIES CARD */}
-            {(data.allergies || data.medicalInfo || data.emergencyNotes) && (
-              <section className="emergency-medical-sheet">
-                <div className="sheet-heading-row">
-                  <Heart size={20} className="heart-icon" />
-                  <div>
-                    <h2 className="sheet-title">{t('scanPage.medicalSheetTitle')}</h2>
-                    <p className="sheet-sub">{t('scanPage.medicalSheetSub')}</p>
+            {/* 3. Soft Peach/Red Medical Alert Card */}
+            {(data.allergies || data.medicalInfo || data.bloodType) && (
+              <section className="scan-card scan-medical-card">
+                <div className="medical-card-header">
+                  <div className="medical-alert-icon-box">
+                    <AlertTriangle size={18} />
                   </div>
+                  <h2 className="medical-card-title">{t('scanPage.medicalAlertHeading')}</h2>
                 </div>
 
                 {data.allergies && (
-                  <div className="medical-item-box allergy-alert">
-                    <div className="medical-label">
-                      <AlertTriangle size={16} />
-                      <span>{t('scanPage.knownAllergies')}</span>
-                    </div>
-                    <p className="medical-desc">{data.allergies}</p>
-                  </div>
+                  <p className="medical-card-lead">{data.allergies}</p>
                 )}
 
-                {data.medicalInfo && (
-                  <div className="medical-item-box condition-alert">
-                    <div className="medical-label">
-                      <Heart size={16} />
-                      <span>{t('scanPage.medicalConditions')}</span>
+                <div className="medical-kv-box">
+                  {data.medicalInfo && (
+                    <div className="medical-kv-row">
+                      <span className="kv-label">{t('scanPage.medicalConditions')}</span>
+                      <strong className="kv-value">{data.medicalInfo}</strong>
                     </div>
-                    <p className="medical-desc">{data.medicalInfo}</p>
+                  )}
+                  {data.bloodType && (
+                    <div className="medical-kv-row">
+                      <span className="kv-label">{t('scanPage.bloodTypeLabel')}</span>
+                      <strong className="kv-value">{data.bloodType}</strong>
+                    </div>
+                  )}
+                  <div className="medical-kv-row">
+                    <span className="kv-label">{t('scanPage.tagIdLabel')}</span>
+                    <button
+                      type="button"
+                      className="kv-copy-btn"
+                      onClick={handleCopyTagCode}
+                      title={t('scanPage.copyTagTitle')}
+                    >
+                      <span>{data.tagCode || tagCode}</span>
+                      {copiedTag ? <Check size={12} className="green" /> : <Copy size={12} />}
+                    </button>
                   </div>
-                )}
+                </div>
 
-                {data.emergencyNotes && (
-                  <div className="medical-item-box comfort-alert">
-                    <div className="medical-label">
-                      <HelpCircle size={16} />
-                      <span>{t('scanPage.howToComfort')}</span>
-                    </div>
-                    <p className="medical-desc">{data.emergencyNotes}</p>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  className="btn-call-emergency-outline"
+                  onClick={() => setIsEmergencyModalOpen(true)}
+                >
+                  <Plus size={15} />
+                  <span>{t('scanPage.callEmergencyServices')}</span>
+                </button>
               </section>
             )}
 
-            {/* ADDITIONAL EMERGENCY CONTACTS */}
-            {data.contacts && data.contacts.length > 1 && (
-              <section className="additional-contacts-sheet">
-                <h3 className="section-label-text">
-                  <Phone size={16} />
-                  <span>{t('scanPage.otherContacts')}</span>
-                </h3>
-                <div className="contacts-grid">
-                  {data.contacts.slice(1).map((contact, idx) => (
-                    <div key={idx} className="contact-card-box">
-                      <div className="contact-card-meta">
-                        <div className="contact-card-name-row">
-                          <strong className="contact-card-name">{contact.name}</strong>
-                          <span className={`contact-pill ${contact.priority?.toLowerCase()}`}>
-                            {contact.relation || contact.priority || t('scanPage.secondaryFallback')}
-                          </span>
-                        </div>
-                        <span className="contact-card-phone">{contact.phone}</span>
+            {/* 4. How to Help Child Feel Safe Card */}
+            <section className="scan-card scan-safe-guide-card">
+              <h2 className="scan-section-title">
+                {t('scanPage.helpFeelSafeTitle', { name: childFirstName })}
+              </h2>
+
+              <ul className="safe-guide-list">
+                {data.emergencyNotes && (
+                  <li className="safe-guide-item">
+                    <span className="safe-guide-icon">
+                      <Star size={16} />
+                    </span>
+                    <p>{data.emergencyNotes}</p>
+                  </li>
+                )}
+                <li className="safe-guide-item">
+                  <span className="safe-guide-icon">
+                    <Volume2 size={16} />
+                  </span>
+                  <p>
+                    <Trans i18nKey="scanPage.step1" components={{ strong: <strong /> }} />
+                  </p>
+                </li>
+                <li className="safe-guide-item">
+                  <span className="safe-guide-icon">
+                    <Hand size={16} />
+                  </span>
+                  <p>
+                    <Trans i18nKey="scanPage.step2" components={{ strong: <strong /> }} />
+                  </p>
+                </li>
+                <li className="safe-guide-item">
+                  <span className="safe-guide-icon">
+                    <ShieldCheck size={16} />
+                  </span>
+                  <p>
+                    <Trans i18nKey="scanPage.step3" components={{ strong: <strong /> }} />
+                  </p>
+                </li>
+              </ul>
+            </section>
+
+            {/* 5. Emergency Contacts Card */}
+            {data.contacts && data.contacts.length > 0 && (
+              <section className="scan-card scan-contacts-card">
+                <h2 className="scan-section-title">{t('scanPage.emergencyContactsTitle')}</h2>
+                <div className="scan-contacts-list">
+                  {data.contacts.map((contact, idx) => (
+                    <div key={idx} className="scan-contact-row">
+                      <div className="scan-contact-avatar">
+                        {getContactInitials(contact.name)}
+                      </div>
+                      <div className="scan-contact-info">
+                        <strong className="scan-contact-name">{contact.name}</strong>
+                        <span className="scan-contact-role">
+                          {[contact.relation, idx === 0 ? t('scanPage.primaryGuardian') : contact.priority]
+                            .filter(Boolean)
+                            .filter((v, i, arr) => arr.indexOf(v) === i)
+                            .join(' · ')}
+                        </span>
                       </div>
                       <a
                         href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
-                        className="btn-contact-call"
+                        className="scan-contact-call-circle"
                         title={t('scanPage.callTitle', { name: contact.name })}
+                        aria-label={t('scanPage.callTitle', { name: contact.name })}
                       >
-                        <PhoneCall size={16} />
-                        <span>{t('scanPage.callBtn')}</span>
+                        <PhoneCall size={17} />
                       </a>
                     </div>
                   ))}
@@ -663,49 +721,31 @@ export default function PublicTagProfilePage() {
               </section>
             )}
 
-            {/* IMMEDIATE FINDER SAFETY CHECKLIST */}
-            <section className="finder-guide-sheet">
-              <h3 className="section-label-text">
-                <ShieldCheck size={16} />
-                <span>{t('scanPage.whatToDoTitle')}</span>
-              </h3>
-              <ol className="finder-steps-list">
-                <li>
-                  <Trans i18nKey="scanPage.step1" components={{ strong: <strong /> }} />
-                </li>
-                <li>
-                  <Trans i18nKey="scanPage.step2" components={{ strong: <strong /> }} />
-                </li>
-                <li>
-                  <Trans i18nKey="scanPage.step3" components={{ strong: <strong /> }} />
-                </li>
-                <li>
-                  <Trans i18nKey="scanPage.step4" components={{ strong: <strong /> }} />
-                </li>
-              </ol>
-
-              {/* Direct Emergency 911 Trigger */}
-              <button
-                type="button"
-                className="btn-call-911-trigger"
-                onClick={() => setIsEmergencyModalOpen(true)}
-              >
-                <Siren size={17} />
-                <span>{t('scanPage.call911Trigger')}</span>
-              </button>
+            {/* 6. Soft Lavender "Can't reach anyone?" Callout */}
+            <section className="scan-cant-reach-card">
+              <div className="cant-reach-icon">
+                <Shield size={18} />
+              </div>
+              <div className="cant-reach-text">
+                <strong>{t('scanPage.cantReachTitle')}</strong>
+                <p>{t('scanPage.cantReachBody', { name: childFirstName })}</p>
+              </div>
             </section>
-
-          </div>
+          </main>
         ) : null}
 
-        {/* PUBLIC TAG FOOTER */}
+        {/* Minimal Privacy Footer */}
         <footer className="public-tag-footer">
-          <Link to="/" className="footer-website-link">
-            <ShieldCheck size={15} />
-            <span>{displayHost}</span>
-          </Link>
-          <p className="footer-copyright">
-            {t('scanPage.copyright', { year: new Date().getFullYear() })}
+          <p className="footer-privacy-line">{t('scanPage.finderPrivacyNote')}</p>
+          <p className="footer-brand-line">
+            {t('scanPage.protectedBy')}{' '}
+            <Link to="/" className="footer-brand-link">
+              KiddieTag
+            </Link>
+            {' · '}
+            <Link to="/contact" className="footer-report-link">
+              {t('scanPage.reportProblem')}
+            </Link>
           </p>
         </footer>
 
