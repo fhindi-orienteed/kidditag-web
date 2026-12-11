@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, PhoneCall, Trash2, Pencil, X, Loader2, UserRound } from 'lucide-react';
-import { useContacts, ContactItem } from '../../../hooks/useContacts';
-import { useChildren } from '../../../hooks/useChildren';
+import { Plus, PhoneCall, Trash2, Pencil, X, Loader2, UserRound, Users } from 'lucide-react';
+import { useContacts, type ContactItem } from '../../../hooks/useContacts';
 
 const PRIORITY_OPTIONS = ['Primary', 'Secondary', 'Doctor', 'Other'] as const;
 
@@ -28,10 +27,9 @@ const EMPTY_FORM: ContactFormData = {
 };
 
 export default function ContactsPage() {
-  const { t } = useTranslation();
-  const { children, loading: childrenLoading } = useChildren();
-  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
-  const { contacts, loading, error, fetchContacts, addContact, updateContact, deleteContact } = useContacts();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
+  const { contacts, loading, error, createContact, updateContact, deleteContact } = useContacts();
 
   // Modal state
   const [showModal, setShowModal] = useState(false);
@@ -40,20 +38,6 @@ export default function ContactsPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [deletingId, setDeletingId] = useState<number | null>(null);
-
-  // Auto-select first child
-  useEffect(() => {
-    if (children.length > 0 && !selectedChildId) {
-      setSelectedChildId(children[0].id);
-    }
-  }, [children, selectedChildId]);
-
-  // Fetch contacts when child selected
-  useEffect(() => {
-    if (selectedChildId) {
-      fetchContacts(selectedChildId);
-    }
-  }, [selectedChildId, fetchContacts]);
 
   const openAddModal = () => {
     setEditingContact(null);
@@ -83,8 +67,7 @@ export default function ContactsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedChildId) return;
-    if (!formData.name || !formData.phoneNumber || !formData.relationship) {
+    if (!formData.name.trim() || !formData.phoneNumber.trim() || !formData.relationship.trim()) {
       setFormError(t('dashContacts.fillRequiredFields'));
       return;
     }
@@ -92,10 +75,16 @@ export default function ContactsPage() {
     try {
       setSaving(true);
       setFormError('');
+      const payload = {
+        name: formData.name.trim(),
+        relationship: formData.relationship.trim(),
+        phoneNumber: formData.phoneNumber.trim(),
+        priority: formData.priority,
+      };
       if (editingContact) {
-        await updateContact(editingContact.id, selectedChildId, formData);
+        await updateContact(editingContact.id, payload);
       } else {
-        await addContact(selectedChildId, formData);
+        await createContact(payload);
       }
       closeModal();
     } catch (err: any) {
@@ -106,11 +95,10 @@ export default function ContactsPage() {
   };
 
   const handleDelete = async (contactId: number) => {
-    if (!selectedChildId) return;
     if (!window.confirm(t('dashContacts.confirmDelete'))) return;
     try {
       setDeletingId(contactId);
-      await deleteContact(contactId, selectedChildId);
+      await deleteContact(contactId);
     } catch (err: any) {
       alert(err.message || t('dashContacts.failedDelete'));
     } finally {
@@ -118,199 +106,312 @@ export default function ContactsPage() {
     }
   };
 
-  const selectedChild = children.find(c => c.id === selectedChildId);
-
   return (
     <div className="dash-view-container">
       <div className="dash-card">
-        {/* Header */}
-        <div className="dash-card-header">
+        <div className="dash-card-header-flex">
           <div>
             <h2 className="dash-card-title">{t('dashContacts.title')}</h2>
             <p className="dash-card-sub">
-              {t('dashContacts.subtitle')}
+              {isArabic
+                ? 'أضف جهات اتصال الطوارئ مرة واحدة، ثم اربطها بأي طفل من صفحة الأطفال.'
+                : 'Define emergency contacts once, then link them to one or more children from the Children page.'}
             </p>
           </div>
-          <button className="btn-primary" onClick={openAddModal} disabled={!selectedChildId}>
-            <Plus size={14} />
+          <button
+            className="btn-primary"
+            style={{ padding: '10px 18px', fontSize: '0.86rem' }}
+            onClick={openAddModal}
+          >
+            <Plus size={15} />
             <span>{t('dashContacts.addNewContact')}</span>
           </button>
         </div>
 
-        {/* Child Selector */}
-        {!childrenLoading && children.length > 0 && (
-          <div style={{ marginBottom: 20 }}>
-            <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
-              {t('dashContacts.viewingFor')}
-            </label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {children.map(child => (
-                <button
-                  key={child.id}
-                  onClick={() => setSelectedChildId(child.id)}
-                  style={{
-                    padding: '6px 14px',
-                    borderRadius: 20,
-                    border: '2px solid',
-                    borderColor: selectedChildId === child.id ? '#7c3aed' : 'var(--border-light)',
-                    background: selectedChildId === child.id ? '#f3effe' : 'transparent',
-                    color: selectedChildId === child.id ? '#7c3aed' : 'var(--text-muted)',
-                    fontWeight: 600,
-                    fontSize: '0.83rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                  }}
-                >
-                  {child.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Contacts List */}
+        {/* Loading / Error / Empty / List */}
         {loading ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 0', gap: 10, color: 'var(--text-muted)' }}>
-            <Loader2 size={20} className="spin" />
-            <span>{t('dashContacts.loading')}</span>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '40px 0', color: 'var(--text-muted)' }}>
+            <Loader2 size={24} className="spin" />
           </div>
         ) : error ? (
-          <div style={{ textAlign: 'center', color: '#dc2626', padding: '30px 0', fontSize: '0.88rem' }}>
-            ⚠️ {error}
+          <div style={{ padding: '24px', textAlign: 'center', color: '#dc2626', fontSize: '0.9rem' }}>
+            {error}
           </div>
         ) : contacts.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--text-muted)' }}>
-            <UserRound size={40} style={{ margin: '0 auto 12px', opacity: 0.3 }} />
-            <p style={{ fontWeight: 600, marginBottom: 4 }}>{t('dashContacts.noContactsTitle')}</p>
-            <p style={{ fontSize: '0.84rem' }}>
-              {t('dashContacts.noContactsDesc', { name: selectedChild?.name || t('dashContacts.yourChild') })}
+          <div style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+            <UserRound size={36} style={{ margin: '0 auto 12px', opacity: 0.4 }} />
+            <p style={{ fontSize: '0.92rem', marginBottom: 14 }}>
+              {isArabic ? 'لم يتم إضافة أي جهة اتصال طوارئ بعد.' : 'No emergency contacts defined yet.'}
             </p>
+            <button
+              className="btn-primary"
+              style={{ padding: '9px 18px', fontSize: '0.84rem' }}
+              onClick={openAddModal}
+            >
+              <Plus size={14} />
+              <span>{t('dashContacts.addFirstContact')}</span>
+            </button>
           </div>
         ) : (
-          <div className="dash-contact-list">
-            {contacts.map((contact) => (
-              <div key={contact.id} className="dash-contact-item">
-                <div style={{ flex: 1 }}>
-                  <div className="dash-contact-name-row">
-                    <strong>{contact.name}</strong>
-                    <span
-                      className="dash-priority-pill"
-                      style={{ background: PRIORITY_COLORS[contact.priority] + '18', color: PRIORITY_COLORS[contact.priority], border: `1.5px solid ${PRIORITY_COLORS[contact.priority]}40` }}
+          <div className="dash-contacts-list" style={{ marginTop: 18 }}>
+            {contacts.map((contact) => {
+              const priorityColor = PRIORITY_COLORS[contact.priority] || PRIORITY_COLORS.Other;
+              const linkedChildren = contact.children || [];
+              return (
+                <div key={contact.id} className="dash-contact-card">
+                  <div className="dash-contact-info">
+                    <div className="dash-contact-top">
+                      <strong>{contact.name}</strong>
+                      <span
+                        className="dash-contact-priority"
+                        style={{
+                          background: `${priorityColor}15`,
+                          color: priorityColor,
+                          border: `1px solid ${priorityColor}30`,
+                        }}
+                      >
+                        {contact.priority}
+                      </span>
+                    </div>
+                    <div className="dash-contact-meta">
+                      {contact.relationship} · {contact.phoneNumber}
+                    </div>
+                    {linkedChildren.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', color: '#6b6685', fontWeight: 600 }}>
+                          <Users size={12} />
+                          {isArabic ? 'مرتبط بـ:' : 'Linked to:'}
+                        </span>
+                        {linkedChildren.map((ch) => (
+                          <span
+                            key={ch.id}
+                            style={{
+                              fontSize: '0.72rem',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: 999,
+                              background: '#f4f0ff',
+                              color: '#582be8',
+                            }}
+                          >
+                            {ch.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <a
+                      href={`tel:${contact.phoneNumber}`}
+                      className="btn-secondary"
+                      style={{ padding: '7px 14px', fontSize: '0.8rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5 }}
                     >
-                      {t(`dashContacts.priority.${contact.priority}`, { defaultValue: contact.priority })}
-                    </span>
-                  </div>
-                  <div className="dash-contact-phone">
-                    {contact.relationship} · {contact.phoneNumber}
+                      <PhoneCall size={13} />
+                      <span>{t('dashContacts.call')}</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(contact)}
+                      title={t('dashContacts.editContactTitle')}
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid var(--border-card)',
+                        borderRadius: 8,
+                        padding: '7px 9px',
+                        cursor: 'pointer',
+                        color: 'var(--text-muted)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(contact.id)}
+                      disabled={deletingId === contact.id}
+                      title={t('dashContacts.deleteContactTitle')}
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid #fecaca',
+                        borderRadius: 8,
+                        padding: '7px 9px',
+                        cursor: 'pointer',
+                        color: '#dc2626',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      {deletingId === contact.id ? <Loader2 size={14} className="spin" /> : <Trash2 size={14} />}
+                    </button>
                   </div>
                 </div>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <a
-                    href={`tel:${contact.phoneNumber}`}
-                    className="btn-secondary"
-                    style={{ padding: '6px 12px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 5, textDecoration: 'none' }}
-                  >
-                    <PhoneCall size={13} />
-                    <span>{t('dashContacts.call')}</span>
-                  </a>
-                  <button
-                    className="btn-secondary"
-                    style={{ padding: '6px 12px', fontSize: '0.78rem' }}
-                    onClick={() => openEditModal(contact)}
-                  >
-                    <Pencil size={13} />
-                  </button>
-                  <button
-                    className="btn-secondary"
-                    style={{ padding: '6px 10px', fontSize: '0.78rem', color: '#dc2626', borderColor: '#fecaca' }}
-                    onClick={() => handleDelete(contact.id)}
-                    disabled={deletingId === contact.id}
-                  >
-                    {deletingId === contact.id ? <Loader2 size={13} className="spin" /> : <Trash2 size={13} />}
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Add / Edit Modal */}
+      {/* Add / Edit Contact Modal */}
       {showModal && (
         <div
-          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
-          onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}
+          className="modal-overlay"
+          onClick={closeModal}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.5)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: 16,
+          }}
         >
-          <div style={{ background: '#fff', borderRadius: 16, padding: 28, width: '100%', maxWidth: 480, boxShadow: '0 20px 60px rgba(0,0,0,0.15)' }}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#fff',
+              borderRadius: 16,
+              padding: 28,
+              width: '100%',
+              maxWidth: 440,
+              boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
+            }}
+          >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>
                 {editingContact ? t('dashContacts.editModalTitle') : t('dashContacts.addModalTitle')}
               </h3>
-              <button onClick={closeModal} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-                <X size={20} />
+              <button
+                type="button"
+                onClick={closeModal}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4 }}
+              >
+                <X size={18} />
               </button>
             </div>
 
             <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div className="form-group">
-                <label>{t('dashContacts.fullNameLabel')}</label>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
+                  {t('dashContacts.fullNameLabel')}
+                </label>
                 <input
                   type="text"
-                  placeholder={t('dashContacts.fullNamePlaceholder')}
                   value={formData.name}
-                  onChange={e => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                  placeholder={t('dashContacts.fullNamePlaceholder')}
                   required
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border-card)',
+                    fontSize: '0.88rem',
+                    boxSizing: 'border-box',
+                  }}
                 />
               </div>
 
-              <div className="form-group">
-                <label>{t('dashContacts.relationshipLabel')}</label>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
+                  {t('dashContacts.relationshipLabel')}
+                </label>
                 <input
                   type="text"
-                  placeholder={t('dashContacts.relationshipPlaceholder')}
                   value={formData.relationship}
-                  onChange={e => setFormData({ ...formData, relationship: e.target.value })}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, relationship: e.target.value }))}
+                  placeholder={t('dashContacts.relationshipPlaceholder')}
                   required
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border-card)',
+                    fontSize: '0.88rem',
+                    boxSizing: 'border-box',
+                  }}
                 />
               </div>
 
-              <div className="form-group">
-                <label>{t('dashContacts.phoneLabel')}</label>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
+                  {t('dashContacts.phoneNumberLabel')}
+                </label>
                 <input
                   type="tel"
-                  placeholder="+970599000000"
                   value={formData.phoneNumber}
-                  onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, phoneNumber: e.target.value }))}
+                  placeholder={t('dashContacts.phoneNumberPlaceholder')}
                   required
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border-card)',
+                    fontSize: '0.88rem',
+                    boxSizing: 'border-box',
+                  }}
                 />
               </div>
 
-              <div className="form-group">
-                <label>{t('dashContacts.priorityLabel')}</label>
-                <select
-                  value={formData.priority}
-                  onChange={e => setFormData({ ...formData, priority: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border-light)', fontSize: '0.9rem', outline: 'none' }}
-                >
-                  {PRIORITY_OPTIONS.map(p => (
-                    <option key={p} value={p}>{t(`dashContacts.priority.${p}`)}</option>
-                  ))}
-                </select>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
+                  {t('dashContacts.priorityLabel')}
+                </label>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {PRIORITY_OPTIONS.map((p) => {
+                    const active = formData.priority === p;
+                    const color = PRIORITY_COLORS[p];
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setFormData((prev) => ({ ...prev, priority: p }))}
+                        style={{
+                          padding: '6px 14px',
+                          borderRadius: 20,
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          border: active ? `1.5px solid ${color}` : '1px solid var(--border-card)',
+                          background: active ? `${color}18` : '#fff',
+                          color: active ? color : 'var(--text-muted)',
+                        }}
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {formError && (
-                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: '10px 14px', color: '#dc2626', fontSize: '0.84rem' }}>
-                  ⚠️ {formError}
+                <div style={{ color: '#dc2626', fontSize: '0.82rem', fontWeight: 500 }}>
+                  {formError}
                 </div>
               )}
 
-              <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
-                <button type="button" className="btn-secondary" style={{ flex: 1 }} onClick={closeModal}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 8 }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ padding: '9px 18px', fontSize: '0.84rem' }}
+                  onClick={closeModal}
+                >
                   {t('dashContacts.cancel')}
                 </button>
-                <button type="submit" className="btn-primary" style={{ flex: 1 }} disabled={saving}>
-                  {saving ? <Loader2 size={16} className="spin" /> : null}
-                  <span>{saving ? t('dashContacts.saving') : editingContact ? t('dashContacts.saveChanges') : t('dashContacts.addContact')}</span>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={saving}
+                  style={{ padding: '9px 20px', fontSize: '0.84rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                >
+                  {saving && <Loader2 size={14} className="spin" />}
+                  <span>{editingContact ? t('dashContacts.saveChanges') : t('dashContacts.addContact')}</span>
                 </button>
               </div>
             </form>

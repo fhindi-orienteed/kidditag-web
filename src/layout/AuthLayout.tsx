@@ -1,10 +1,12 @@
-import { Outlet, Link } from "react-router-dom";
+import { Outlet, Link, Navigate, useLocation } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import LoginPageDetails from "../pages/auth/details";
 import type { AuthContextType } from "../pages/auth/context";
 import LanguageToggle from "../components/LanguageToggle";
 import Logo from "../components/Logo";
+import { useAuth } from "../context/AuthContext";
+import { extractLangFromPathname, stripLangPrefix } from "../utils/i18nRouting";
 
 interface AuthLayoutProps {
   onOpenActivation?: () => void;
@@ -12,6 +14,20 @@ interface AuthLayoutProps {
 
 export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+
+  const strippedPath = stripLangPrefix(location.pathname);
+  const isGuestOnlyRoute =
+    strippedPath === "/auth" ||
+    strippedPath === "/auth/login" ||
+    strippedPath === "/auth/register";
+
+  if (isAuthenticated && isGuestOnlyRoute) {
+    const urlLang = extractLangFromPathname(location.pathname);
+    return <Navigate to={urlLang ? `/${urlLang}/dashboard` : "/dashboard"} replace />;
+  }
+
   const contextValue: AuthContextType = {
     onOpenActivation,
   };

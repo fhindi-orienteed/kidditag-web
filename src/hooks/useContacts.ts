@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -8,7 +8,9 @@ export interface ContactItem {
   relationship: string;
   phoneNumber: string;
   priority: 'Primary' | 'Secondary' | 'Doctor' | 'Other';
-  childId: number;
+  userId?: number | null;
+  childId?: number | null;
+  children?: Array<{ id: number; name: string }>;
   createdAt?: string;
 }
 
@@ -19,16 +21,18 @@ export const useContacts = (initialChildId?: number) => {
   const [error, setError] = useState<string | null>(null);
 
   const fetchContacts = useCallback(async (childId?: number) => {
-    const targetId = childId || initialChildId;
-    if (!isAuthenticated || !targetId) {
+    if (!isAuthenticated) {
       setContacts([]);
       return;
     }
 
+    const targetChildId = childId ?? initialChildId;
+    const endpoint = targetChildId ? `/contacts/child/${targetChildId}` : '/contacts';
+
     try {
       setLoading(true);
       setError(null);
-      const res = await api.get(`/contacts/child/${targetId}`);
+      const res = await api.get(endpoint);
       const data = res.data;
       const list = Array.isArray(data) ? data : (data?.data || []);
       setContacts(list);
@@ -38,6 +42,22 @@ export const useContacts = (initialChildId?: number) => {
       setLoading(false);
     }
   }, [isAuthenticated, initialChildId]);
+
+  useEffect(() => {
+    fetchContacts();
+  }, [fetchContacts]);
+
+  const createContact = useCallback(async (data: { name: string; relationship: string; phoneNumber: string; priority: string }) => {
+    try {
+      setError(null);
+      const res = await api.post('/contacts', data);
+      const created = res.data?.data || res.data;
+      await fetchContacts();
+      return created;
+    } catch (err: any) {
+      throw new Error(err.message || 'Failed to add contact');
+    }
+  }, [fetchContacts]);
 
   const addContact = useCallback(async (childId: number, data: { name: string; relationship: string; phoneNumber: string; priority: string }) => {
     try {
@@ -51,7 +71,11 @@ export const useContacts = (initialChildId?: number) => {
     }
   }, [fetchContacts]);
 
-  const updateContact = useCallback(async (contactId: number, childId: number, data: { name?: string; relationship?: string; phoneNumber?: string; priority?: string }) => {
+  const updateContact = useCallback(async (
+    contactId: number,
+    data: { name?: string; relationship?: string; phoneNumber?: string; priority?: string },
+    childId?: number
+  ) => {
     try {
       setError(null);
       const res = await api.put(`/contacts/${contactId}`, data);
@@ -63,7 +87,7 @@ export const useContacts = (initialChildId?: number) => {
     }
   }, [fetchContacts]);
 
-  const deleteContact = useCallback(async (contactId: number, childId: number) => {
+  const deleteContact = useCallback(async (contactId: number, childId?: number) => {
     try {
       setError(null);
       await api.delete(`/contacts/${contactId}`);
@@ -73,13 +97,26 @@ export const useContacts = (initialChildId?: number) => {
     }
   }, [fetchContacts]);
 
+  const syncChildContacts = useCallback(async (childId: number, contactIds: number[]) => {
+    try {
+      setError(null);
+      const res = await api.put(`/contacts/child/${childId}/links`, { contactIds });
+      await fetchContacts();
+      return res.data?.data || res.data;
+    } catch (err: any) {
+      throw new Error(err.message || 'Failed to link contacts');
+    }
+  }, [fetchContacts]);
+
   return {
     contacts,
     loading,
     error,
     fetchContacts,
+    createContact,
     addContact,
     updateContact,
     deleteContact,
+    syncChildContacts,
   };
 };

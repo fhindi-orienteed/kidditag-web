@@ -1,7 +1,9 @@
 import { useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse } from 'lucide-react';
+import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
+import { useContacts } from '../../../hooks/useContacts';
 import { useAuth } from '../../../context/AuthContext';
 import { PrintableSafetyCardModal } from '../../../components/PrintableSafetyCardModal';
 
@@ -12,7 +14,9 @@ interface ChildrenPageProps {
 export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const { t, i18n } = useTranslation();
   const { isAuthenticated } = useAuth();
-  const { children, loading, error, updateChild, createChild, deleteChild } = useChildren();
+  const { children, loading, error, fetchChildren, updateChild, createChild, deleteChild } = useChildren();
+  const { contacts: allContacts, syncChildContacts } = useContacts();
+  const isArabic = i18n.language === 'ar';
 
   const [uploadingId, setUploadingId] = useState<number | null>(null);
   const [successId, setSuccessId] = useState<number | null>(null);
@@ -27,6 +31,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [newGender, setNewGender] = useState<'male' | 'female'>('male');
   const [newAllergies, setNewAllergies] = useState('');
   const [newMedical, setNewMedical] = useState('');
+  const [newContactIds, setNewContactIds] = useState<number[]>([]);
   const [addingChild, setAddingChild] = useState(false);
 
   // Edit child details modal state
@@ -37,7 +42,11 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [editGender, setEditGender] = useState<'male' | 'female'>('male');
   const [editAllergies, setEditAllergies] = useState('');
   const [editMedical, setEditMedical] = useState('');
+  const [editContactIds, setEditContactIds] = useState<number[]>([]);
   const [savingEdit, setSavingEdit] = useState(false);
+
+  const toggleContactId = (list: number[], id: number) =>
+    list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 
   const todayIso = new Date().toISOString().split('T')[0];
 
@@ -113,6 +122,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
     setEditGender(child.gender?.toLowerCase() === 'female' ? 'female' : 'male');
     setEditAllergies(child.allergies || '');
     setEditMedical(child.medicalInfo || '');
+    setEditContactIds((child.contacts || []).map((c: any) => c.id));
   };
 
   // Save edited child details
@@ -133,6 +143,8 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         allergies: editAllergies.trim(),
         medicalInfo: editMedical.trim(),
       });
+      await syncChildContacts(editingChild.id, editContactIds);
+      await fetchChildren();
       setEditingChild(null);
     } catch (err: any) {
       alert(err.message || t('dashChildren.failedUpdateChild'));
@@ -149,7 +161,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
     try {
       const firstName = newFirstName.trim();
       const lastName = newLastName.trim();
-      await createChild({
+      const created = await createChild({
         firstName,
         lastName,
         name: `${firstName} ${lastName}`.trim(),
@@ -158,12 +170,17 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         allergies: newAllergies.trim() || undefined,
         medicalInfo: newMedical.trim() || undefined,
       });
+      if (created?.id && newContactIds.length > 0) {
+        await syncChildContacts(created.id, newContactIds);
+        await fetchChildren();
+      }
       setNewFirstName('');
       setNewLastName('');
       setNewBirthDate('');
       setNewGender('male');
       setNewAllergies('');
       setNewMedical('');
+      setNewContactIds([]);
       setShowAddModal(false);
     } catch (err: any) {
       alert(err.message || t('dashChildren.failedAddChild'));
@@ -356,6 +373,30 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                       </span>
                     </div>
                   </div>
+
+                  <div className="child-detail-row">
+                    <span className="child-detail-icon purple">
+                      <PhoneCall size={14} />
+                    </span>
+                    <div className="child-detail-body">
+                      <span className="child-detail-label">
+                        {isArabic ? 'جهات الطوارئ:' : 'Contacts:'}
+                      </span>
+                      {child.contacts && child.contacts.length > 0 ? (
+                        <div className="child-tag-codes">
+                          {child.contacts.map((ct) => (
+                            <span key={ct.id} className="child-tag-chip" style={{ fontFamily: 'inherit' }}>
+                              {ct.name}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="child-detail-value">
+                          {isArabic ? 'غير مرتبط' : 'None linked'}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Single Primary Footer Action */}
@@ -458,7 +499,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                 />
               </div>
 
-              <div style={{ marginBottom: 18 }}>
+              <div style={{ marginBottom: 16 }}>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.medicalNotesLabel')}</label>
                 <textarea 
                   className="dash-input" 
@@ -467,6 +508,50 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   onChange={(e) => setEditMedical(e.target.value)}
                   style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5', minHeight: 70 }}
                 />
+              </div>
+
+              <div style={{ marginBottom: 18 }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>
+                  {isArabic ? 'ربط جهات اتصال الطوارئ' : 'Linked Emergency Contacts'}
+                </label>
+                {allContacts.length === 0 ? (
+                  <p style={{ fontSize: '0.8rem', color: '#8d89a5', margin: 0 }}>
+                    {isArabic ? 'لا توجد جهات اتصال بعد. ' : 'No emergency contacts defined yet. '}
+                    <Link to="/dashboard/contacts" style={{ color: '#582be8', fontWeight: 600 }}>
+                      {isArabic ? 'إضافة جهة اتصال' : 'Add contacts'}
+                    </Link>
+                  </p>
+                ) : (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {allContacts.map((ct) => {
+                      const selected = editContactIds.includes(ct.id);
+                      return (
+                        <button
+                          key={ct.id}
+                          type="button"
+                          onClick={() => setEditContactIds((prev) => toggleContactId(prev, ct.id))}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '7px 12px',
+                            borderRadius: 10,
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            border: selected ? '1.5px solid #582be8' : '1px solid #e7e2f5',
+                            background: selected ? '#f4f0ff' : '#ffffff',
+                            color: selected ? '#582be8' : '#595573',
+                          }}
+                        >
+                          {selected && <Check size={13} />}
+                          <span>{ct.name}</span>
+                          <span style={{ opacity: 0.7, fontSize: '0.72rem' }}>({ct.relationship})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
@@ -563,7 +648,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                 />
               </div>
 
-              <div style={{ marginBottom: 18 }}>
+              <div style={{ marginBottom: 16 }}>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.medicalNotesLabel')}</label>
                 <textarea
                   className="dash-input"
@@ -572,6 +657,50 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   onChange={(e) => setNewMedical(e.target.value)}
                   style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5', minHeight: 64 }}
                 />
+              </div>
+
+              <div style={{ marginBottom: 18 }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>
+                  {isArabic ? 'ربط جهات اتصال الطوارئ' : 'Link Emergency Contacts'}
+                </label>
+                {allContacts.length === 0 ? (
+                  <p style={{ fontSize: '0.8rem', color: '#8d89a5', margin: 0 }}>
+                    {isArabic ? 'لا توجد جهات اتصال بعد. ' : 'No emergency contacts defined yet. '}
+                    <Link to="/dashboard/contacts" style={{ color: '#582be8', fontWeight: 600 }}>
+                      {isArabic ? 'إضافة جهة اتصال' : 'Add contacts'}
+                    </Link>
+                  </p>
+                ) : (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {allContacts.map((ct) => {
+                      const selected = newContactIds.includes(ct.id);
+                      return (
+                        <button
+                          key={ct.id}
+                          type="button"
+                          onClick={() => setNewContactIds((prev) => toggleContactId(prev, ct.id))}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '7px 12px',
+                            borderRadius: 10,
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            border: selected ? '1.5px solid #582be8' : '1px solid #e7e2f5',
+                            background: selected ? '#f4f0ff' : '#ffffff',
+                            color: selected ? '#582be8' : '#595573',
+                          }}
+                        >
+                          {selected && <Check size={13} />}
+                          <span>{ct.name}</span>
+                          <span style={{ opacity: 0.7, fontSize: '0.72rem' }}>({ct.relationship})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>

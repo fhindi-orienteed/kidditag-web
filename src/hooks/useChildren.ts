@@ -13,6 +13,13 @@ export interface ChildItem {
   allergies?: string;
   photoUrl?: string;
   tags?: any[];
+  contacts?: Array<{
+    id: number;
+    name: string;
+    relationship: string;
+    phoneNumber: string;
+    priority: string;
+  }>;
 }
 
 export interface CreateChildPayload {
