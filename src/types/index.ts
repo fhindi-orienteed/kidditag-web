@@ -8,6 +8,17 @@ export interface Tag {
   scans: number;
   lastScan: string;
   location: string;
+  latitude?: number | null;
+  longitude?: number | null;
+}
+
+export interface ApiTagScanSummary {
+  id: number;
+  latitude: number;
+  longitude: number;
+  locationName?: string | null;
+  accuracy?: number | null;
+  createdAt: string;
 }
 
 export interface ApiTag {
@@ -21,6 +32,10 @@ export interface ApiTag {
     medicalInfo: string | null;
     allergies: string | null;
   } | null;
+  scansCount?: number;
+  lastScan?: ApiTagScanSummary | null;
+  scans?: ApiTagScanSummary[];
+  _count?: { scans: number };
   createdAt: string;
   updatedAt: string;
 }

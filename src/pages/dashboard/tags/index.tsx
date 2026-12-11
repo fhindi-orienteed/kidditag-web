@@ -151,18 +151,36 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
   // Compile all tags with child metadata (prefer real API tags when authenticated, fallback to mock only if guest)
   const allTagsWithChild: (TagWithChild & { apiId?: number })[] = useMemo(() => {
     if (isAuthenticated) {
-      return apiTags.map((tag) => ({
-        id: tag.tagCode,
-        apiId: tag.id,
-        type: t('dashTags.defaultType'),
-        color: t('dashTags.defaultColor'),
-        status: tag.isActive ? 'Active' : 'Inactive',
-        scans: 0,
-        lastScan: new Date(tag.createdAt).toLocaleDateString(),
-        location: t('dashTags.defaultLocation'),
-        childName: tag.child?.name || t('dashTags.defaultChildName'),
-        childAvatar: '👧',
-      }));
+      return apiTags.map((tag) => {
+        const latestScan = tag.lastScan || tag.scans?.[0] || null;
+        const scansCount = tag.scansCount ?? tag._count?.scans ?? (latestScan ? 1 : 0);
+        const locationLabel = latestScan
+          ? (latestScan.locationName?.trim() || `${latestScan.latitude.toFixed(4)}, ${latestScan.longitude.toFixed(4)}`)
+          : t('dashTags.defaultLocation');
+        const lastScanLabel = latestScan
+          ? new Date(latestScan.createdAt).toLocaleString([], {
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : new Date(tag.createdAt).toLocaleDateString();
+
+        return {
+          id: tag.tagCode,
+          apiId: tag.id,
+          type: t('dashTags.defaultType'),
+          color: t('dashTags.defaultColor'),
+          status: tag.isActive ? 'Active' : 'Inactive',
+          scans: scansCount,
+          lastScan: lastScanLabel,
+          location: locationLabel,
+          latitude: latestScan?.latitude ?? null,
+          longitude: latestScan?.longitude ?? null,
+          childName: tag.child?.name || t('dashTags.defaultChildName'),
+          childAvatar: '👧',
+        };
+      });
     }
 
     const list: TagWithChild[] = [];

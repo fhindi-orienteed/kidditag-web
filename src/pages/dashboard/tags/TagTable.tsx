@@ -147,10 +147,24 @@ export default function TagTable({
                   {/* Last Known Location */}
                   <td className="td-location">
                     <div className="table-location-cell">
-                      <div className="table-location-title" title={tag.location}>
-                        <MapPin size={13} className="stat-pin-icon" />
-                        <span className="truncate-text">{tag.location || t('dashTags.table.locationReady')}</span>
-                      </div>
+                      {tag.latitude != null && tag.longitude != null ? (
+                        <a
+                          href={`https://www.google.com/maps?q=${tag.latitude},${tag.longitude}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="table-location-title"
+                          title={tag.location}
+                          style={{ color: '#582be8', textDecoration: 'none' }}
+                        >
+                          <MapPin size={13} className="stat-pin-icon" />
+                          <span className="truncate-text">{tag.location}</span>
+                        </a>
+                      ) : (
+                        <div className="table-location-title" title={tag.location}>
+                          <MapPin size={13} className="stat-pin-icon" />
+                          <span className="truncate-text">{tag.location || t('dashTags.table.locationReady')}</span>
+                        </div>
+                      )}
                       <div className={`table-location-time ${isRecent ? 'recent-highlight' : ''}`}>
                         <Clock size={11} />
                         <span>{tag.lastScan}</span>
