@@ -1,52 +1,51 @@
 @use '../abstracts' as *;
 
 // ===================================================================
-// KiddieTag Public Emergency Scan Profile (/scan/:tagCode)
-// Clean, calming, high-trust mobile-first emergency pass UI
+// KiddieTag Public Emergency Scan Profile (/tag/:tagCode)
+// Clean card-stack mobile-first emergency pass matching reference UI
 // ===================================================================
 
 .public-tag-page.pure-emergency-view {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 18% 12%, rgba(88, 43, 232, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 85% 88%, rgba(14, 167, 107, 0.1) 0%, transparent 45%),
-    linear-gradient(180deg, #f3efff 0%, #faf9fe 52%, #f4f2fc 100%);
+  background: #f8f7fc;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 28px 16px 48px;
+  padding: 0 0 40px;
   font-family: $font-body;
   color: $text-main;
 }
 
 .mobile-app-shell {
   width: 100%;
-  max-width: 456px;
-  background: #ffffff;
-  border-radius: 28px;
-  border: 1px solid rgba(231, 226, 245, 0.9);
-  box-shadow:
-    0 24px 60px -12px rgba(20, 13, 58, 0.14),
-    0 8px 20px -6px rgba(88, 43, 232, 0.08);
-  overflow: hidden;
+  max-width: 440px;
+  min-height: 100vh;
+  background: #f8f7fc;
 }
 
 // -------------------------------------------------------------------
-// Top Brand Header
+// Top Header (Logo + Verified + Share + Language Dropdown)
 // -------------------------------------------------------------------
 .scan-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px;
-  background: #ffffff;
-  border-bottom: 1px solid $border-light;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #ece8f8;
 }
 
 .scan-brand-link {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .scan-topbar-actions {
@@ -55,23 +54,699 @@
   gap: 8px;
 }
 
+.topbar-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #e9f9f1;
+  color: #0e8b55;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .scan-icon-btn {
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  background: $bg-subtle;
-  border: 1px solid $border-card;
+  background: #f5f3fc;
+  border: 1px solid #e7e2f5;
   color: $text-body;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: $transition-base;
+  transition: $transition-fast;
 
   &:hover {
     color: $brand-purple;
-    border-color: $brand-purple-border;
+    border-color: $brand-purple;
     background: $brand-purple-soft;
+  }
+}
+
+// -------------------------------------------------------------------
+// Main Card Stack Container
+// -------------------------------------------------------------------
+.scan-cards-stack {
+  padding: 16px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scan-card {
+  background: #ffffff;
+  border-radius: 22px;
+  border: 1px solid #ebe7f7;
+  padding: 20px 18px;
+  box-shadow: 0 4px 18px rgba(20, 13, 58, 0.04);
+}
+
+.demo-strip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: $accent-amber-soft;
+  border: 1px solid $accent-amber-border;
+  color: $accent-amber-dark;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+// -------------------------------------------------------------------
+// 1. Deep Navy Reassurance Banner
+// -------------------------------------------------------------------
+.scan-thanks-banner {
+  background: #160c45;
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 15px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(22, 12, 69, 0.18);
+}
+
+.thanks-heart-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #d8c4ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.thanks-text-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.thanks-title {
+  margin: 0 0 3px;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.thanks-body {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.45;
+}
+
+// -------------------------------------------------------------------
+// 2. Main Child Identity & Action Card
+// -------------------------------------------------------------------
+.scan-hero-card {
+  position: relative;
+  text-align: center;
+  margin-top: 72px;
+  padding: 18px 18px 18px;
+}
+
+.scan-avatar-circle {
+  width: 148px;
+  height: 148px;
+  margin: -92px auto 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.scan-child-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #ffffff;
+  box-shadow: 0 10px 26px rgba(20, 13, 58, 0.16), 0 0 0 2px #e4dcff;
+  display: block;
+}
+
+.scan-child-avatar-monogram {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #f1ecff;
+  border: 4px solid #ffffff;
+  box-shadow: 0 10px 26px rgba(88, 43, 232, 0.14), 0 0 0 2px #dfd5ff;
+  color: $brand-purple;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-heading;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hero-child-name {
+  font-family: $font-heading;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #140d3a;
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.hero-child-subtitle {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  color: #6b6685;
+  font-weight: 500;
+}
+
+.hero-highlight-pills {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.hero-pill-alert {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #fdecec;
+  color: #c53030;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.hero-pill-note {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #f1ecff;
+  color: $brand-purple;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.scan-btn-call-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #0e8b55;
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 18px -4px rgba(14, 139, 85, 0.42);
+  margin-bottom: 10px;
+  transition: $transition-base;
+
+  &:hover {
+    background: #0a7446;
+    transform: translateY(-1px);
+  }
+}
+
+.scan-btn-location-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: $brand-purple;
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -4px rgba(88, 43, 232, 0.36);
+  margin-bottom: 10px;
+  transition: $transition-base;
+
+  &:hover:not(:disabled) {
+    background: $brand-purple-hover;
+    transform: translateY(-1px);
+  }
+
+  &.sent {
+    background: #0e8b55;
+    box-shadow: 0 8px 18px -4px rgba(14, 139, 85, 0.36);
+  }
+
+  &:disabled {
+    opacity: 0.75;
+    cursor: wait;
+  }
+}
+
+.hero-call-disabled {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #f5f3fc;
+  color: $text-body;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.quick-msg-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.scan-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #f6f5fb;
+  border: 1px solid #ebe8f5;
+  color: #140d3a;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: $transition-fast;
+
+  &:hover {
+    background: #eee9ff;
+    border-color: #d8ccff;
+    color: $brand-purple;
+  }
+}
+
+.scan-btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #25d366;
+  border: 1px solid #1ebe5b;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 14px -4px rgba(37, 211, 102, 0.45);
+  transition: $transition-fast;
+
+  &:hover {
+    background: #1ebe5b;
+    transform: translateY(-1px);
+  }
+}
+
+.hero-privacy-note {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: #8d89a5;
+  line-height: 1.4;
+}
+
+// Dispatched GPS Card inside Hero Card
+.gps-live-card {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f5fbf8;
+  border: 1px solid #c6f0db;
+  text-align: start;
+}
+
+.gps-live-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gps-pin-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #ddf6ea;
+  color: #0e8b55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gps-city-text {
+  display: block;
+  font-size: 0.86rem;
+  color: $text-main;
+}
+
+.gps-coords-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  color: $text-muted;
+}
+
+.gps-accuracy-chip {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: $brand-purple-soft;
+  color: $brand-purple;
+  font-weight: 700;
+}
+
+.gps-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.gps-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-open-maps {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: $brand-purple;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.btn-re-locate {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #d9d3ec;
+  color: $text-body;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+// -------------------------------------------------------------------
+// 3. Soft Peach Medical Alert Card
+// -------------------------------------------------------------------
+.scan-medical-card {
+  background: #fff4f2;
+  border: 1px solid #ffd8d1;
+}
+
+.medical-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.medical-alert-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #d93829;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.medical-card-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #9b2218;
+}
+
+.medical-card-lead {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1c1338;
+  line-height: 1.45;
+}
+
+.medical-kv-box {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #ffe4de;
+  padding: 4px 14px;
+  margin-bottom: 14px;
+}
+
+.medical-kv-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 0.8rem;
+  border-bottom: 1px solid #f7efed;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.kv-label {
+  color: #847e99;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.kv-value {
+  color: #140d3a;
+  font-weight: 700;
+  text-align: end;
+}
+
+.kv-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #140d3a;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  .green {
+    color: #0e8b55;
+  }
+}
+
+.btn-call-emergency-outline {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid #e06152;
+  color: #c53030;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover {
+    background: #fee2e2;
+  }
+}
+
+// -------------------------------------------------------------------
+// 4. How to Help Child Feel Safe Card
+// -------------------------------------------------------------------
+.scan-section-title {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #140d3a;
+}
+
+.safe-guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.safe-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: #363150;
+  }
+
+  strong {
+    color: #140d3a;
+  }
+}
+
+.safe-guide-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #f2edff;
+  color: $brand-purple;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+// -------------------------------------------------------------------
+// 5. Emergency Contacts Card
+// -------------------------------------------------------------------
+.scan-contacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scan-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #f8f7fc;
+  border: 1px solid #eeebf8;
+}
+
+.scan-contact-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ece5ff;
+  color: $brand-purple;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.scan-contact-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scan-contact-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #140d3a;
+  line-height: 1.25;
+}
+
+.scan-contact-role {
+  font-size: 0.76rem;
+  color: #7c7794;
+  margin-top: 2px;
+}
+
+.scan-contact-call-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #0e8b55;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(14, 139, 85, 0.3);
+  transition: $transition-fast;
+
+  &:hover {
+    background: #0a7446;
+    transform: scale(1.04);
+  }
+}
+
+// -------------------------------------------------------------------
+// 6. Can't Reach Anyone Callout
+// -------------------------------------------------------------------
+.scan-cant-reach-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #f4f0ff;
+  border: 1px solid #e4dbff;
+}
+
+.cant-reach-icon {
+  color: $brand-purple;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cant-reach-text {
+  strong {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #140d3a;
+    margin-bottom: 3px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: #5a5575;
   }
 }
 
@@ -79,7 +754,7 @@
 // Loading & Error States
 // -------------------------------------------------------------------
 .fullscreen-state {
-  padding: 64px 28px;
+  padding: 72px 24px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -87,24 +762,24 @@
   gap: 12px;
 
   h2 {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: 800;
     color: $text-main;
     margin: 4px 0 0;
   }
 
   p {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: $text-body;
-    max-width: 320px;
+    max-width: 300px;
     line-height: 1.55;
     margin: 0;
   }
 }
 
 .loader-pulse-ring {
-  width: 72px;
-  height: 72px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   background: $brand-purple-soft;
   color: $brand-purple;
@@ -114,9 +789,9 @@
 }
 
 .error-icon-box {
-  width: 68px;
-  height: 68px;
-  border-radius: 20px;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
   background: $accent-red-soft;
   color: $accent-red;
   display: flex;
@@ -134,759 +809,41 @@
   background: $brand-purple;
   color: #ffffff;
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   border: none;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(88, 43, 232, 0.28);
-  transition: $transition-base;
-
-  &:hover {
-    background: $brand-purple-hover;
-    transform: translateY(-1px);
-  }
 }
 
 // -------------------------------------------------------------------
-// Profile Hero Section (Slim Banner + Centered Circular Avatar)
-// -------------------------------------------------------------------
-.emergency-content-wrapper {
-  display: flex;
-  flex-direction: column;
-}
-
-.scan-profile-hero {
-  position: relative;
-  text-align: center;
-  padding-bottom: 20px;
-  border-bottom: 1px solid $border-light;
-}
-
-.scan-hero-banner {
-  background: linear-gradient(135deg, #4b22ce 0%, #6d3ff8 62%, #0ea76b 150%);
-  padding: 14px 16px 56px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.emergency-badge-floating {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #ffffff;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.pulsing-beacon {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ff6b6b;
-  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.35);
-  animation: beaconPulse 1.8s infinite;
-}
-
-@keyframes beaconPulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.25);
-    opacity: 0.7;
-  }
-}
-
-.verified-chip-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(14, 167, 107, 0.92);
-  color: #ffffff;
-  padding: 5px 10px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
-.scan-avatar-wrapper {
-  width: 98px;
-  height: 98px;
-  margin: -48px auto 12px;
-  position: relative;
-  z-index: 2;
-}
-
-.scan-child-avatar-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 4px solid #ffffff;
-  box-shadow: 0 10px 24px rgba(20, 13, 58, 0.18);
-  display: block;
-}
-
-.scan-child-avatar-monogram {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  border: 4px solid #ffffff;
-  background: linear-gradient(135deg, #f0eaff 0%, #e4d8ff 100%);
-  color: $brand-purple;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: $font-heading;
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  box-shadow: 0 10px 24px rgba(88, 43, 232, 0.16);
-}
-
-.demo-strip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 auto 10px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: $accent-amber-soft;
-  border: 1px solid $accent-amber-border;
-  color: $accent-amber-dark;
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-
-.child-identity-sheet {
-  padding: 0 20px;
-}
-
-.hero-child-name {
-  font-family: $font-heading;
-  font-size: 1.55rem;
-  font-weight: 800;
-  color: $text-main;
-  margin: 0 0 10px;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.child-meta-chips {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tag-code-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: $bg-subtle;
-  border: 1px solid $border-card;
-  color: $text-body;
-  font-family: $font-mono;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: $transition-fast;
-
-  &:hover {
-    border-color: $brand-purple;
-    color: $brand-purple;
-  }
-
-  .green {
-    color: $accent-green;
-  }
-}
-
-.attr-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 600;
-
-  &.age {
-    background: $brand-purple-soft;
-    color: $brand-purple;
-  }
-
-  &.gender {
-    background: #eef2ff;
-    color: #4338ca;
-  }
-
-  &.blood {
-    background: $accent-red-soft;
-    color: $accent-red-dark;
-  }
-}
-
-.spoken-language-row {
-  margin-top: 10px;
-  font-size: 0.82rem;
-  color: $text-body;
-
-  strong {
-    color: $text-main;
-    font-weight: 700;
-  }
-}
-
-// -------------------------------------------------------------------
-// Urgent Call & Quick Actions
-// -------------------------------------------------------------------
-.urgent-call-section {
-  padding: 20px 20px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.urgent-call-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: $accent-red;
-}
-
-.hero-call-button {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 14px 18px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #0ea76b 0%, #088c58 100%);
-  color: #ffffff;
-  text-decoration: none;
-  box-shadow: 0 12px 24px -6px rgba(14, 167, 107, 0.45);
-  transition: $transition-base;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 28px -6px rgba(14, 167, 107, 0.55);
-  }
-}
-
-.call-bubble-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.call-text-box {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  text-align: start;
-}
-
-.call-title {
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  line-height: 1.25;
-}
-
-.call-number {
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.9);
-  margin-top: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hero-call-disabled {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: $bg-subtle;
-  border: 1px solid $border-card;
-  color: $text-body;
-  font-size: 0.86rem;
-  font-weight: 600;
-}
-
-.quick-msg-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.msg-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 14px;
-  border-radius: 14px;
-  font-size: 0.86rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: $transition-base;
-
-  &.whatsapp-btn {
-    background: #ecfdf5;
-    border: 1px solid #bbf7d0;
-    color: #047857;
-
-    &:hover {
-      background: #d1fae5;
-    }
-  }
-
-  &.sms-btn {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    color: #1d4ed8;
-
-    &:hover {
-      background: #dbeafe;
-    }
-  }
-}
-
-// -------------------------------------------------------------------
-// GPS Location Dispatch
-// -------------------------------------------------------------------
-.gps-dispatch-section {
-  padding: 0 20px 18px;
-}
-
-.btn-gps-trigger {
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: $brand-purple-soft;
-  border: 1px solid $brand-purple-border;
-  color: $brand-purple;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: $transition-base;
-
-  &:hover:not(:disabled) {
-    background: #ebe3ff;
-    border-color: $brand-purple;
-  }
-
-  &.sent {
-    background: $accent-green-soft;
-    border-color: $accent-green-border;
-    color: $accent-green-dark;
-  }
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: wait;
-  }
-}
-
-.gps-live-card {
-  margin-top: 10px;
-  padding: 14px;
-  border-radius: 14px;
-  background: #f8fafc;
-  border: 1px solid $border-card;
-}
-
-.gps-live-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.gps-pin-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: $accent-green-soft;
-  color: $accent-green-dark;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.gps-city-text {
-  display: block;
-  font-size: 0.9rem;
-  color: $text-main;
-}
-
-.gps-coords-text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-  font-size: 0.74rem;
-  color: $text-muted;
-}
-
-.gps-accuracy-chip {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: $brand-purple-soft;
-  color: $brand-purple;
-  font-weight: 700;
-}
-
-.gps-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.gps-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.btn-open-maps {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: $brand-purple;
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.btn-re-locate {
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid $border-card;
-  color: $text-body;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-// -------------------------------------------------------------------
-// Medical & Allergies Sheet
-// -------------------------------------------------------------------
-.emergency-medical-sheet {
-  padding: 18px 20px;
-  border-top: 1px solid $border-light;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.sheet-heading-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  .heart-icon {
-    color: $accent-red;
-    flex-shrink: 0;
-  }
-}
-
-.sheet-title {
-  font-size: 0.98rem;
-  font-weight: 800;
-  color: $text-main;
-  margin: 0;
-}
-
-.sheet-sub {
-  font-size: 0.78rem;
-  color: $text-muted;
-  margin: 2px 0 0;
-}
-
-.medical-item-box {
-  padding: 13px 14px;
-  border-radius: 14px;
-  border: 1px solid transparent;
-
-  &.allergy-alert {
-    background: #fff5f5;
-    border-color: #fed7d7;
-    .medical-label {
-      color: #c53030;
-    }
-    .medical-desc {
-      color: #742a2a;
-    }
-  }
-
-  &.condition-alert {
-    background: #faf7ff;
-    border-color: #e4d8ff;
-    .medical-label {
-      color: $brand-purple;
-    }
-    .medical-desc {
-      color: $text-body;
-    }
-  }
-
-  &.comfort-alert {
-    background: #f0f9ff;
-    border-color: #bae6fd;
-    .medical-label {
-      color: #0369a1;
-    }
-    .medical-desc {
-      color: #0c4a6e;
-    }
-  }
-}
-
-.medical-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  margin-bottom: 5px;
-}
-
-.medical-desc {
-  margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.5;
-}
-
-// -------------------------------------------------------------------
-// Additional Emergency Contacts
-// -------------------------------------------------------------------
-.additional-contacts-sheet {
-  padding: 18px 20px;
-  border-top: 1px solid $border-light;
-}
-
-.section-label-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: $text-main;
-  margin: 0 0 12px;
-
-  svg {
-    color: $brand-purple;
-  }
-}
-
-.contacts-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.contact-card-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: $bg-subtle;
-  border: 1px solid $border-light;
-}
-
-.contact-card-meta {
-  min-width: 0;
-  flex: 1;
-}
-
-.contact-card-name-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.contact-card-name {
-  font-size: 0.9rem;
-  color: $text-main;
-}
-
-.contact-pill {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #ffffff;
-  color: $brand-purple;
-  border: 1px solid $brand-purple-border;
-}
-
-.contact-card-phone {
-  display: block;
-  font-size: 0.8rem;
-  color: $text-muted;
-  margin-top: 2px;
-}
-
-.btn-contact-call {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: $accent-green;
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-decoration: none;
-  flex-shrink: 0;
-  transition: $transition-fast;
-
-  &:hover {
-    background: $accent-green-dark;
-  }
-}
-
-// -------------------------------------------------------------------
-// Finder Guide Checklist & 911 Trigger
-// -------------------------------------------------------------------
-.finder-guide-sheet {
-  padding: 18px 20px 22px;
-  border-top: 1px solid $border-light;
-  background: #fcfbfe;
-}
-
-.finder-steps-list {
-  margin: 0 0 16px;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  counter-reset: finder-step;
-
-  li {
-    counter-increment: finder-step;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 0.84rem;
-    line-height: 1.5;
-    color: $text-body;
-
-    &::before {
-      content: counter(finder-step);
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: $brand-purple-soft;
-      color: $brand-purple;
-      font-size: 0.72rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    strong {
-      color: $text-main;
-    }
-  }
-}
-
-.btn-call-911-trigger {
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 16px;
-  border-radius: 14px;
-  background: $accent-red-soft;
-  border: 1px solid $accent-red-border;
-  color: $accent-red-dark;
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: $transition-fast;
-
-  &:hover {
-    background: #fee2e2;
-  }
-}
-
-// -------------------------------------------------------------------
-// Footer
+// Minimal Privacy Footer
 // -------------------------------------------------------------------
 .public-tag-footer {
-  padding: 16px 20px 20px;
-  border-top: 1px solid $border-light;
-  background: #ffffff;
+  padding: 20px 20px 28px;
   text-align: center;
 }
 
-.footer-website-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: $brand-purple;
-  text-decoration: none;
-  margin-bottom: 4px;
-
-  &:hover {
-    text-decoration: underline;
-  }
+.footer-privacy-line {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  color: #8b87a1;
+  line-height: 1.45;
 }
 
-.footer-copyright {
+.footer-brand-line {
   margin: 0;
-  font-size: 0.72rem;
-  color: $text-muted;
+  font-size: 0.76rem;
+  color: #7a7591;
+}
+
+.footer-brand-link {
+  color: $brand-purple;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.footer-report-link {
+  color: #6b6685;
+  text-decoration: underline;
 }
 
 // -------------------------------------------------------------------
@@ -971,20 +928,17 @@
   text-decoration: none;
 }
 
-// -------------------------------------------------------------------
-// Mobile Full-Bleed Adaptation
-// -------------------------------------------------------------------
-@media (max-width: 520px) {
+// Desktop subtle framing
+@media (min-width: 521px) {
   .public-tag-page.pure-emergency-view {
-    padding: 0;
-    background: #ffffff;
+    padding: 24px 16px 48px;
   }
 
   .mobile-app-shell {
-    max-width: 100%;
-    border-radius: 0;
-    border: none;
-    box-shadow: none;
-    min-height: 100vh;
+    min-height: auto;
+    border-radius: 28px;
+    border: 1px solid #e7e2f5;
+    box-shadow: 0 24px 60px rgba(20, 13, 58, 0.1);
+    overflow: hidden;
   }
 }
