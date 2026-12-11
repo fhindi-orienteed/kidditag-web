@@ -1,18 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Globe, ChevronDown, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  SUPPORTED_LANGUAGES,
+  buildLocalizedPath,
+  getLanguageOption,
+} from '../utils/i18nRouting';
 
-export interface LanguageOption {
-  code: string;
-  label: string;
-  shortLabel: string;
-  dir: 'ltr' | 'rtl';
-}
-
-export const SUPPORTED_LANGUAGES: LanguageOption[] = [
-  { code: 'en', label: 'English', shortLabel: 'EN', dir: 'ltr' },
-  { code: 'ar', label: 'العربية', shortLabel: 'عربي', dir: 'rtl' },
-];
+export { SUPPORTED_LANGUAGES, type LanguageOption } from '../utils/i18nRouting';
 
 interface LanguageToggleProps {
   className?: string;
@@ -24,12 +20,12 @@ export default function LanguageToggle({
   showFullLabel = false,
 }: LanguageToggleProps) {
   const { i18n } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const normalizedLang = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0];
-  const currentLang =
-    SUPPORTED_LANGUAGES.find((lang) => lang.code === normalizedLang) || SUPPORTED_LANGUAGES[0];
+  const currentLang = getLanguageOption(i18n.resolvedLanguage || i18n.language);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -52,6 +48,15 @@ export default function LanguageToggle({
   const handleSelectLanguage = (code: string) => {
     i18n.changeLanguage(code);
     setOpen(false);
+    const nextUrl = buildLocalizedPath(
+      location.pathname,
+      code,
+      location.search,
+      location.hash
+    );
+    if (nextUrl !== `${location.pathname}${location.search}${location.hash}`) {
+      navigate(nextUrl);
+    }
   };
 
   return (

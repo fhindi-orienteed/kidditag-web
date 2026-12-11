@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { useState, useEffect, Fragment } from "react";
+import { Routes, Route, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import WebsiteLayout from "./layout/WebsiteLayout";
 import LandingPage from "./pages/LandingPage";
@@ -28,106 +28,127 @@ import AdminAccountsPage from "./pages/dashboard/admin/accounts";
 import AdminAccountDetailsPage from "./pages/dashboard/admin/accounts/details";
 import AdminRoute from "./components/AdminRoute";
 import PublicTagProfilePage from "./pages/PublicTagProfilePage";
+import {
+  DEFAULT_LANGUAGE,
+  SUPPORTED_LANG_CODES,
+  extractLangFromPathname,
+  getLanguageOption,
+} from "./utils/i18nRouting";
 import "@styles/pages/landing.scss";
 
 export default function App() {
   const [isActivationOpen, setIsActivationOpen] = useState(false);
   const [activationCode, setActivationCode] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
   const { i18n } = useTranslation();
 
+  // Sync active i18n language whenever URL contains a language prefix (/en, /ar, ...)
   useEffect(() => {
-    const isArabic = i18n.language === "ar";
-    document.documentElement.dir = isArabic ? "rtl" : "ltr";
-    document.documentElement.lang = isArabic ? "ar" : "en";
-  }, [i18n.language]);
+    const urlLang = extractLangFromPathname(location.pathname);
+    if (urlLang && i18n.language !== urlLang) {
+      i18n.changeLanguage(urlLang);
+    }
+  }, [location.pathname, i18n]);
+
+  // Keep <html dir="..." lang="..."> in sync with active language
+  useEffect(() => {
+    const langOpt = getLanguageOption(i18n.resolvedLanguage || i18n.language);
+    document.documentElement.dir = langOpt.dir;
+    document.documentElement.lang = langOpt.code;
+  }, [i18n.language, i18n.resolvedLanguage]);
 
   const handleOpenActivation = (code: string = "") => {
-    setActivationCode(code || "KT-7842");
+    setActivationCode(code);
     setIsActivationOpen(true);
   };
 
   const handleCompleteActivation = (_data?: unknown) => {
     setIsActivationOpen(false);
-    navigate("/dashboard");
+    const activeLang = extractLangFromPathname(location.pathname) || getLanguageOption(i18n.language).code;
+    navigate(`/${activeLang}/dashboard`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const renderAppRoutes = (prefix = "") => (
+    <Fragment key={prefix || "root"}>
+      {/* Public Child Tag Emergency Profile (NFC / QR Scan) */}
+      <Route path={`${prefix}/scan/:tagCode`} element={<PublicTagProfilePage />} />
+      <Route path={`${prefix}/tag/:tagCode`} element={<PublicTagProfilePage />} />
+      <Route path={`${prefix}/t/:tagCode`} element={<PublicTagProfilePage />} />
+
+      {/* Public Website Pages with Common WebsiteLayout */}
+      <Route element={<WebsiteLayout onOpenActivation={handleOpenActivation} />}>
+        {prefix && <Route path={prefix} element={<LandingPage />} />}
+        <Route path={`${prefix}/privacy`} element={<PrivacyPage />} />
+        <Route path={`${prefix}/terms`} element={<TermsPage />} />
+        <Route path={`${prefix}/contact`} element={<ContactPage />} />
+        <Route path={`${prefix}/about`} element={<AboutPage />} />
+        <Route path={`${prefix}/support`} element={<SupportPage />} />
+        <Route path={`${prefix}/safeguard`} element={<SafeguardPage />} />
+      </Route>
+
+      {/* Auth Pages with Common AuthLayout */}
+      <Route
+        path={`${prefix}/auth`}
+        element={<AuthLayout onOpenActivation={handleOpenActivation} />}
+      >
+        <Route index element={<Navigate to={`${prefix}/auth/login`} replace />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="verify-email" element={<VerifyEmailPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
+      </Route>
+
+      {/* Direct URL shortcuts */}
+      <Route path={`${prefix}/login`} element={<Navigate to={`${prefix}/auth/login`} replace />} />
+      <Route path={`${prefix}/register`} element={<Navigate to={`${prefix}/auth/register`} replace />} />
+      <Route element={<AuthLayout onOpenActivation={handleOpenActivation} />}>
+        <Route path={`${prefix}/verify-email`} element={<VerifyEmailPage />} />
+      </Route>
+
+      {/* Parent Dashboard with Common DashboardLayout */}
+      <Route
+        path={`${prefix}/dashboard`}
+        element={<DashboardLayout onOpenActivation={handleOpenActivation} />}
+      >
+        <Route
+          index
+          element={<DashboardPage onOpenActivation={handleOpenActivation} />}
+        />
+        <Route path="tags" element={<TagsPage />} />
+        <Route
+          path="children"
+          element={<ChildrenPage onOpenActivation={handleOpenActivation} />}
+        />
+        <Route path="map" element={<MapPage />} />
+        <Route path="contacts" element={<ContactsPage />} />
+        <Route path="medical" element={<MedicalPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+        {/* Admin Guarded Section */}
+        <Route element={<AdminRoute />}>
+          <Route path="admin/accounts" element={<AdminAccountsPage />} />
+          <Route path="admin/accounts/:id" element={<AdminAccountDetailsPage />} />
+        </Route>
+      </Route>
+    </Fragment>
+  );
 
   return (
     <div className="app-root">
       <Routes>
-        {/* Public Child Tag Emergency Profile (NFC / QR Scan) */}
-        <Route path="/scan/:tagCode" element={<PublicTagProfilePage />} />
-        <Route path="/tag/:tagCode" element={<PublicTagProfilePage />} />
-        <Route path="/t/:tagCode" element={<PublicTagProfilePage />} />
+        {/* Root redirects to default language (/en) */}
+        <Route path="/" element={<Navigate to={`/${DEFAULT_LANGUAGE}`} replace />} />
 
-        {/* Public Website Pages with Common WebsiteLayout */}
-        <Route element={<WebsiteLayout onOpenActivation={handleOpenActivation} />}>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/privacy" element={<PrivacyPage />} />
-          <Route path="/terms" element={<TermsPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/support" element={<SupportPage />} />
-          <Route path="/safeguard" element={<SafeguardPage />} />
-        </Route>
+        {/* Language-prefixed routes: /en, /ar, /en/about, /ar/dashboard, etc. */}
+        {SUPPORTED_LANG_CODES.map((lang) => renderAppRoutes(`/${lang}`))}
 
-        {/* Auth Pages with Common AuthLayout */}
-        <Route
-          path="/auth"
-          element={<AuthLayout onOpenActivation={handleOpenActivation} />}
-        >
-          <Route index element={<Navigate to="/auth/login" replace />} />
-          <Route path="login" element={<LoginPage />} />
-          <Route path="register" element={<RegisterPage />} />
-          <Route path="verify-email" element={<VerifyEmailPage />} />
-          <Route path="forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="reset-password" element={<ResetPasswordPage />} />
-        </Route>
+        {/* Unprefixed routes kept for backward compatibility (e.g. printed QR /tag/:tagCode, /dashboard, /auth/login) */}
+        {renderAppRoutes("")}
 
-        {/* Direct URL shortcuts */}
-        <Route path="/login" element={<Navigate to="/auth/login" replace />} />
-        <Route path="/register" element={<Navigate to="/auth/register" replace />} />
-        <Route
-          element={<AuthLayout onOpenActivation={handleOpenActivation} />}
-        >
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-        </Route>
-
-        {/* Parent Dashboard with Common DashboardLayout */}
-        <Route
-          path="/dashboard"
-          element={<DashboardLayout onOpenActivation={handleOpenActivation} />}
-        >
-          <Route
-            index
-            element={<DashboardPage onOpenActivation={handleOpenActivation} />}
-          />
-          <Route
-            path="tags"
-            element={<TagsPage />}
-          />
-          <Route
-            path="children"
-            element={<ChildrenPage onOpenActivation={handleOpenActivation} />}
-          />
-          <Route path="map" element={<MapPage />} />
-          <Route path="contacts" element={<ContactsPage />} />
-          <Route path="medical" element={<MedicalPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-          {/* Admin Guarded Section */}
-          <Route element={<AdminRoute />}>
-            <Route path="admin/accounts" element={<AdminAccountsPage />} />
-            <Route path="admin/accounts/:id" element={<AdminAccountDetailsPage />} />
-            {/* Future admin routes automatically inherit protection */}
-            {/* <Route path="admin/logs" element={<AdminLogsPage />} /> */}
-          </Route>
-        </Route>
-
-        {/* Fallback to Landing Page under WebsiteLayout */}
-        <Route element={<WebsiteLayout onOpenActivation={handleOpenActivation} />}>
-          <Route path="*" element={<LandingPage />} />
-        </Route>
+        {/* Fallback to default language landing page */}
+        <Route path="*" element={<Navigate to={`/${DEFAULT_LANGUAGE}`} replace />} />
       </Routes>
 
       {/* Global Interactive Activation Modal */}

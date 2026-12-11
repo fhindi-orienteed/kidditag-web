@@ -4,6 +4,7 @@ import { Menu, X, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from './LanguageToggle';
 import Logo from './Logo';
+import { getLanguageOption, stripLangPrefix } from '../utils/i18nRouting';
 
 interface NavbarProps {
   onOpenActivation?: () => void;
@@ -13,12 +14,14 @@ export default function Navbar({ onOpenActivation: _onOpenActivation }: NavbarPr
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const activeLang = getLanguageOption(i18n.resolvedLanguage || i18n.language).code;
+  const homePath = `/${activeLang}`;
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    if (location.pathname !== '/') {
-      navigate('/');
+    if (stripLangPrefix(location.pathname) !== '/') {
+      navigate(homePath);
       setTimeout(() => {
         const el = document.getElementById(id);
         if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -35,7 +38,7 @@ export default function Navbar({ onOpenActivation: _onOpenActivation }: NavbarPr
       <div className="container">
         <nav className="navbar" aria-label="Main Navigation">
           {/* Brand Logo */}
-          <Link to="/" className="nav-brand">
+          <Link to={homePath} className="nav-brand">
             <Logo height={50} />
           </Link>
 
