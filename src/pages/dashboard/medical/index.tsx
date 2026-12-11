@@ -901,7 +901,7 @@ export default function MedicalPage() {
                     <span>{t('dashMedical.previewScanBadge')}</span>
                   </span>
                   <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>
-                    /scan/KID-***
+                    /tag/****************
                   </span>
                 </div>
 
@@ -1083,7 +1083,7 @@ export default function MedicalPage() {
                   return childTagCode ? (
                     <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
                       <a
-                        href={`/scan/${childTagCode}`}
+                        href={`/tag/${childTagCode}`}
                         target="_blank"
                         rel="noreferrer"
                         style={{

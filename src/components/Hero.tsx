@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
   Sparkles,
   Lock,
+  ArrowRight,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import heroVisualImg from '../assets/hero-visual.png';
@@ -11,13 +13,15 @@ interface HeroProps {
   onOpenActivation?: (code?: string) => void;
 }
 
-export default function Hero({ onOpenActivation }: HeroProps) {
-  const [activationInput, setActivationInput] = useState('');
+export default function Hero(_props: HeroProps) {
+  const [emailInput, setEmailInput] = useState('');
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    onOpenActivation?.(activationInput);
+    const trimmed = emailInput.trim();
+    navigate('/auth/register', trimmed ? { state: { email: trimmed } } : undefined);
   };
 
   return (
@@ -48,20 +52,20 @@ export default function Hero({ onOpenActivation }: HeroProps) {
 
             <form className="hero-input-box" onSubmit={handleSubmit}>
               <input
-                type="text"
-                placeholder={t('hero.inputPlaceholder')}
-                value={activationInput}
-                onChange={(e) => setActivationInput(e.target.value)}
-                id="hero-activation-input"
+                type="email"
+                placeholder={t('footer.emailPlaceholder')}
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                id="hero-register-email-input"
               />
               <button
                 type="submit"
                 className="btn-primary"
-                id="hero-activate-btn"
+                id="hero-register-btn"
                 style={{ padding: '10px 22px', fontSize: '0.92rem' }}
               >
-                <span>{t('hero.activateBtn')}</span>
-                <span>🏷️</span>
+                <span>{t('pricing.getStarted')}</span>
+                <ArrowRight size={15} />
               </button>
             </form>
 

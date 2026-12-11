@@ -78,12 +78,8 @@ export default function Navbar({ onOpenActivation: _onOpenActivation }: NavbarPr
             {/* Language Toggle */}
             <LanguageToggle />
 
-            <Link to="/auth/login" className="nav-login-btn" id="nav-login-btn">
+            <Link to="/auth/login" className="nav-cta-btn" id="nav-login-btn">
               <span>{t('nav.login')}</span>
-            </Link>
-
-            <Link to="/auth/register" className="nav-cta-btn" id="nav-register-btn">
-              <span>{t('nav.register')}</span>
             </Link>
 
             {/* Mobile Hamburger Button */}
@@ -109,12 +105,9 @@ export default function Navbar({ onOpenActivation: _onOpenActivation }: NavbarPr
           <li><a href="#faq" className="nav-link" onClick={(e) => scrollToSection(e, 'faq')}>{t('nav.frequentlyAskedQuestions')}</a></li>
         </ul>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px' }}>
-          <Link to="/auth/register" className="btn-primary" onClick={() => setMobileMenuOpen(false)}>
-            <span>{t('nav.register')}</span>
-            <ChevronRight size={16} />
-          </Link>
-          <Link to="/auth/login" className="btn-secondary" onClick={() => setMobileMenuOpen(false)}>
+          <Link to="/auth/login" className="btn-primary" onClick={() => setMobileMenuOpen(false)}>
             <span>{t('nav.loginToDashboard')}</span>
+            <ChevronRight size={16} />
           </Link>
           <LanguageToggle showFullLabel />
         </div>

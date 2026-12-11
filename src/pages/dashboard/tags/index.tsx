@@ -10,8 +10,10 @@ import {
   ShieldCheck, 
   Activity, 
   Zap,
-  Loader2
+  Loader2,
+  RefreshCw
 } from 'lucide-react';
+import { generateTagCode } from '../../../utils/tagUrl';
 import { useDashboardContext } from '../context';
 import { initialChildrenData } from '../mockData';
 import TagsCard from './TagCard';
@@ -45,7 +47,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
 
   // Local Form State
   const [showAddForm, setShowAddForm] = useState(false);
-  const [tagCode, setTagCode] = useState('');
+  const [tagCode, setTagCode] = useState(() => generateTagCode());
   const [childId, setChildId] = useState('');
   const [newChildName, setNewChildName] = useState('');
   const [adding, setAdding] = useState(false);
@@ -86,9 +88,10 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
         return;
       }
 
-      await createTag(tagCode, Number(targetChildId));
+      const codeToUse = tagCode.trim() || generateTagCode();
+      await createTag(codeToUse, Number(targetChildId));
       setShowAddForm(false);
-      setTagCode('');
+      setTagCode(generateTagCode());
       setNewChildName('');
     } catch (err: any) {
       alert(err.message || t('dashTags.errors.addTagFailed'));
@@ -268,18 +271,39 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
             {t('dashTags.form.title')}
           </h3>
           <form onSubmit={handleAddTag} style={{ display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-            <div style={{ flex: '1 1 200px' }}>
+            <div style={{ flex: '1 1 240px' }}>
               <label style={{ fontSize: 13, fontWeight: 500, display: 'block', marginBottom: 6, color: '#475569' }}>
                 {t('dashTags.form.tagCodeLabel')}
               </label>
-              <input
-                className="input-field"
-                placeholder={t('dashTags.form.tagCodePlaceholder')}
-                value={tagCode}
-                onChange={e => setTagCode(e.target.value)}
-                required
-                style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid #cbd5e1' }}
-              />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  className="input-field"
+                  placeholder="16-digit tag ID"
+                  value={tagCode}
+                  onChange={e => setTagCode(e.target.value)}
+                  required
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid #cbd5e1', fontFamily: 'monospace' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setTagCode(generateTagCode())}
+                  title="Generate new 16-digit ID"
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: '1px solid #cbd5e1',
+                    background: '#f8fafc',
+                    color: '#475569',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <RefreshCw size={15} />
+                </button>
+              </div>
             </div>
             
             <div style={{ flex: '1 1 220px' }}>
