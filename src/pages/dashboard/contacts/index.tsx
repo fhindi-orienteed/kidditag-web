@@ -12,16 +12,40 @@ const PRIORITY_COLORS: Record<string, string> = {
   Other: '#6b7280',
 };
 
+const RELATIONSHIP_OPTIONS = [
+  { value: 'Mother', labelEn: 'Mother', labelAr: 'الأم' },
+  { value: 'Father', labelEn: 'Father', labelAr: 'الأب' },
+  { value: 'Guardian', labelEn: 'Guardian', labelAr: 'ولي الأمر' },
+  { value: 'Grandmother', labelEn: 'Grandmother', labelAr: 'الجدة' },
+  { value: 'Grandfather', labelEn: 'Grandfather', labelAr: 'الجد' },
+  { value: 'Aunt', labelEn: 'Aunt', labelAr: 'العمة / الخالة' },
+  { value: 'Uncle', labelEn: 'Uncle', labelAr: 'العم / الخال' },
+  { value: 'Sibling', labelEn: 'Sibling', labelAr: 'أخ / أخت' },
+  { value: 'Nanny / Babysitter', labelEn: 'Nanny / Babysitter', labelAr: 'مربية أطفال' },
+  { value: 'Pediatrician / Doctor', labelEn: 'Pediatrician / Doctor', labelAr: 'طبيب الأطفال' },
+  { value: 'Teacher / School', labelEn: 'Teacher / School', labelAr: 'المعلم / المدرسة' },
+  { value: 'Family Friend', labelEn: 'Family Friend', labelAr: 'صديق العائلة' },
+  { value: 'Other', labelEn: 'Other', labelAr: 'أخرى' },
+] as const;
+
+const PRESET_RELATIONSHIP_VALUES = new Set<string>(
+  RELATIONSHIP_OPTIONS.filter((r) => r.value !== 'Other').map((r) => r.value)
+);
+
 interface ContactFormData {
-  name: string;
+  firstName: string;
+  lastName: string;
   relationship: string;
+  customRelationship: string;
   phoneNumber: string;
   priority: string;
 }
 
 const EMPTY_FORM: ContactFormData = {
-  name: '',
+  firstName: '',
+  lastName: '',
   relationship: '',
+  customRelationship: '',
   phoneNumber: '',
   priority: 'Secondary',
 };
@@ -48,9 +72,16 @@ export default function ContactsPage() {
 
   const openEditModal = (contact: ContactItem) => {
     setEditingContact(contact);
+    const nameParts = (contact.name || '').trim().split(/\s+/);
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ');
+    const isPreset = PRESET_RELATIONSHIP_VALUES.has(contact.relationship);
+
     setFormData({
-      name: contact.name,
-      relationship: contact.relationship,
+      firstName,
+      lastName,
+      relationship: isPreset ? contact.relationship : (contact.relationship ? 'Other' : ''),
+      customRelationship: isPreset ? '' : (contact.relationship || ''),
       phoneNumber: contact.phoneNumber,
       priority: contact.priority,
     });
@@ -67,7 +98,15 @@ export default function ContactsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.phoneNumber.trim() || !formData.relationship.trim()) {
+    const firstName = formData.firstName.trim();
+    const lastName = formData.lastName.trim();
+    const fullName = [firstName, lastName].filter(Boolean).join(' ');
+    const resolvedRelationship =
+      formData.relationship === 'Other'
+        ? (formData.customRelationship.trim() || 'Other')
+        : formData.relationship.trim();
+
+    if (!firstName || !lastName || !formData.phoneNumber.trim() || !resolvedRelationship) {
       setFormError(t('dashContacts.fillRequiredFields'));
       return;
     }
@@ -76,8 +115,8 @@ export default function ContactsPage() {
       setSaving(true);
       setFormError('');
       const payload = {
-        name: formData.name.trim(),
-        relationship: formData.relationship.trim(),
+        name: fullName,
+        relationship: resolvedRelationship,
         phoneNumber: formData.phoneNumber.trim(),
         priority: formData.priority,
       };
@@ -295,36 +334,56 @@ export default function ContactsPage() {
             </div>
 
             <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
-                  {t('dashContacts.fullNameLabel')}
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                  placeholder={t('dashContacts.fullNamePlaceholder')}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: 8,
-                    border: '1px solid var(--border-card)',
-                    fontSize: '0.88rem',
-                    boxSizing: 'border-box',
-                  }}
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
+                    {isArabic ? 'الاسم الأول *' : 'First Name *'}
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.firstName}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, firstName: e.target.value }))}
+                    placeholder={isArabic ? 'مثال: سارة' : 'e.g. Sarah'}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      border: '1px solid var(--border-card)',
+                      fontSize: '0.88rem',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
+                    {isArabic ? 'اسم العائلة *' : 'Last Name *'}
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.lastName}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, lastName: e.target.value }))}
+                    placeholder={isArabic ? 'مثال: هندي' : 'e.g. Jenkins'}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      border: '1px solid var(--border-card)',
+                      fontSize: '0.88rem',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
                   {t('dashContacts.relationshipLabel')}
                 </label>
-                <input
-                  type="text"
+                <select
                   value={formData.relationship}
                   onChange={(e) => setFormData((prev) => ({ ...prev, relationship: e.target.value }))}
-                  placeholder={t('dashContacts.relationshipPlaceholder')}
                   required
                   style={{
                     width: '100%',
@@ -332,20 +391,49 @@ export default function ContactsPage() {
                     borderRadius: 8,
                     border: '1px solid var(--border-card)',
                     fontSize: '0.88rem',
+                    background: '#ffffff',
+                    color: formData.relationship ? 'var(--text-main)' : 'var(--text-muted)',
                     boxSizing: 'border-box',
                   }}
-                />
+                >
+                  <option value="" disabled>
+                    {isArabic ? 'اختر صلة القرابة...' : 'Select relationship...'}
+                  </option>
+                  {RELATIONSHIP_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {isArabic ? opt.labelAr : opt.labelEn}
+                    </option>
+                  ))}
+                </select>
+                {formData.relationship === 'Other' && (
+                  <input
+                    type="text"
+                    value={formData.customRelationship}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, customRelationship: e.target.value }))}
+                    placeholder={isArabic ? 'أدخل صلة القرابة...' : 'Specify relationship...'}
+                    required
+                    style={{
+                      width: '100%',
+                      marginTop: 8,
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      border: '1px solid var(--border-card)',
+                      fontSize: '0.88rem',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                )}
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
-                  {t('dashContacts.phoneNumberLabel')}
+                  {t('dashContacts.phoneLabel')}
                 </label>
                 <input
                   type="tel"
                   value={formData.phoneNumber}
                   onChange={(e) => setFormData((prev) => ({ ...prev, phoneNumber: e.target.value }))}
-                  placeholder={t('dashContacts.phoneNumberPlaceholder')}
+                  placeholder={isArabic ? 'مثال: +966 50 123 4567' : 'e.g. +1 (555) 234-5678'}
                   required
                   style={{
                     width: '100%',
