@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2 } from 'lucide-react';
+import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useAuth } from '../../../context/AuthContext';
 import { PrintableSafetyCardModal } from '../../../components/PrintableSafetyCardModal';
@@ -218,227 +218,158 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
           </button>
         </div>
       ) : (
-        <div className="dash-cards-grid-2">
-          {children.map((child) => (
-            <div key={child.id} className="dash-child-full-card" style={{ background: '#ffffff' }}>
-              <div className="dash-child-card-header" style={{ position: 'relative' }}>
-                <div style={{ position: 'relative', width: 68, height: 68, flexShrink: 0 }}>
-                  {child.photoUrl ? (
-                    <img 
-                      src={child.photoUrl} 
-                      alt={child.name} 
-                      style={{ 
-                        width: '100%', 
-                        height: '100%', 
-                        borderRadius: '50%', 
-                        objectFit: 'cover', 
-                        border: '3px solid #582be8',
-                        boxShadow: '0 4px 12px rgba(88, 43, 232, 0.15)'
-                      }} 
-                    />
-                  ) : (
-                    <div 
-                      className="dash-child-avatar-big" 
-                      style={{ 
-                        width: '100%', 
-                        height: '100%', 
-                        borderRadius: '50%',
-                        background: '#f4f0ff',
-                        color: '#582be8',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '1.75rem',
-                        fontWeight: 700,
-                        border: '2px solid #e4d8ff'
-                      }}
-                    >
-                      {child.name.charAt(0).toUpperCase()}
-                    </div>
-                  )}
+        <div className="dash-cards-grid-3">
+          {children.map((child) => {
+            const hasAllergies = Boolean(child.allergies && child.allergies.trim());
+            const tagCount = child.tags?.length || 0;
 
-                  {/* Upload Camera Pill */}
-                  <button 
-                    type="button"
-                    onClick={() => handleOpenPhotoPicker(child.id)}
-                    title={t('dashChildren.uploadOrChangePhotoTitle')}
-                    style={{
-                      position: 'absolute',
-                      bottom: -2,
-                      right: -2,
-                      width: 28,
-                      height: 28,
-                      borderRadius: '50%',
-                      background: '#582be8',
-                      color: '#ffffff',
-                      border: '2px solid #ffffff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
-                    }}
-                  >
-                    {uploadingId === child.id ? (
-                      <Loader2 size={13} className="spin" />
-                    ) : successId === child.id ? (
-                      <CheckCircle2 size={13} style={{ color: '#86efac' }} />
+            return (
+              <div key={child.id} className="child-profile-card">
+                {/* Header: Avatar (with single camera button) + Name + Meta Pills + Single Edit/Delete */}
+                <div className="child-card-top">
+                  <div className="child-avatar-box">
+                    {child.photoUrl ? (
+                      <img
+                        src={child.photoUrl}
+                        alt={child.name}
+                        className="child-avatar-img"
+                      />
                     ) : (
-                      <Camera size={13} />
+                      <div className="child-avatar-fallback">
+                        {child.name.charAt(0).toUpperCase()}
+                      </div>
                     )}
-                  </button>
-                </div>
 
-                <div style={{ marginLeft: 16, flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <h3 className="dash-child-name" style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 4px' }}>
-                      {child.name}
-                    </h3>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <button 
-                        type="button"
-                        onClick={() => handleOpenEditModal(child)}
-                        title={t('dashChildren.editProfileTitle')}
-                        style={{
-                          background: '#f5f3fc',
-                          border: '1px solid #e4d8ff',
-                          color: '#582be8',
-                          borderRadius: 8,
-                          padding: '4px 8px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          fontSize: '0.78rem',
-                          fontWeight: 600,
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <Edit3 size={12} />
-                        <span>{t('dashChildren.edit')}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const msg = i18n.language === 'ar'
-                            ? `هل أنت متأكد من حذف ملف ${child.name}؟`
-                            : `Are you sure you want to delete ${child.name}'s profile?`;
-                          if (!window.confirm(msg)) return;
-                          try {
-                            await deleteChild(child.id);
-                          } catch (err: any) {
-                            alert(err.message || 'Failed to delete child');
-                          }
-                        }}
-                        title={i18n.language === 'ar' ? 'حذف ملف الطفل' : 'Delete Child'}
-                        style={{
-                          background: '#fef2f2',
-                          border: '1px solid #fecaca',
-                          color: '#dc2626',
-                          borderRadius: 8,
-                          padding: '4px 7px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <Trash2 size={13} />
-                      </button>
+                    <button
+                      type="button"
+                      className="child-avatar-camera-btn"
+                      onClick={() => handleOpenPhotoPicker(child.id)}
+                      disabled={uploadingId === child.id}
+                      title={child.photoUrl ? t('dashChildren.changePhoto') : t('dashChildren.uploadPhoto')}
+                      aria-label={child.photoUrl ? t('dashChildren.changePhoto') : t('dashChildren.uploadPhoto')}
+                    >
+                      {uploadingId === child.id ? (
+                        <Loader2 size={13} className="spin" />
+                      ) : successId === child.id ? (
+                        <CheckCircle2 size={13} style={{ color: '#86efac' }} />
+                      ) : (
+                        <Camera size={13} />
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="child-card-identity">
+                    <div className="child-card-title-row">
+                      <h3 className="child-card-name">{child.name}</h3>
+                      <div className="child-card-actions">
+                        <button
+                          type="button"
+                          className="child-icon-action edit"
+                          onClick={() => handleOpenEditModal(child)}
+                          title={t('dashChildren.editProfileTitle')}
+                        >
+                          <Edit3 size={13} />
+                          <span>{t('dashChildren.edit')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="child-icon-action delete"
+                          onClick={async () => {
+                            const msg = i18n.language === 'ar'
+                              ? `هل أنت متأكد من حذف ملف ${child.name}؟`
+                              : `Are you sure you want to delete ${child.name}'s profile?`;
+                            if (!window.confirm(msg)) return;
+                            try {
+                              await deleteChild(child.id);
+                            } catch (err: any) {
+                              alert(err.message || 'Failed to delete child');
+                            }
+                          }}
+                          title={i18n.language === 'ar' ? 'حذف ملف الطفل' : 'Delete Child'}
+                          aria-label={i18n.language === 'ar' ? 'حذف ملف الطفل' : 'Delete Child'}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="child-card-pills">
+                      <span className="child-pill id">
+                        <ShieldCheck size={12} />
+                        <span>{t('dashChildren.databaseId', { id: child.id })}</span>
+                      </span>
+                      {child.gender && (
+                        <span className="child-pill neutral">
+                          {formatGenderLabel(child.gender)}
+                        </span>
+                      )}
+                      {child.dateOfBirth && (
+                        <span className="child-pill neutral">
+                          <Calendar size={11} />
+                          <span>{formatDisplayDate(child.dateOfBirth)}</span>
+                        </span>
+                      )}
                     </div>
                   </div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f5f3fc', padding: '3px 10px', borderRadius: 99, fontSize: '0.78rem', color: '#582be8', fontWeight: 600 }}>
-                    <ShieldCheck size={13} />
-                    <span>{t('dashChildren.databaseId', { id: child.id })}</span>
+                </div>
+
+                {/* Clean Details Rows */}
+                <div className="child-card-details">
+                  <div className="child-detail-row">
+                    <span className="child-detail-icon purple">
+                      <Tag size={14} />
+                    </span>
+                    <div className="child-detail-body">
+                      <span className="child-detail-label">{t('dashChildren.linkedTagsCount', { count: tagCount })}</span>
+                      {tagCount > 0 && (
+                        <div className="child-tag-codes">
+                          {child.tags?.map((tag: any) => (
+                            <span key={tag.id || tag.tagCode} className="child-tag-chip">
+                              {tag.tagCode}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={`child-detail-row ${hasAllergies ? 'alert' : ''}`}>
+                    <span className={`child-detail-icon ${hasAllergies ? 'red' : 'amber'}`}>
+                      <AlertTriangle size={14} />
+                    </span>
+                    <div className="child-detail-body">
+                      <span className="child-detail-label">{t('dashChildren.allergiesLabel')}</span>
+                      <span className="child-detail-value">
+                        {child.allergies || t('dashChildren.noneRecorded')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="child-detail-row">
+                    <span className="child-detail-icon green">
+                      <HeartPulse size={14} />
+                    </span>
+                    <div className="child-detail-body">
+                      <span className="child-detail-label">{t('dashChildren.medicalLabel')}</span>
+                      <span className="child-detail-value">
+                        {child.medicalInfo || t('dashChildren.standardProfile')}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="dash-child-meta-list" style={{ marginTop: 16 }}>
-                {child.dateOfBirth && (
-                  <div>🎂 <strong>{t('dashChildren.birthDateMetaLabel')}</strong> {formatDisplayDate(child.dateOfBirth)}</div>
-                )}
-                {child.gender && (
-                  <div>👤 <strong>{t('dashChildren.sexMetaLabel')}</strong> {formatGenderLabel(child.gender)}</div>
-                )}
-                <div>🏷️ <strong>{t('dashChildren.linkedTagsCount', { count: child.tags?.length || 0 })}</strong> {child.tags && child.tags.length > 0 ? `(${child.tags.map((t: any) => t.tagCode).join(', ')})` : ''}</div>
-                <div>⚠️ <strong>{t('dashChildren.allergiesLabel')}</strong> {child.allergies || t('dashChildren.noneRecorded')}</div>
-                <div>🩺 <strong>{t('dashChildren.medicalLabel')}</strong> {child.medicalInfo || t('dashChildren.standardProfile')}</div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 18 }}>
-                <button 
-                  type="button"
-                  className="btn-secondary"
-                  style={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center', 
-                    gap: 6,
-                    fontWeight: 600,
-                    padding: '10px 12px',
-                    fontSize: '0.85rem'
-                  }}
-                  onClick={() => handleOpenPhotoPicker(child.id)}
-                  disabled={uploadingId === child.id}
-                >
-                  <Camera size={14} />
-                  <span>{child.photoUrl ? t('dashChildren.changePhoto') : t('dashChildren.uploadPhoto')}</span>
-                </button>
-
-                <button 
-                  type="button"
-                  className="btn-primary"
-                  style={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center', 
-                    gap: 6,
-                    fontWeight: 600,
-                    padding: '10px 12px',
-                    fontSize: '0.85rem'
-                  }}
-                  onClick={() => handleOpenEditModal(child)}
-                >
-                  <Edit3 size={14} />
-                  <span>{t('dashChildren.editDetails')}</span>
-                </button>
-
+                {/* Single Primary Footer Action */}
                 <button
                   type="button"
+                  className="child-badge-btn"
                   onClick={() => setBadgeChild(child)}
-                  style={{
-                    gridColumn: '1 / -1',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 8,
-                    fontWeight: 700,
-                    padding: '10px 14px',
-                    fontSize: '0.85rem',
-                    background: '#f8fafc',
-                    border: '1.5px dashed #cbd5e1',
-                    color: '#334155',
-                    borderRadius: 10,
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = '#582be8';
-                    e.currentTarget.style.color = '#582be8';
-                    e.currentTarget.style.background = '#f5f3fc';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = '#cbd5e1';
-                    e.currentTarget.style.color = '#334155';
-                    e.currentTarget.style.background = '#f8fafc';
-                  }}
                 >
-                  <Printer size={15} style={{ color: '#582be8' }} />
+                  <Printer size={15} />
                   <span>{t('dashChildren.generateBadge')}</span>
                 </button>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
