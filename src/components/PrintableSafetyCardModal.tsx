@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
+import QRCode from 'qrcode';
 import {
   Printer,
   X,
@@ -12,6 +13,7 @@ import {
   Sparkles,
   QrCode
 } from 'lucide-react';
+import { getTagScanUrl } from '../utils/tagUrl';
 
 interface ChildData {
   id: number;
@@ -38,20 +40,44 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [colorTheme, setColorTheme] = useState<'purple' | 'red'>('purple');
+  const [qrCodeUrl, setQrCodeUrl] = useState('');
+
+  const tagCode = child
+    ? (child.tags?.[0]?.tagCode || `KT-${(child.id || 1).toString().padStart(4, '0')}`)
+    : '';
+  const scanUrl = tagCode ? getTagScanUrl(tagCode) : '';
+
+  useEffect(() => {
+    if (!isOpen || !scanUrl) {
+      setQrCodeUrl('');
+      return;
+    }
+
+    let cancelled = false;
+    QRCode.toDataURL(scanUrl, {
+      width: 360,
+      margin: 1,
+      errorCorrectionLevel: 'H',
+      color: {
+        dark: colorTheme === 'purple' ? '#582be8' : '#dc2626',
+        light: '#ffffff',
+      },
+    })
+      .then((url) => {
+        if (!cancelled) setQrCodeUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrCodeUrl('');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, scanUrl, colorTheme]);
 
   if (!isOpen || !child) return null;
 
   const childName = child.name || t('printableCard.defaultChildName');
-  const tagCode = child.tags?.[0]?.tagCode || `KT-${(child.id || 1).toString().padStart(4, '0')}`;
-  
-  // Public scan URL
-  const scanUrl = typeof window !== 'undefined' 
-    ? `${window.location.origin}/scan/${tagCode}`
-    : `http://localhost:8080/scan/${tagCode}`;
-
-  // Instant high-res QR code generated via reliable standard API
-  const qrColor = colorTheme === 'purple' ? '58-43-232' : '220-38-38';
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(scanUrl)}&color=${qrColor}&margin=1`;
 
   const handlePrint = () => {
     window.print();
@@ -66,7 +92,13 @@ export const PrintableSafetyCardModal: React.FC<PrintableSafetyCardModalProps> =
   };
 
   const handleDownloadQr = () => {
-    window.open(qrCodeUrl, '_blank');
+    if (!qrCodeUrl) return;
+    const link = document.createElement('a');
+    link.href = qrCodeUrl;
+    link.download = `kidditag-${tagCode}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   // Safe parsing of blood type and languages

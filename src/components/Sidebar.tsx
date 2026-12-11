@@ -1,10 +1,8 @@
 import {
-  ArrowLeft,
   Building2,
   HeartPulse,
   LayoutDashboard,
   LogOut,
-  MapPin,
   PhoneCall,
   Plus,
   Settings,
@@ -35,7 +33,6 @@ export default function Sidebar({ onOpenActivation }: Props) {
     { id: 'overview', path: '/dashboard', label: t('dashboard.nav.overview'), icon: LayoutDashboard },
     { id: 'tags', path: '/dashboard/tags', label: t('dashboard.nav.tags'), icon: Tag },
     { id: 'children', path: '/dashboard/children', label: t('dashboard.nav.children'), icon: Users, count: children.length > 0 ? children.length : undefined },
-    { id: 'map', path: '/dashboard/map', label: t('dashboard.nav.map'), icon: MapPin, badge: t('dashboard.nav.liveBadge') },
     { id: 'contacts', path: '/dashboard/contacts', label: t('dashboard.nav.contacts'), icon: PhoneCall },
     { id: 'medical', path: '/dashboard/medical', label: t('dashboard.nav.medical'), icon: HeartPulse },
     { id: 'settings', path: '/dashboard/settings', label: t('dashboard.nav.settings'), icon: Settings },
@@ -57,16 +54,7 @@ export default function Sidebar({ onOpenActivation }: Props) {
       {/* Sidebar Brand Header */}
       <div className="dash-sidebar-header">
         <div className="dash-sidebar-brand" onClick={() => navigate('/')}>
-          <Logo
-            variant="icon"
-            height={38}
-            width={38}
-            style={{ borderRadius: 10, flexShrink: 0 }}
-          />
-          <div>
-            <div className="dash-brand-title">KiddieTag</div>
-            <span className="dash-brand-badge">{t('dashboard.brandBadge')}</span>
-          </div>
+          <Logo variant="primary" height={52} />
         </div>
 
         <button
@@ -108,6 +96,20 @@ export default function Sidebar({ onOpenActivation }: Props) {
             </button>
           );
         })}
+
+        <button
+          className="dash-nav-btn dash-nav-btn-danger"
+          onClick={() => {
+            logout();
+            setMobileSidebarOpen(false);
+            navigate('/auth/login');
+          }}
+        >
+          <div className="dash-nav-btn-left">
+            <LogOut size={19} className="dash-nav-icon" />
+            <span className="dash-nav-label">{t('dashboard.signOut')}</span>
+          </div>
+        </button>
       </nav>
 
       {/* Sidebar Bottom / Footer Actions */}
@@ -127,24 +129,6 @@ export default function Sidebar({ onOpenActivation }: Props) {
             <div className="dash-user-name">{displayName}</div>
             <div className="dash-user-plan">{t('dashboard.planStatus')}</div>
           </div>
-        </div>
-
-        {/* Back & Sign Out */}
-        <div className="dash-footer-nav-row">
-          <button className="dash-footer-link" onClick={() => navigate('/')}>
-            <ArrowLeft size={15} />
-            <span>{t('dashboard.backToSite')}</span>
-          </button>
-          <button
-            className="dash-footer-link danger"
-            onClick={() => {
-              logout();
-              navigate('/auth/login');
-            }}
-          >
-            <LogOut size={15} />
-            <span>{t('dashboard.signOut')}</span>
-          </button>
         </div>
       </div>
     </aside>

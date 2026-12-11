@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { X, CheckCircle2, ArrowRight, Sparkles } from 'lucide-react';
+import { generateTagCode } from '../utils/tagUrl';
 
 export interface ActivationData {
   tagCode: string;
@@ -25,7 +26,7 @@ export default function ActivationModal({
 }: ActivationModalProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState(1);
-  const [tagCode, setTagCode] = useState(initialCode || 'KT-9204');
+  const [tagCode, setTagCode] = useState(() => initialCode || generateTagCode());
   const [childName, setChildName] = useState('Maya Sinclair');
   const [childAge, setChildAge] = useState('5');
   const [primaryPhone, setPrimaryPhone] = useState('(555) 234-8901');

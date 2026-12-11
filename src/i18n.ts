@@ -3,16 +3,18 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import enTranslation from './locales/en/translation.json';
 import arTranslation from './locales/ar/translation.json';
+import { DEFAULT_LANGUAGE, SUPPORTED_LANG_CODES } from './utils/i18nRouting';
 
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    fallbackLng: 'en',
-    supportedLngs: ['en', 'ar'],
+    fallbackLng: DEFAULT_LANGUAGE,
+    supportedLngs: SUPPORTED_LANG_CODES,
     defaultNS: 'translation',
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['path', 'localStorage'],
+      lookupFromPathIndex: 0,
       caches: ['localStorage'],
     },
     resources: {

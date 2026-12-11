@@ -21,15 +21,47 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
 
   // New child modal state
   const [showAddModal, setShowAddModal] = useState(false);
-  const [newName, setNewName] = useState('');
+  const [newFirstName, setNewFirstName] = useState('');
+  const [newLastName, setNewLastName] = useState('');
+  const [newBirthDate, setNewBirthDate] = useState('');
+  const [newGender, setNewGender] = useState<'male' | 'female'>('male');
+  const [newAllergies, setNewAllergies] = useState('');
+  const [newMedical, setNewMedical] = useState('');
   const [addingChild, setAddingChild] = useState(false);
 
   // Edit child details modal state
   const [editingChild, setEditingChild] = useState<any | null>(null);
-  const [editName, setEditName] = useState('');
+  const [editFirstName, setEditFirstName] = useState('');
+  const [editLastName, setEditLastName] = useState('');
+  const [editBirthDate, setEditBirthDate] = useState('');
+  const [editGender, setEditGender] = useState<'male' | 'female'>('male');
   const [editAllergies, setEditAllergies] = useState('');
   const [editMedical, setEditMedical] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+
+  const todayIso = new Date().toISOString().split('T')[0];
+
+  const formatDateInput = (value?: string) => {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toISOString().split('T')[0];
+  };
+
+  const formatDisplayDate = (value?: string) => {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString();
+  };
+
+  const formatGenderLabel = (gender?: string | null) => {
+    if (!gender) return '';
+    const g = gender.toLowerCase();
+    if (g === 'male') return t('dashChildren.male');
+    if (g === 'female') return t('dashChildren.female');
+    return gender;
+  };
 
   // Printable ID badge modal state
   const [badgeChild, setBadgeChild] = useState<any | null>(null);
@@ -74,7 +106,11 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   // Open edit modal
   const handleOpenEditModal = (child: any) => {
     setEditingChild(child);
-    setEditName(child.name || '');
+    const parts = (child.name || '').trim().split(/\s+/);
+    setEditFirstName(child.firstName || parts[0] || '');
+    setEditLastName(child.lastName || parts.slice(1).join(' ') || '');
+    setEditBirthDate(formatDateInput(child.dateOfBirth));
+    setEditGender(child.gender?.toLowerCase() === 'female' ? 'female' : 'male');
     setEditAllergies(child.allergies || '');
     setEditMedical(child.medicalInfo || '');
   };
@@ -82,11 +118,18 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   // Save edited child details
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingChild) return;
+    if (!editingChild || !editFirstName.trim()) return;
     setSavingEdit(true);
     try {
+      const firstName = editFirstName.trim();
+      const lastName = editLastName.trim();
+      const fullName = [firstName, lastName].filter(Boolean).join(' ');
       await updateChild(editingChild.id, {
-        name: editName.trim(),
+        firstName,
+        lastName,
+        name: fullName,
+        dateOfBirth: editBirthDate || undefined,
+        gender: editGender,
         allergies: editAllergies.trim(),
         medicalInfo: editMedical.trim(),
       });
@@ -101,11 +144,26 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   // Handle adding new real child
   const handleAddChild = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim()) return;
+    if (!newFirstName.trim() || !newLastName.trim() || !newBirthDate) return;
     setAddingChild(true);
     try {
-      await createChild(newName.trim());
-      setNewName('');
+      const firstName = newFirstName.trim();
+      const lastName = newLastName.trim();
+      await createChild({
+        firstName,
+        lastName,
+        name: `${firstName} ${lastName}`.trim(),
+        dateOfBirth: newBirthDate,
+        gender: newGender,
+        allergies: newAllergies.trim() || undefined,
+        medicalInfo: newMedical.trim() || undefined,
+      });
+      setNewFirstName('');
+      setNewLastName('');
+      setNewBirthDate('');
+      setNewGender('male');
+      setNewAllergies('');
+      setNewMedical('');
       setShowAddModal(false);
     } catch (err: any) {
       alert(err.message || t('dashChildren.failedAddChild'));
@@ -296,6 +354,12 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
               </div>
 
               <div className="dash-child-meta-list" style={{ marginTop: 16 }}>
+                {child.dateOfBirth && (
+                  <div>🎂 <strong>{t('dashChildren.birthDateMetaLabel')}</strong> {formatDisplayDate(child.dateOfBirth)}</div>
+                )}
+                {child.gender && (
+                  <div>👤 <strong>{t('dashChildren.sexMetaLabel')}</strong> {formatGenderLabel(child.gender)}</div>
+                )}
                 <div>🏷️ <strong>{t('dashChildren.linkedTagsCount', { count: child.tags?.length || 0 })}</strong> {child.tags && child.tags.length > 0 ? `(${child.tags.map((t: any) => t.tagCode).join(', ')})` : ''}</div>
                 <div>⚠️ <strong>{t('dashChildren.allergiesLabel')}</strong> {child.allergies || t('dashChildren.noneRecorded')}</div>
                 <div>🩺 <strong>{t('dashChildren.medicalLabel')}</strong> {child.medicalInfo || t('dashChildren.standardProfile')}</div>
@@ -388,16 +452,68 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
             </div>
             
             <form onSubmit={handleSaveEdit}>
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.fullNameLabel')}</label>
-                <input 
-                  type="text" 
-                  className="dash-input" 
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
-                  required
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.firstNameLabel')}</label>
+                  <input
+                    type="text"
+                    className="dash-input"
+                    value={editFirstName}
+                    onChange={(e) => setEditFirstName(e.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.lastNameLabel')}</label>
+                  <input
+                    type="text"
+                    className="dash-input"
+                    value={editLastName}
+                    onChange={(e) => setEditLastName(e.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.birthDateLabel')}</label>
+                  <input
+                    type="date"
+                    className="dash-input"
+                    max={todayIso}
+                    value={editBirthDate}
+                    onChange={(e) => setEditBirthDate(e.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.sexLabel')}</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    {(['male', 'female'] as const).map((sex) => (
+                      <button
+                        key={sex}
+                        type="button"
+                        onClick={() => setEditGender(sex)}
+                        style={{
+                          padding: '10px 8px',
+                          borderRadius: 10,
+                          border: editGender === sex ? '1.5px solid #582be8' : '1px solid #e7e2f5',
+                          background: editGender === sex ? '#f4f0ff' : '#ffffff',
+                          color: editGender === sex ? '#582be8' : '#595573',
+                          fontWeight: 600,
+                          fontSize: '0.85rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {t(`dashChildren.${sex}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div style={{ marginBottom: 14 }}>
@@ -433,24 +549,100 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         </div>
       )}
 
-      {/* Quick Add Child Modal */}
+      {/* Add New Child Profile Modal */}
       {showAddModal && (
         <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
-          <div className="modal-content-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440, padding: 24 }}>
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.2rem', fontWeight: 700 }}>{t('dashChildren.addModalTitle')}</h3>
+          <div className="modal-content-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 500, padding: 24 }}>
+            <h3 style={{ margin: '0 0 18px 0', fontSize: '1.2rem', fontWeight: 700 }}>{t('dashChildren.addModalTitle')}</h3>
             <form onSubmit={handleAddChild}>
-              <div style={{ marginBottom: 16 }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.childNameLabel')}</label>
-                <input 
-                  type="text" 
-                  className="dash-input" 
-                  placeholder={t('dashChildren.childNamePlaceholder')}
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
-                  required
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.firstNameLabel')}</label>
+                  <input
+                    type="text"
+                    className="dash-input"
+                    placeholder={t('dashChildren.firstNamePlaceholder')}
+                    value={newFirstName}
+                    onChange={(e) => setNewFirstName(e.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.lastNameLabel')}</label>
+                  <input
+                    type="text"
+                    className="dash-input"
+                    placeholder={t('dashChildren.lastNamePlaceholder')}
+                    value={newLastName}
+                    onChange={(e) => setNewLastName(e.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.birthDateLabel')}</label>
+                  <input
+                    type="date"
+                    className="dash-input"
+                    max={todayIso}
+                    value={newBirthDate}
+                    onChange={(e) => setNewBirthDate(e.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.sexLabel')}</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    {(['male', 'female'] as const).map((sex) => (
+                      <button
+                        key={sex}
+                        type="button"
+                        onClick={() => setNewGender(sex)}
+                        style={{
+                          padding: '10px 8px',
+                          borderRadius: 10,
+                          border: newGender === sex ? '1.5px solid #582be8' : '1px solid #e7e2f5',
+                          background: newGender === sex ? '#f4f0ff' : '#ffffff',
+                          color: newGender === sex ? '#582be8' : '#595573',
+                          fontWeight: 600,
+                          fontSize: '0.85rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {t(`dashChildren.${sex}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: 14 }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.knownAllergiesLabel')}</label>
+                <textarea
+                  className="dash-input"
+                  placeholder={t('dashChildren.allergiesPlaceholder')}
+                  value={newAllergies}
+                  onChange={(e) => setNewAllergies(e.target.value)}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5', minHeight: 64 }}
                 />
               </div>
+
+              <div style={{ marginBottom: 18 }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.medicalNotesLabel')}</label>
+                <textarea
+                  className="dash-input"
+                  placeholder={t('dashChildren.medicalPlaceholder')}
+                  value={newMedical}
+                  onChange={(e) => setNewMedical(e.target.value)}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5', minHeight: 64 }}
+                />
+              </div>
+
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
                 <button type="button" className="btn-secondary" onClick={() => setShowAddModal(false)}>{t('dashChildren.cancel')}</button>
                 <button type="submit" className="btn-primary" disabled={addingChild}>

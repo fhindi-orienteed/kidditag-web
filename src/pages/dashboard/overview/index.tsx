@@ -274,7 +274,7 @@ export default function OverviewPage({ onOpenActivation }: OverviewPageProps) {
 
                     <div className="dash-tag-actions">
                       <a 
-                        href={`/scan/${tag.tagCode}`}
+                        href={`/tag/${tag.tagCode}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-secondary"

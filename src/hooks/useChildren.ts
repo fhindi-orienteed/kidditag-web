@@ -5,11 +5,36 @@ import { useAuth } from '../context/AuthContext';
 export interface ChildItem {
   id: number;
   name: string;
+  firstName?: string | null;
+  lastName?: string | null;
   dateOfBirth?: string;
+  gender?: string | null;
   medicalInfo?: string;
   allergies?: string;
   photoUrl?: string;
   tags?: any[];
+}
+
+export interface CreateChildPayload {
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  medicalInfo?: string;
+  allergies?: string;
+  photoUrl?: string;
+}
+
+export interface UpdateChildPayload {
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  photoUrl?: string;
+  medicalInfo?: string;
+  allergies?: string;
 }
 
 export const useChildren = () => {
@@ -39,9 +64,22 @@ export const useChildren = () => {
     }
   }, [isAuthenticated]);
 
-  const createChild = useCallback(async (name: string, dateOfBirth: string = '2020-01-01', photoUrl?: string): Promise<ChildItem> => {
+  const createChild = useCallback(async (
+    input: string | CreateChildPayload,
+    dateOfBirth: string = '2020-01-01',
+    photoUrl?: string
+  ): Promise<ChildItem> => {
     try {
-      const res = await api.post('/children', { name, dateOfBirth, photoUrl });
+      const payload: CreateChildPayload =
+        typeof input === 'string'
+          ? { name: input, dateOfBirth, photoUrl }
+          : {
+              ...input,
+              name: input.name || [input.firstName, input.lastName].filter(Boolean).join(' ').trim(),
+              dateOfBirth: input.dateOfBirth || dateOfBirth,
+            };
+
+      const res = await api.post('/children', payload);
       const created = res.data?.data || res.data;
       await fetchChildren();
       return created;
@@ -50,7 +88,7 @@ export const useChildren = () => {
     }
   }, [fetchChildren]);
 
-  const updateChild = useCallback(async (id: number, data: { name?: string; photoUrl?: string; medicalInfo?: string; allergies?: string }): Promise<ChildItem> => {
+  const updateChild = useCallback(async (id: number, data: UpdateChildPayload): Promise<ChildItem> => {
     try {
       const res = await api.put(`/children/${id}`, data);
       const updated = res.data?.data || res.data;

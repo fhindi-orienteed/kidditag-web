@@ -15,7 +15,7 @@ import {
   Users
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useChildren } from '../hooks/useChildren';
 import { useTags } from '../hooks/useTags';
@@ -28,7 +28,6 @@ interface HeaderDashboardProps {
 
 export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardProps) {
   const navigate = useNavigate();
-  const location = useLocation();
   const { children } = useChildren();
   const { tags } = useTags();
   const firstChildId = children.length > 0 ? children[0].id : undefined;
@@ -114,16 +113,6 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
     return results.slice(0, 6);
   }, [searchQuery, children, tags, contacts, i18n.language]);
 
-  const getPageTitle = () => {
-    if (location.pathname === '/dashboard/tags') return t('dashboard.titles.tags');
-    if (location.pathname === '/dashboard/children') return t('dashboard.titles.children');
-    if (location.pathname === '/dashboard/map') return t('dashboard.titles.map');
-    if (location.pathname === '/dashboard/contacts') return t('dashboard.titles.contacts');
-    if (location.pathname === '/dashboard/medical') return t('dashboard.titles.medical');
-    if (location.pathname === '/dashboard/settings') return t('dashboard.titles.settings');
-    return t('dashboard.titles.overview');
-  };
-
   const handleActivateLostMode = () => {
     setLostModeActive(true);
     setLostActivatedAt(new Date());
@@ -150,13 +139,6 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
           >
             <Menu size={22} />
           </button>
-
-          <div>
-            <h1 className="dash-topbar-title">{getPageTitle()}</h1>
-            <div className="dash-topbar-status">
-              <span className="dash-pulse-dot"></span>
-            </div>
-          </div>
         </div>
 
         <div className="dash-topbar-right">

@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import LanguageToggle from '../components/LanguageToggle';
+import Logo from '../components/Logo';
+import { getAppBaseUrl } from '../utils/tagUrl';
 import '@styles/pages/public-tag.scss';
 
 export interface EmergencyContactItem {
@@ -319,18 +321,45 @@ export default function PublicTagProfilePage() {
   const whatsappUrl = `https://wa.me/${cleanPhoneForChat}?text=${encodeURIComponent(prefilledEmergencyMsg)}`;
   const smsUrl = `sms:${cleanPhoneForChat}?body=${encodeURIComponent(prefilledEmergencyMsg)}`;
 
+  const childInitials = (data?.childName || 'KT')
+    .replace(/,/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('') || 'KT';
+
+  const displayHost = getAppBaseUrl().replace(/^https?:\/\//, '');
+
   return (
     <div className="public-tag-page pure-emergency-view">
       <div className="mobile-app-shell">
-        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '10px 14px 0' }}>
-          <LanguageToggle />
-        </div>
+        {/* Clean Brand Top Bar */}
+        <header className="scan-topbar">
+          <Link to="/" className="scan-brand-link" aria-label="KiddieTag Home">
+            <Logo variant="primary" height={30} />
+          </Link>
+          <div className="scan-topbar-actions">
+            {data && (
+              <button
+                type="button"
+                className="scan-icon-btn"
+                onClick={handleShareProfile}
+                title={t('scanPage.shareLinkTitle')}
+                aria-label={t('scanPage.shareLinkTitle')}
+              >
+                {copiedLink ? <Check size={16} /> : <Share2 size={16} />}
+              </button>
+            )}
+            <LanguageToggle />
+          </div>
+        </header>
 
         {/* Loading State */}
         {loading ? (
           <div className="fullscreen-state loading-state">
             <div className="loader-pulse-ring">
-              <Loader2 size={44} className="spin" />
+              <Loader2 size={40} className="spin" />
             </div>
             <h2>{t('scanPage.loadingTitle')}</h2>
             <p>{t('scanPage.loadingSubtitle')}</p>
@@ -338,7 +367,7 @@ export default function PublicTagProfilePage() {
         ) : error && !data ? (
           <div className="fullscreen-state error-state">
             <div className="error-icon-box">
-              <AlertTriangle size={42} />
+              <AlertTriangle size={36} />
             </div>
             <h2>{t('scanPage.errorTitle')}</h2>
             <p>{error}</p>
@@ -357,101 +386,81 @@ export default function PublicTagProfilePage() {
           </div>
         ) : data ? (
           <div className="emergency-content-wrapper">
+            {/* Compact Hero Profile Banner + Circular Avatar */}
+            <section className="scan-profile-hero">
+              <div className="scan-hero-banner">
+                <div className="emergency-badge-floating">
+                  <span className="pulsing-beacon" />
+                  <span>{t('scanPage.emergencySafetyPass')}</span>
+                </div>
+                <div className="verified-chip-inline">
+                  <ShieldCheck size={14} />
+                  <span>{t('scanPage.verifiedSafeTag')}</span>
+                </div>
+              </div>
 
-            {/* BIG HERO PHOTO SECTION */}
-            <div className="hero-photo-container">
-              {data.imageUrl ? (
-                <div className="big-photo-frame">
+              <div className="scan-avatar-wrapper">
+                {data.imageUrl ? (
                   <img
                     src={data.imageUrl}
                     alt={data.childName}
-                    className="big-child-photo"
+                    className="scan-child-avatar-img"
                   />
-                  {/* Subtle top floating bar over photo */}
-                  <div className="photo-top-bar">
-                    <div className="emergency-badge-floating">
-                      <span className="pulsing-beacon" />
-                      <span>{t('scanPage.emergencySafetyPass')}</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="photo-share-btn"
-                      onClick={handleShareProfile}
-                      title={t('scanPage.shareLinkTitle')}
-                    >
-                      {copiedLink ? <Check size={16} /> : <Share2 size={16} />}
-                    </button>
+                ) : (
+                  <div className="scan-child-avatar-monogram" aria-label={data.childName}>
+                    <span>{childInitials}</span>
                   </div>
-                </div>
-              ) : (
-                <div className="big-photo-fallback">
-                  <div className="photo-top-bar">
-                    <div className="emergency-badge-floating">
-                      <span className="pulsing-beacon" />
-                      <span>{t('scanPage.emergencySafetyPass')}</span>
-                    </div>
-                  </div>
-                  <div className="fallback-emoji-wrap">👧</div>
-                  <span className="fallback-label">{t('scanPage.noPhotoProvided')}</span>
+                )}
+              </div>
+
+              {/* Demo Notice Banner (if active) */}
+              {isDemoMode && (
+                <div className="demo-strip">
+                  <Sparkles size={13} />
+                  <span>{t('scanPage.demoBanner')}</span>
                 </div>
               )}
 
-              {/* Verified Active Tag Seal */}
-              <div className="floating-verified-pill">
-                <ShieldCheck size={16} />
-                <span>{t('scanPage.verifiedSafeTag')}</span>
-              </div>
-            </div>
-
-            {/* Demo Notice Banner (if active) */}
-            {isDemoMode && (
-              <div className="demo-strip">
-                <Sparkles size={13} />
-                <span>{t('scanPage.demoBanner')}</span>
-              </div>
-            )}
-
-            {/* CHILD IDENTITY HEADER SHEET */}
-            <section className="child-identity-sheet">
-              <div className="identity-title-row">
+              {/* Centered Child Identity */}
+              <div className="child-identity-sheet">
                 <h1 className="hero-child-name">{data.childName}</h1>
-                <div className="tag-code-badge" onClick={handleCopyTagCode} title={t('scanPage.copyTagTitle')}>
-                  <span>{t('scanPage.tagNumber', { code: data.tagCode || tagCode })}</span>
-                  {copiedTag ? <Check size={12} className="green" /> : <Copy size={12} />}
-                </div>
-              </div>
 
-              {/* Key Child Attributes Pills */}
-              {data && (
-                <div className="child-attributes-pills">
-                  {data.age && (
-                    <div className="attr-pill age">
-                      <span className="attr-label">{t('scanPage.ageLabel')}</span>
-                      <strong className="attr-val">{t('scanPage.yearsOld', { age: data.age })}</strong>
-                    </div>
+                <div className="child-meta-chips">
+                  <button
+                    type="button"
+                    className="tag-code-badge"
+                    onClick={handleCopyTagCode}
+                    title={t('scanPage.copyTagTitle')}
+                  >
+                    <span>{t('scanPage.tagNumber', { code: data.tagCode || tagCode })}</span>
+                    {copiedTag ? <Check size={12} className="green" /> : <Copy size={12} />}
+                  </button>
+
+                  {data.age !== undefined && data.age !== null && (
+                    <span className="attr-pill age">
+                      {t('scanPage.ageLabel')} <strong>{t('scanPage.yearsOld', { age: data.age })}</strong>
+                    </span>
                   )}
-                  {data.bloodType && (
-                    <div className="attr-pill blood">
-                      <span className="attr-label">{t('scanPage.bloodTypeLabel')}</span>
-                      <strong className="attr-val">{data.bloodType}</strong>
-                    </div>
-                  )}
+
                   {data.gender && (
-                    <div className="attr-pill gender">
-                      <span className="attr-label">{t('scanPage.genderLabel')}</span>
-                      <strong className="attr-val">{data.gender}</strong>
-                    </div>
+                    <span className="attr-pill gender">
+                      <strong>{data.gender.charAt(0).toUpperCase() + data.gender.slice(1)}</strong>
+                    </span>
+                  )}
+
+                  {data.bloodType && (
+                    <span className="attr-pill blood">
+                      {t('scanPage.bloodTypeLabel')} <strong>{data.bloodType}</strong>
+                    </span>
                   )}
                 </div>
 
-              )}
-
-              {data.languages && (
-                <div className="spoken-language-row">
-                  <span className="lang-icon">🗣️</span>
-                  <span>{t('scanPage.speaks')} <strong>{data.languages}</strong></span>
-                </div>
-              )}
+                {data.languages && (
+                  <div className="spoken-language-row">
+                    <span>{t('scanPage.speaks')} <strong>{data.languages}</strong></span>
+                  </div>
+                )}
+              </div>
             </section>
 
             {/* URGENT CALL TO ACTION: CALL GUARDIAN */}
@@ -693,7 +702,7 @@ export default function PublicTagProfilePage() {
         <footer className="public-tag-footer">
           <Link to="/" className="footer-website-link">
             <ShieldCheck size={15} />
-            <span>www.kidditag.com</span>
+            <span>{displayHost}</span>
           </Link>
           <p className="footer-copyright">
             {t('scanPage.copyright', { year: new Date().getFullYear() })}
