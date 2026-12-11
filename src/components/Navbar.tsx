@@ -9,7 +9,7 @@ interface NavbarProps {
   onOpenActivation?: () => void;
 }
 
-export default function Navbar({ onOpenActivation }: NavbarProps) {
+export default function Navbar({ onOpenActivation: _onOpenActivation }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -78,20 +78,12 @@ export default function Navbar({ onOpenActivation }: NavbarProps) {
             {/* Language Toggle */}
             <LanguageToggle />
 
-            {onOpenActivation && (
-              <button
-                type="button"
-                className="nav-login-btn"
-                id="nav-register-tag-btn"
-                onClick={() => onOpenActivation()}
-                style={{ background: 'none', border: '1px solid var(--border-card)', cursor: 'pointer' }}
-              >
-                {t('nav.registerTag')}
-              </button>
-            )}
-
-            <Link to="/auth/login" className="nav-cta-btn" id="nav-login-btn">
+            <Link to="/auth/login" className="nav-login-btn" id="nav-login-btn">
               <span>{t('nav.login')}</span>
+            </Link>
+
+            <Link to="/auth/register" className="nav-cta-btn" id="nav-register-btn">
+              <span>{t('nav.register')}</span>
             </Link>
 
             {/* Mobile Hamburger Button */}
@@ -117,13 +109,13 @@ export default function Navbar({ onOpenActivation }: NavbarProps) {
           <li><a href="#faq" className="nav-link" onClick={(e) => scrollToSection(e, 'faq')}>{t('nav.frequentlyAskedQuestions')}</a></li>
         </ul>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px' }}>
-          <Link to="/auth/login" className="btn-primary" onClick={() => setMobileMenuOpen(false)}>
-            <span>{t('nav.loginToDashboard')}</span>
+          <Link to="/auth/register" className="btn-primary" onClick={() => setMobileMenuOpen(false)}>
+            <span>{t('nav.register')}</span>
             <ChevronRight size={16} />
           </Link>
-          <button className="btn-secondary" onClick={() => { setMobileMenuOpen(false); onOpenActivation?.(); }}>
-            {t('nav.registerTag')}
-          </button>
+          <Link to="/auth/login" className="btn-secondary" onClick={() => setMobileMenuOpen(false)}>
+            <span>{t('nav.loginToDashboard')}</span>
+          </Link>
           <LanguageToggle showFullLabel />
         </div>
       </div>
