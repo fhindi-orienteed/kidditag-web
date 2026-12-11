@@ -148,7 +148,7 @@ export default function ContactsPage() {
   return (
     <div className="dash-view-container">
       <div className="dash-card">
-        <div className="dash-card-header-flex">
+        <div className="dash-card-header">
           <div>
             <h2 className="dash-card-title">{t('dashContacts.title')}</h2>
             <p className="dash-card-sub">
@@ -192,17 +192,17 @@ export default function ContactsPage() {
             </button>
           </div>
         ) : (
-          <div className="dash-contacts-list" style={{ marginTop: 18 }}>
+          <div className="dash-contact-list" style={{ marginTop: 18 }}>
             {contacts.map((contact) => {
               const priorityColor = PRIORITY_COLORS[contact.priority] || PRIORITY_COLORS.Other;
               const linkedChildren = contact.children || [];
               return (
-                <div key={contact.id} className="dash-contact-card">
-                  <div className="dash-contact-info">
-                    <div className="dash-contact-top">
-                      <strong>{contact.name}</strong>
+                <div key={contact.id} className="dash-contact-item" style={{ padding: '14px 18px', gap: 16 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="dash-contact-name-row">
+                      <strong style={{ fontSize: '0.94rem', color: 'var(--text-main)' }}>{contact.name}</strong>
                       <span
-                        className="dash-contact-priority"
+                        className="dash-priority-pill"
                         style={{
                           background: `${priorityColor}15`,
                           color: priorityColor,
@@ -212,7 +212,7 @@ export default function ContactsPage() {
                         {contact.priority}
                       </span>
                     </div>
-                    <div className="dash-contact-meta">
+                    <div className="dash-contact-phone" style={{ marginTop: 3 }}>
                       {contact.relationship} · {contact.phoneNumber}
                     </div>
                     {linkedChildren.length > 0 && (

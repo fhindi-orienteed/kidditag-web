@@ -235,10 +235,14 @@ export default function PublicTagProfilePage() {
           if (geoRes.ok) {
             const geoJson = await geoRes.json();
             const addr = geoJson.address || {};
-            const neighborhood = addr.neighbourhood || addr.suburb || addr.quarter || addr.road || '';
+            const streetPart = [addr.road, addr.house_number].filter(Boolean).join(' ')
+              || addr.neighbourhood
+              || addr.suburb
+              || addr.quarter
+              || '';
             const city = addr.city || addr.town || addr.village || addr.county || '';
-            const state = addr.state || addr.country || '';
-            cleanCity = [neighborhood, city, state].filter(Boolean).join(', ') || t('scanPage.gpsNearbyPinpoint');
+            const country = addr.country || addr.state || '';
+            cleanCity = [streetPart, city, country].filter(Boolean).join(', ') || t('scanPage.gpsNearbyPinpoint');
           }
         } catch {
           cleanCity = t('scanPage.gpsExactPinpoint');

@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   QrCode, 
-  MapPin, 
-  Clock, 
   ExternalLink, 
   Copy, 
   Check, 
@@ -144,32 +142,54 @@ export default function TagTable({
                     </div>
                   </td>
 
-                  {/* Last Known Location */}
+                  {/* Last Known Location (2-line full address, date on hover) */}
                   <td className="td-location">
-                    <div className="table-location-cell">
-                      {tag.latitude != null && tag.longitude != null ? (
-                        <a
-                          href={`https://www.google.com/maps?q=${tag.latitude},${tag.longitude}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="table-location-title"
-                          title={tag.location}
-                          style={{ color: '#582be8', textDecoration: 'none' }}
-                        >
-                          <MapPin size={13} className="stat-pin-icon" />
-                          <span className="truncate-text">{tag.location}</span>
-                        </a>
-                      ) : (
-                        <div className="table-location-title" title={tag.location}>
-                          <MapPin size={13} className="stat-pin-icon" />
-                          <span className="truncate-text">{tag.location || t('dashTags.table.locationReady')}</span>
+                    {(() => {
+                      const rawLocation = tag.location || t('dashTags.table.locationReady');
+                      const parts = rawLocation.split(',').map((p) => p.trim()).filter(Boolean);
+                      const line1 = parts.length >= 3
+                        ? parts.slice(0, parts.length - 2).join(', ')
+                        : parts[0] || rawLocation;
+                      const line2 = parts.length >= 3
+                        ? parts.slice(-2).join(', ')
+                        : parts.length === 2
+                          ? parts[1]
+                          : '';
+                      const hoverTitle = tag.lastScan ? `${rawLocation} (${tag.lastScan})` : rawLocation;
+
+                      const content = (
+                        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.35 }}>
+                          <span style={{ fontWeight: 600, whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                            {line1}
+                          </span>
+                          {line2 && (
+                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'normal' }}>
+                              {line2}
+                            </span>
+                          )}
                         </div>
-                      )}
-                      <div className={`table-location-time ${isRecent ? 'recent-highlight' : ''}`}>
-                        <Clock size={11} />
-                        <span>{tag.lastScan}</span>
-                      </div>
-                    </div>
+                      );
+
+                      return (
+                        <div className="table-location-cell" title={hoverTitle}>
+                          {tag.latitude != null && tag.longitude != null ? (
+                            <a
+                              href={`https://www.google.com/maps?q=${tag.latitude},${tag.longitude}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              title={hoverTitle}
+                              style={{ color: '#582be8', textDecoration: 'none' }}
+                            >
+                              {content}
+                            </a>
+                          ) : (
+                            <div title={hoverTitle} style={{ color: 'var(--text-main)' }}>
+                              {content}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
 
                   {/* Technology */}
