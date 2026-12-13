@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Phone, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
+import { getLanguageOption } from '../utils/i18nRouting';
 
 interface FooterProps {
   onOpenActivation?: () => void;
@@ -11,7 +12,8 @@ interface FooterProps {
 export default function Footer({ onOpenActivation: _onOpenActivation }: FooterProps) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const activeLang = getLanguageOption(i18n.resolvedLanguage || i18n.language).code;
 
   const handleSubscribe = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -99,12 +101,13 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
         <div className="footer-bottom-bar">
           <p>{t('footer.copyright')}</p>
           <div className="footer-legal-links">
-            <Link to="/about">{t('footer.aboutUs')}</Link>
-            <Link to="/privacy">{t('footer.privacyPolicy')}</Link>
-            <Link to="/terms">{t('footer.termsOfService')}</Link>
-            <Link to="/safeguard">{t('footer.childSafeguard')}</Link>
-            <Link to="/support">{t('footer.supportCenter')}</Link>
-            <Link to="/contact">{t('footer.contactUs')}</Link>
+            <Link to={`/${activeLang}/about`}>{t('footer.aboutUs')}</Link>
+            <Link to={`/${activeLang}/privacy`}>{t('footer.privacyPolicy')}</Link>
+            <Link to={`/${activeLang}/terms`}>{t('footer.termsOfService')}</Link>
+            <Link to={`/${activeLang}/refund-policy`}>{t('footer.refundPolicy')}</Link>
+            <Link to={`/${activeLang}/safeguard`}>{t('footer.childSafeguard')}</Link>
+            <Link to={`/${activeLang}/support`}>{t('footer.supportCenter')}</Link>
+            <Link to={`/${activeLang}/contact`}>{t('footer.contactUs')}</Link>
           </div>
         </div>
       </div>

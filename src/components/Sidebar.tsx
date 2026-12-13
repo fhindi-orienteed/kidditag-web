@@ -100,7 +100,13 @@ export default function Sidebar() {
 
       {/* Sidebar Brand Header */}
       <div className="dash-sidebar-header">
-        <div className="dash-sidebar-brand" onClick={() => navigate('/')}>
+        <div
+          className="dash-sidebar-brand"
+          onClick={() => {
+            navigate('/dashboard');
+            setMobileSidebarOpen(false);
+          }}
+        >
           <Logo variant="primary" height={52} />
         </div>
 
