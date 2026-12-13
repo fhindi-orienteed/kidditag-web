@@ -88,7 +88,7 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
       {/* -----------------------------------------------------------
           LEFT SIDEBAR
           ----------------------------------------------------------- */}
-      <Sidebar onOpenActivation={onOpenActivation} />
+      <Sidebar />
 
       {/* -----------------------------------------------------------
           MAIN CONTENT AREA

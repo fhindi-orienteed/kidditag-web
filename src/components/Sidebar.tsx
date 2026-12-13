@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   LogOut,
   PhoneCall,
-  Plus,
   Settings,
   Shield,
   Tag,
@@ -19,19 +18,19 @@ import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 import { useChildren } from '../hooks/useChildren';
+import { useTags } from '../hooks/useTags';
+import { useContacts } from '../hooks/useContacts';
 import { getAppBaseUrl } from '../utils/tagUrl';
 import { buildLocalizedPath, getLanguageOption } from '../utils/i18nRouting';
 
-interface Props {
-  onOpenActivation?: () => void;
-}
-
-export default function Sidebar({ onOpenActivation }: Props) {
+export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const { user, displayName, initials, logout } = useAuth();
   const { children } = useChildren();
+  const { tags } = useTags();
+  const { contacts } = useContacts();
   const { t, i18n } = useTranslation();
   const currentLang = getLanguageOption(i18n.language).code;
   const appBaseUrl = getAppBaseUrl();
@@ -47,9 +46,9 @@ export default function Sidebar({ onOpenActivation }: Props) {
     badge?: string;
   }> = [
     { id: 'overview', path: '/dashboard', label: t('dashboard.nav.overview'), icon: LayoutDashboard },
-    { id: 'tags', path: '/dashboard/tags', label: t('dashboard.nav.tags'), icon: Tag },
+    { id: 'tags', path: '/dashboard/tags', label: t('dashboard.nav.tags'), icon: Tag, count: tags.length > 0 ? tags.length : undefined },
     { id: 'children', path: '/dashboard/children', label: t('dashboard.nav.children'), icon: Users, count: children.length > 0 ? children.length : undefined },
-    { id: 'contacts', path: '/dashboard/contacts', label: t('dashboard.nav.contacts'), icon: PhoneCall },
+    { id: 'contacts', path: '/dashboard/contacts', label: t('dashboard.nav.contacts'), icon: PhoneCall, count: contacts.length > 0 ? contacts.length : undefined },
     { id: 'medical', path: '/dashboard/medical', label: t('dashboard.nav.medical'), icon: HeartPulse },
     { id: 'settings', path: '/dashboard/settings', label: t('dashboard.nav.settings'), icon: Settings }
   ];
@@ -114,6 +113,17 @@ export default function Sidebar({ onOpenActivation }: Props) {
         </button>
       </div>
 
+      {/* User Account Snippet */}
+      <div className="dash-sidebar-account">
+        <div className="dash-user-card">
+          <div className="dash-user-avatar">{initials}</div>
+          <div className="dash-user-info">
+            <div className="dash-user-name">{displayName}</div>
+            <div className="dash-user-plan">{t('dashboard.planStatus')}</div>
+          </div>
+        </div>
+      </div>
+
       {/* Sidebar Navigation Items */}
       <nav className="dash-sidebar-nav">
         {navItems.map(renderNavItem)}
@@ -168,26 +178,6 @@ export default function Sidebar({ onOpenActivation }: Props) {
           <ExternalLink size={14} className="dash-nav-external-icon" />
         </a>
       </nav>
-
-      {/* Sidebar Bottom / Footer Actions */}
-      <div className="dash-sidebar-footer">
-        <button
-          className="dash-activate-tag-btn"
-          onClick={() => onOpenActivation?.()}
-        >
-          <Plus size={16} />
-          <span>{t('dashboard.activateNewTag')}</span>
-        </button>
-
-        {/* User Profile Snippet */}
-        <div className="dash-user-card">
-          <div className="dash-user-avatar">{initials}</div>
-          <div className="dash-user-info">
-            <div className="dash-user-name">{displayName}</div>
-            <div className="dash-user-plan">{t('dashboard.planStatus')}</div>
-          </div>
-        </div>
-      </div>
     </aside>
   );
 }
