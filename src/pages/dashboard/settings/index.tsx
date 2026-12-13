@@ -240,33 +240,13 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="dash-view-container" style={{ maxWidth: '1040px', margin: '0 auto', paddingBottom: '60px' }}>
+    <div className="dash-view-container" style={{ paddingBottom: '60px' }}>
       
-      {/* ── Top Header with Subtle Glow Banner ── */}
-      <div style={{
-        background: 'linear-gradient(135deg, #ffffff 0%, #fbfaff 100%)',
-        border: '1.5px solid #ede9fe',
-        borderRadius: '22px',
-        padding: '24px 28px',
-        marginBottom: '26px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '16px',
-        boxShadow: '0 8px 30px rgba(88, 43, 232, 0.04)'
-      }}>
+      {/* ── Page Header Row ── */}
+      <div className="dash-section-headline-row">
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#f4f0ff', color: '#582be8', padding: '4px 10px', borderRadius: '999px', fontSize: '0.74rem', fontWeight: 800, marginBottom: '8px' }}>
-            <Sparkles size={13} />
-            <span>{t('dashSettings.header.badge')}</span>
-          </div>
-          <h1 style={{ fontSize: '1.55rem', fontWeight: 800, color: '#140d3a', margin: '0 0 6px', letterSpacing: '-0.3px' }}>
-            {t('dashSettings.header.title')}
-          </h1>
-          <p style={{ color: '#64748b', fontSize: '0.88rem', margin: 0 }}>
-            {t('dashSettings.header.subtitle')}
-          </p>
+          <h2 className="dash-section-h2">{t('dashSettings.header.title')}</h2>
+          <p className="dash-card-sub">{t('dashSettings.header.subtitle')}</p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -294,55 +274,40 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* ── Modern Floating Segmented Tabs ── */}
-      <div style={{
-        background: '#ffffff',
-        border: '1.5px solid #ede9fe',
-        borderRadius: '16px',
-        padding: '6px',
-        marginBottom: '26px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '4px',
-        boxShadow: '0 4px 16px rgba(20, 13, 58, 0.03)',
-        overflowX: 'auto'
-      }}>
-        {[
-          { id: 'profile', label: t('dashSettings.tabs.profile'), icon: User },
-          { id: 'security', label: t('dashSettings.tabs.security'), icon: ShieldCheck },
-          { id: 'alerts', label: t('dashSettings.tabs.alerts'), icon: Bell },
-          { id: 'privacy', label: t('dashSettings.tabs.privacy'), icon: Lock },
-          { id: 'plan', label: t('dashSettings.tabs.plan'), icon: CreditCard }
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as SettingsTab)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '9px 18px',
-                borderRadius: '12px',
-                background: isActive ? '#582be8' : 'transparent',
-                color: isActive ? '#ffffff' : '#64748b',
-                fontWeight: isActive ? 700 : 600,
-                fontSize: '0.86rem',
-                border: 'none',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                boxShadow: isActive ? '0 4px 12px rgba(88, 43, 232, 0.28)' : 'none'
-              }}
-            >
-              <Icon size={16} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* ── Two-Column Settings Layout: Left Nav + Right Body ── */}
+      <div className="settings-split-layout">
+        {/* Left Navigation Panel */}
+        <aside className="settings-nav-sidebar">
+          {[
+            { id: 'profile', label: t('dashSettings.tabs.profile'), icon: User },
+            { id: 'security', label: t('dashSettings.tabs.security'), icon: ShieldCheck },
+            { id: 'alerts', label: t('dashSettings.tabs.alerts'), icon: Bell },
+            { id: 'privacy', label: t('dashSettings.tabs.privacy'), icon: Lock },
+            { id: 'plan', label: t('dashSettings.tabs.plan'), icon: CreditCard }
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                className={`settings-nav-item ${isActive ? 'active' : ''}`}
+                onClick={() => setActiveTab(tab.id as SettingsTab)}
+              >
+                <span className="settings-nav-item-left">
+                  <span className="settings-nav-icon-wrap">
+                    <Icon size={16} />
+                  </span>
+                  <span className="settings-nav-label">{tab.label}</span>
+                </span>
+                <ChevronRight size={15} className="settings-nav-chevron" />
+              </button>
+            );
+          })}
+        </aside>
+
+        {/* Right Content Body */}
+        <div className="settings-content-body">
 
       {/* ── TAB 1: GUARDIAN PROFILE ────────────────────────────────────────── */}
       {activeTab === 'profile' && (
@@ -1221,6 +1186,8 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+        </div>
+      </div>
 
       {/* ── 2FA QR SETUP MODAL ───────────────────────────────────────────── */}
       {show2FAModal && (

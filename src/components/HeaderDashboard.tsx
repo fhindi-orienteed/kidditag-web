@@ -95,16 +95,18 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
     });
 
     contacts.forEach((ct) => {
+      const childRels = (ct.children || []).map((ch) => ch.relationship || '').join(' ');
       if (
         ct.name.toLowerCase().includes(q) ||
         ct.phoneNumber.toLowerCase().includes(q) ||
-        ct.relationship.toLowerCase().includes(q)
+        (ct.relationship || '').toLowerCase().includes(q) ||
+        childRels.toLowerCase().includes(q)
       ) {
         results.push({
           id: `contact-${ct.id}`,
           type: 'contact',
           title: ct.name,
-          subtitle: `${ct.relationship} · ${ct.phoneNumber}`,
+          subtitle: ct.relationship ? `${ct.relationship} · ${ct.phoneNumber}` : ct.phoneNumber,
           path: '/dashboard/contacts',
         });
       }

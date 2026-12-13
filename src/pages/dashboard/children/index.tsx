@@ -11,6 +11,28 @@ interface ChildrenPageProps {
   onOpenActivation?: () => void;
 }
 
+const RELATIONSHIP_OPTIONS = [
+  { value: 'Mother', labelEn: 'Mother', labelAr: 'الأم' },
+  { value: 'Father', labelEn: 'Father', labelAr: 'الأب' },
+  { value: 'Guardian', labelEn: 'Guardian', labelAr: 'ولي الأمر' },
+  { value: 'Grandmother', labelEn: 'Grandmother', labelAr: 'الجدة' },
+  { value: 'Grandfather', labelEn: 'Grandfather', labelAr: 'الجد' },
+  { value: 'Aunt', labelEn: 'Aunt', labelAr: 'العمة / الخالة' },
+  { value: 'Uncle', labelEn: 'Uncle', labelAr: 'العم / الخال' },
+  { value: 'Sibling', labelEn: 'Sibling', labelAr: 'أخ / أخت' },
+  { value: 'Nanny / Babysitter', labelEn: 'Nanny / Babysitter', labelAr: 'مربية أطفال' },
+  { value: 'Pediatrician / Doctor', labelEn: 'Pediatrician / Doctor', labelAr: 'طبيب الأطفال' },
+  { value: 'Teacher / School', labelEn: 'Teacher / School', labelAr: 'المعلم / المدرسة' },
+  { value: 'Family Friend', labelEn: 'Family Friend', labelAr: 'صديق العائلة' },
+  { value: 'Other', labelEn: 'Other', labelAr: 'أخرى' },
+] as const;
+
+const PRESET_RELATIONSHIP_VALUES = new Set<string>(
+  RELATIONSHIP_OPTIONS.filter((r) => r.value !== 'Other').map((r) => r.value)
+);
+
+type ContactLinkState = Record<number, { relationship: string; customRelationship: string }>;
+
 export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const { t, i18n } = useTranslation();
   const { isAuthenticated } = useAuth();
@@ -31,7 +53,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [newGender, setNewGender] = useState<'male' | 'female'>('male');
   const [newAllergies, setNewAllergies] = useState('');
   const [newMedical, setNewMedical] = useState('');
-  const [newContactIds, setNewContactIds] = useState<number[]>([]);
+  const [newContactLinks, setNewContactLinks] = useState<ContactLinkState>({});
   const [addingChild, setAddingChild] = useState(false);
 
   // Edit child details modal state
@@ -42,11 +64,164 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [editGender, setEditGender] = useState<'male' | 'female'>('male');
   const [editAllergies, setEditAllergies] = useState('');
   const [editMedical, setEditMedical] = useState('');
-  const [editContactIds, setEditContactIds] = useState<number[]>([]);
+  const [editContactLinks, setEditContactLinks] = useState<ContactLinkState>({});
   const [savingEdit, setSavingEdit] = useState(false);
 
-  const toggleContactId = (list: number[], id: number) =>
-    list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+  const toggleContactLink = (
+    setter: React.Dispatch<React.SetStateAction<ContactLinkState>>,
+    contactId: number,
+    defaultRelationship?: string | null
+  ) => {
+    setter((prev) => {
+      const next = { ...prev };
+      if (next[contactId]) {
+        delete next[contactId];
+      } else {
+        const rel = defaultRelationship || '';
+        const isPreset = PRESET_RELATIONSHIP_VALUES.has(rel);
+        next[contactId] = {
+          relationship: isPreset ? rel : (rel ? 'Other' : ''),
+          customRelationship: isPreset ? '' : rel,
+        };
+      }
+      return next;
+    });
+  };
+
+  const toSyncPayload = (links: ContactLinkState) =>
+    Object.entries(links).map(([id, val]) => {
+      const resolved =
+        val.relationship === 'Other'
+          ? (val.customRelationship.trim() || 'Other')
+          : val.relationship.trim();
+      return {
+        contactId: Number(id),
+        relationship: resolved || undefined,
+      };
+    });
+
+  const renderContactLinksPicker = (
+    links: ContactLinkState,
+    setter: React.Dispatch<React.SetStateAction<ContactLinkState>>
+  ) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 220, overflowY: 'auto' }}>
+      {allContacts.map((ct) => {
+        const linkVal = links[ct.id];
+        const selected = Boolean(linkVal);
+        return (
+          <div
+            key={ct.id}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+              padding: '9px 12px',
+              borderRadius: 12,
+              border: selected ? '1.5px solid #582be8' : '1px solid #e7e2f5',
+              background: selected ? '#faf8ff' : '#ffffff',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => toggleContactLink(setter, ct.id, ct.relationship)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  color: selected ? '#582be8' : '#140d3a',
+                  fontWeight: 600,
+                  fontSize: '0.84rem',
+                  textAlign: 'left',
+                }}
+              >
+                <span
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 5,
+                    border: selected ? '1.5px solid #582be8' : '1.5px solid #cbd5e1',
+                    background: selected ? '#582be8' : '#ffffff',
+                    color: '#ffffff',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  {selected && <Check size={12} />}
+                </span>
+                <span>{ct.name}</span>
+              </button>
+
+              {selected && (
+                <select
+                  value={linkVal.relationship}
+                  onChange={(e) =>
+                    setter((prev) => ({
+                      ...prev,
+                      [ct.id]: {
+                        ...prev[ct.id],
+                        relationship: e.target.value,
+                      },
+                    }))
+                  }
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: 8,
+                    border: '1px solid #dcd3f7',
+                    background: '#ffffff',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    color: linkVal.relationship ? '#140d3a' : '#8d89a5',
+                    minWidth: 155,
+                  }}
+                >
+                  <option value="">
+                    {isArabic ? 'صلة القرابة...' : 'Select relationship...'}
+                  </option>
+                  {RELATIONSHIP_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {isArabic ? opt.labelAr : opt.labelEn}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            {selected && linkVal.relationship === 'Other' && (
+              <input
+                type="text"
+                value={linkVal.customRelationship}
+                onChange={(e) =>
+                  setter((prev) => ({
+                    ...prev,
+                    [ct.id]: {
+                      ...prev[ct.id],
+                      customRelationship: e.target.value,
+                    },
+                  }))
+                }
+                placeholder={isArabic ? 'أدخل صلة القرابة...' : 'Specify relationship...'}
+                style={{
+                  width: '100%',
+                  padding: '7px 10px',
+                  borderRadius: 8,
+                  border: '1px solid #dcd3f7',
+                  fontSize: '0.8rem',
+                  boxSizing: 'border-box',
+                }}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 
   const todayIso = new Date().toISOString().split('T')[0];
 
@@ -135,7 +310,16 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
     setEditGender(child.gender?.toLowerCase() === 'female' ? 'female' : 'male');
     setEditAllergies(child.allergies || '');
     setEditMedical(child.medicalInfo || '');
-    setEditContactIds((child.contacts || []).map((c: any) => c.id));
+    const initialLinks: ContactLinkState = {};
+    for (const c of child.contacts || []) {
+      const rel = c.relationship || '';
+      const isPreset = PRESET_RELATIONSHIP_VALUES.has(rel);
+      initialLinks[c.id] = {
+        relationship: isPreset ? rel : (rel ? 'Other' : ''),
+        customRelationship: isPreset ? '' : rel,
+      };
+    }
+    setEditContactLinks(initialLinks);
   };
 
   // Save edited child details
@@ -156,7 +340,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         allergies: editAllergies.trim(),
         medicalInfo: editMedical.trim(),
       });
-      await syncChildContacts(editingChild.id, editContactIds);
+      await syncChildContacts(editingChild.id, toSyncPayload(editContactLinks));
       await fetchChildren();
       setEditingChild(null);
     } catch (err: any) {
@@ -183,8 +367,9 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         allergies: newAllergies.trim() || undefined,
         medicalInfo: newMedical.trim() || undefined,
       });
-      if (created?.id && newContactIds.length > 0) {
-        await syncChildContacts(created.id, newContactIds);
+      const payload = toSyncPayload(newContactLinks);
+      if (created?.id && payload.length > 0) {
+        await syncChildContacts(created.id, payload);
         await fetchChildren();
       }
       setNewFirstName('');
@@ -193,7 +378,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       setNewGender('male');
       setNewAllergies('');
       setNewMedical('');
-      setNewContactIds([]);
+      setNewContactLinks({});
       setShowAddModal(false);
     } catch (err: any) {
       alert(err.message || t('dashChildren.failedAddChild'));
@@ -555,35 +740,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     </Link>
                   </p>
                 ) : (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                    {allContacts.map((ct) => {
-                      const selected = editContactIds.includes(ct.id);
-                      return (
-                        <button
-                          key={ct.id}
-                          type="button"
-                          onClick={() => setEditContactIds((prev) => toggleContactId(prev, ct.id))}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 6,
-                            padding: '7px 12px',
-                            borderRadius: 10,
-                            fontSize: '0.8rem',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            border: selected ? '1.5px solid #582be8' : '1px solid #e7e2f5',
-                            background: selected ? '#f4f0ff' : '#ffffff',
-                            color: selected ? '#582be8' : '#595573',
-                          }}
-                        >
-                          {selected && <Check size={13} />}
-                          <span>{ct.name}</span>
-                          <span style={{ opacity: 0.7, fontSize: '0.72rem' }}>({ct.relationship})</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  renderContactLinksPicker(editContactLinks, setEditContactLinks)
                 )}
               </div>
 
@@ -704,35 +861,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     </Link>
                   </p>
                 ) : (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                    {allContacts.map((ct) => {
-                      const selected = newContactIds.includes(ct.id);
-                      return (
-                        <button
-                          key={ct.id}
-                          type="button"
-                          onClick={() => setNewContactIds((prev) => toggleContactId(prev, ct.id))}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 6,
-                            padding: '7px 12px',
-                            borderRadius: 10,
-                            fontSize: '0.8rem',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            border: selected ? '1.5px solid #582be8' : '1px solid #e7e2f5',
-                            background: selected ? '#f4f0ff' : '#ffffff',
-                            color: selected ? '#582be8' : '#595573',
-                          }}
-                        >
-                          {selected && <Check size={13} />}
-                          <span>{ct.name}</span>
-                          <span style={{ opacity: 0.7, fontSize: '0.72rem' }}>({ct.relationship})</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  renderContactLinksPicker(newContactLinks, setNewContactLinks)
                 )}
               </div>
 

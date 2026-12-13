@@ -394,7 +394,9 @@ export default function OverviewPage(_props: OverviewPageProps) {
                         <strong>{contact.name}</strong>
                         <span className="dash-priority-pill">{contact.priority}</span>
                       </div>
-                      <div className="dash-contact-phone">{contact.relationship} · {contact.phoneNumber}</div>
+                      <div className="dash-contact-phone">
+                        {contact.phoneNumber}
+                      </div>
                     </div>
                     <a
                       href={`tel:${contact.phoneNumber}`}
