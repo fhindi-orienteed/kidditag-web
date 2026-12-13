@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   User,
@@ -39,9 +40,12 @@ import api from '../../../services/api';
 
 type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'plan' | 'payment';
 
+const VALID_SETTINGS_TABS: SettingsTab[] = ['profile', 'security', 'alerts', 'privacy', 'plan', 'payment'];
+
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user, updateUser, displayName, initials } = useAuth();
   const { children } = useChildren();
   const { tags } = useTags();
@@ -58,7 +62,15 @@ export default function SettingsPage() {
     setDefaultPaymentMethod,
     removePaymentMethod,
   } = useBilling();
-  const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+  const initialTabParam = searchParams.get('tab') as SettingsTab | null;
+  const [activeTab, setActiveTab] = useState<SettingsTab>(
+    initialTabParam && VALID_SETTINGS_TABS.includes(initialTabParam) ? initialTabParam : 'profile'
+  );
+
+  const handleSelectTab = (tab: SettingsTab) => {
+    setActiveTab(tab);
+    setSearchParams({ tab }, { replace: true });
+  };
 
   // Profile Form State
   const [firstName, setFirstName] = useState('');
@@ -95,13 +107,23 @@ export default function SettingsPage() {
 
   // Handle return from Stripe Checkout / Setup / Billing Portal query params
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get('tab') as SettingsTab | null;
-    const checkoutParam = params.get('checkout');
-    const setupParam = params.get('setup');
-    if (tabParam && ['profile', 'security', 'alerts', 'privacy', 'plan', 'payment'].includes(tabParam)) {
-      setActiveTab(tabParam);
+    const tabParam = searchParams.get('tab') as SettingsTab | null;
+    const checkoutParam = searchParams.get('checkout');
+    const setupParam = searchParams.get('setup');
+
+    const resolvedTab: SettingsTab =
+      tabParam && VALID_SETTINGS_TABS.includes(tabParam)
+        ? tabParam
+        : checkoutParam
+          ? 'plan'
+          : setupParam
+            ? 'payment'
+            : activeTab;
+
+    if (resolvedTab !== activeTab) {
+      setActiveTab(resolvedTab);
     }
+
     if (checkoutParam === 'success') {
       setPlanSwitchNotice(
         isArabic
@@ -110,12 +132,12 @@ export default function SettingsPage() {
       );
       fetchBilling();
       fetchPaymentMethods();
-      window.history.replaceState({}, '', window.location.pathname);
+      setSearchParams({ tab: 'plan' }, { replace: true });
     } else if (checkoutParam === 'canceled') {
       setPlanSwitchError(
         isArabic ? 'تم إلغاء عملية الدفع.' : 'Checkout was canceled. No charge was made.'
       );
-      window.history.replaceState({}, '', window.location.pathname);
+      setSearchParams({ tab: 'plan' }, { replace: true });
     } else if (setupParam === 'success') {
       setPaymentNotice(
         isArabic
@@ -124,14 +146,14 @@ export default function SettingsPage() {
       );
       fetchBilling();
       fetchPaymentMethods();
-      window.history.replaceState({}, '', window.location.pathname);
+      setSearchParams({ tab: 'payment' }, { replace: true });
     } else if (setupParam === 'canceled') {
       setPaymentError(
         isArabic ? 'تم إلغاء إضافة البطاقة.' : 'Adding payment method was canceled.'
       );
-      window.history.replaceState({}, '', window.location.pathname);
+      setSearchParams({ tab: 'payment' }, { replace: true });
     }
-  }, [fetchBilling, fetchPaymentMethods, isArabic]);
+  }, [searchParams, activeTab, fetchBilling, fetchPaymentMethods, isArabic, setSearchParams]);
 
   useEffect(() => {
     if (billing) {
@@ -569,7 +591,7 @@ export default function SettingsPage() {
                 key={tab.id}
                 type="button"
                 className={`settings-nav-item ${isActive ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleSelectTab(tab.id)}
               >
                 <span className="settings-nav-item-left">
                   <span className="settings-nav-icon-wrap">
@@ -2200,7 +2222,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 className="btn-secondary"
-                onClick={() => setActiveTab('profile')}
+                onClick={() => handleSelectTab('profile')}
                 style={{ width: '100%', justifyContent: 'center', fontSize: '0.82rem', padding: '9px 14px' }}
               >
                 {isArabic ? 'تعديل في الملف الشخصي' : 'Edit in Profile'}
