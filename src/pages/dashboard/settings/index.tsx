@@ -24,19 +24,36 @@ import {
   Mail,
   Sparkles,
   Users,
-  ChevronRight
+  ChevronRight,
+  Wallet,
+  Plus,
+  Trash2,
+  X
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { useChildren } from '../../../hooks/useChildren';
+import { useTags } from '../../../hooks/useTags';
+import { useContacts } from '../../../hooks/useContacts';
 import api from '../../../services/api';
 
-type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'plan';
+type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'plan' | 'payment';
+
+interface SavedPaymentMethod {
+  id: string;
+  brand: 'Visa' | 'Mastercard' | 'Amex' | 'Card';
+  last4: string;
+  holderName: string;
+  expiry: string;
+  isDefault: boolean;
+}
 
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
   const { user, updateUser, displayName, initials } = useAuth();
   const { children } = useChildren();
+  const { tags } = useTags();
+  const { contacts } = useContacts();
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
 
   // Profile Form State
@@ -83,6 +100,7 @@ export default function SettingsPage() {
       periodMonthly: t('pricing.foreverWithTag'),
       periodYearly: t('pricing.foreverWithTag'),
       isFree: true,
+      limits: { children: 1 as number | null, tags: 1 as number | null, contacts: 2 as number | null },
       features: (t('pricingDetails.explorerFeatures', { returnObjects: true }) as string[]) || [],
     },
     {
@@ -95,6 +113,7 @@ export default function SettingsPage() {
       periodYearly: t('dashSettings.plan.perYear'),
       isFree: false,
       recommended: true,
+      limits: { children: 10 as number | null, tags: 10 as number | null, contacts: 20 as number | null },
       features: (t('pricingDetails.familyFeatures', { returnObjects: true }) as string[]) || [],
     },
     {
@@ -106,6 +125,7 @@ export default function SettingsPage() {
       periodMonthly: t('pricing.perMonth'),
       periodYearly: t('dashSettings.plan.perYear'),
       isFree: false,
+      limits: { children: null as number | null, tags: null as number | null, contacts: null as number | null },
       features: (t('pricingDetails.advanceFeatures', { returnObjects: true }) as string[]) || [],
     },
   ];
@@ -122,6 +142,105 @@ export default function SettingsPage() {
         : `Switched to ${target?.name || planId} plan successfully.`
     );
     setTimeout(() => setPlanSwitchNotice(null), 3500);
+  };
+
+  // Payment Methods State
+  const [paymentMethods, setPaymentMethods] = useState<SavedPaymentMethod[]>(() => {
+    try {
+      const saved = localStorage.getItem('kidditag_payment_methods');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showAddCardModal, setShowAddCardModal] = useState(false);
+  const [cardHolderName, setCardHolderName] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvc, setCardCvc] = useState('');
+  const [cardSetDefault, setCardSetDefault] = useState(true);
+  const [cardError, setCardError] = useState<string | null>(null);
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
+
+  const persistPaymentMethods = (next: SavedPaymentMethod[]) => {
+    setPaymentMethods(next);
+    localStorage.setItem('kidditag_payment_methods', JSON.stringify(next));
+  };
+
+  const detectCardBrand = (digits: string): SavedPaymentMethod['brand'] => {
+    if (digits.startsWith('4')) return 'Visa';
+    if (/^(5[1-5]|2[2-7])/.test(digits)) return 'Mastercard';
+    if (/^3[47]/.test(digits)) return 'Amex';
+    return 'Card';
+  };
+
+  const formatCardNumberInput = (value: string) =>
+    value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ');
+
+  const formatExpiryInput = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, 4);
+    if (digits.length >= 3) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    return digits;
+  };
+
+  const handleAddPaymentMethod = (e: React.FormEvent) => {
+    e.preventDefault();
+    const digits = cardNumber.replace(/\D/g, '');
+    if (!cardHolderName.trim()) {
+      setCardError(isArabic ? 'يرجى إدخال اسم حامل البطاقة' : 'Please enter the cardholder name');
+      return;
+    }
+    if (digits.length < 13) {
+      setCardError(isArabic ? 'يرجى إدخال رقم بطاقة صحيح' : 'Please enter a valid card number');
+      return;
+    }
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpiry.trim())) {
+      setCardError(isArabic ? 'يرجى إدخال تاريخ الانتهاء بصيغة MM/YY' : 'Please enter expiry in MM/YY format');
+      return;
+    }
+    if (cardCvc.replace(/\D/g, '').length < 3) {
+      setCardError(isArabic ? 'يرجى إدخال رمز الأمان (CVC)' : 'Please enter a valid CVC code');
+      return;
+    }
+
+    const makeDefault = cardSetDefault || paymentMethods.length === 0;
+    const newCard: SavedPaymentMethod = {
+      id: `pm_${Date.now()}`,
+      brand: detectCardBrand(digits),
+      last4: digits.slice(-4),
+      holderName: cardHolderName.trim(),
+      expiry: cardExpiry.trim(),
+      isDefault: makeDefault,
+    };
+
+    const updated = makeDefault
+      ? [...paymentMethods.map((m) => ({ ...m, isDefault: false })), newCard]
+      : [...paymentMethods, newCard];
+
+    persistPaymentMethods(updated);
+    setShowAddCardModal(false);
+    setCardHolderName('');
+    setCardNumber('');
+    setCardExpiry('');
+    setCardCvc('');
+    setCardSetDefault(true);
+    setCardError(null);
+    setPaymentNotice(isArabic ? 'تمت إضافة طريقة الدفع بنجاح.' : 'Payment method added successfully.');
+    setTimeout(() => setPaymentNotice(null), 3500);
+  };
+
+  const handleSetDefaultPayment = (id: string) => {
+    persistPaymentMethods(paymentMethods.map((m) => ({ ...m, isDefault: m.id === id })));
+    setPaymentNotice(isArabic ? 'تم تحديث طريقة الدفع الافتراضية.' : 'Default payment method updated.');
+    setTimeout(() => setPaymentNotice(null), 3000);
+  };
+
+  const handleRemovePayment = (id: string) => {
+    const remaining = paymentMethods.filter((m) => m.id !== id);
+    if (remaining.length > 0 && !remaining.some((m) => m.isDefault)) {
+      remaining[0].isDefault = true;
+    }
+    persistPaymentMethods(remaining);
   };
 
   // Change Password State
@@ -375,6 +494,14 @@ export default function SettingsPage() {
         ? 'استعرض باقتك الحالية أو بدّل الباقة في أي وقت.'
         : 'Manage your current subscription tier or switch plans at any time.',
       icon: CreditCard,
+    },
+    {
+      id: 'payment',
+      label: isArabic ? 'طرق الدفع' : 'Payment Methods',
+      subtitle: isArabic
+        ? 'أضف وأدر بطاقات الدفع وتفاصيل الفوترة الخاصة بحسابك.'
+        : 'Add and manage your saved payment cards and billing information.',
+      icon: Wallet,
     },
   ];
 
@@ -1416,33 +1543,120 @@ export default function SettingsPage() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
               <div>
-                <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#582be8', background: '#f4f0ff', padding: '4px 10px', borderRadius: '999px', textTransform: 'uppercase' }}>
-                  {t('dashSettings.plan.activeTierBadge')}
-                </span>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#140d3a', margin: '10px 0 3px' }}>
+                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#140d3a', margin: '0 0 4px' }}>
                   {activePlanObj.name}
                 </h2>
                 <span style={{ fontSize: '0.84rem', color: '#64748b' }}>{activePlanObj.desc}</span>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a' }}>
-                  {planBillingCycle === 'monthly' ? activePlanObj.monthlyPrice : activePlanObj.yearlyPrice}
-                </span>
-                <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600, marginInlineStart: '4px' }}>
-                  {planBillingCycle === 'monthly' ? activePlanObj.periodMonthly : activePlanObj.periodYearly}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+                <div>
+                  <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a' }}>
+                    {planBillingCycle === 'monthly' ? activePlanObj.monthlyPrice : activePlanObj.yearlyPrice}
+                  </span>
+                  <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600, marginInlineStart: '4px' }}>
+                    {planBillingCycle === 'monthly' ? activePlanObj.periodMonthly : activePlanObj.periodYearly}
+                  </span>
+                </div>
+                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#582be8', background: '#f4f0ff', padding: '4px 10px', borderRadius: '999px', textTransform: 'uppercase' }}>
+                  {t('dashSettings.plan.activeTierBadge')}
                 </span>
               </div>
             </div>
 
-            <div style={{ borderTop: '1px solid #ede9fe', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {Array.isArray(activePlanObj.features) && activePlanObj.features.map((feat, idx) => (
-                <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', color: '#334155' }}>
-                  <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#eaf8f1', color: '#0ea76b', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <CheckCircle2 size={14} />
-                  </div>
-                  <span dangerouslySetInnerHTML={{ __html: feat }} />
-                </div>
-              ))}
+            {/* Usage Progress Section */}
+            <div style={{ borderTop: '1px solid #ede9fe', paddingTop: '20px' }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '14px' }}>
+                {isArabic ? 'استخدام الباقة الحالية' : 'Current Plan Usage'}
+              </div>
+
+              <div className="dash-cards-grid-3" style={{ gap: '16px' }}>
+                {[
+                  {
+                    key: 'children',
+                    label: isArabic ? 'ملفات الأطفال' : 'Children Profiles',
+                    used: children.length,
+                    limit: activePlanObj.limits.children,
+                    icon: Users,
+                  },
+                  {
+                    key: 'tags',
+                    label: isArabic ? 'البطاقات الذكية' : 'Smart Tags',
+                    used: tags.length,
+                    limit: activePlanObj.limits.tags,
+                    icon: QrCode,
+                  },
+                  {
+                    key: 'contacts',
+                    label: isArabic ? 'جهات الاتصال' : 'Contacts',
+                    used: contacts.length,
+                    limit: activePlanObj.limits.contacts,
+                    icon: PhoneCall,
+                  },
+                ].map((metric) => {
+                  const Icon = metric.icon;
+                  const isUnlimited = metric.limit === null;
+                  const pct = isUnlimited
+                    ? Math.min(100, metric.used > 0 ? 22 : 6)
+                    : Math.min(100, Math.round((metric.used / Math.max(1, metric.limit!)) * 100));
+                  const isOverLimit = !isUnlimited && metric.used >= metric.limit!;
+                  const isWarning = !isUnlimited && !isOverLimit && pct >= 80;
+                  const barColor = isUnlimited
+                    ? '#0ea76b'
+                    : isOverLimit
+                      ? '#dc2626'
+                      : isWarning
+                        ? '#f59e0b'
+                        : '#582be8';
+                  const remaining = isUnlimited ? null : Math.max(0, metric.limit! - metric.used);
+
+                  return (
+                    <div
+                      key={metric.key}
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid #ece7fb',
+                        borderRadius: '14px',
+                        padding: '14px 16px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '10px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '0.84rem', fontWeight: 700, color: '#140d3a' }}>
+                          <Icon size={15} style={{ color: barColor }} />
+                          <span>{metric.label}</span>
+                        </span>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 800, color: isOverLimit ? '#dc2626' : '#140d3a' }}>
+                          {metric.used} / {isUnlimited ? (isArabic ? 'غير محدود' : 'Unlimited') : metric.limit}
+                        </span>
+                      </div>
+
+                      <div style={{ width: '100%', height: '8px', borderRadius: '999px', background: '#f1eefb', overflow: 'hidden' }}>
+                        <div
+                          style={{
+                            width: `${pct}%`,
+                            height: '100%',
+                            borderRadius: '999px',
+                            background: barColor,
+                            transition: 'width 0.35s ease',
+                          }}
+                        />
+                      </div>
+
+                      <div style={{ fontSize: '0.74rem', color: isOverLimit ? '#dc2626' : '#64748b', fontWeight: 600 }}>
+                        {isUnlimited
+                          ? (isArabic ? 'استخدام غير محدود ضمن باقتك' : 'Unlimited included in your plan')
+                          : isOverLimit
+                            ? (isArabic ? 'تم الوصول للحد الأقصى للباقة' : 'Plan limit reached')
+                            : (isArabic
+                              ? `${pct}% مستخدم • متبقي ${remaining}`
+                              : `${pct}% used · ${remaining} remaining`)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -1654,8 +1868,385 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+
+      {/* ── TAB 6: PAYMENT METHODS ────────────────────────────────────────── */}
+      {activeTab === 'payment' && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '24px' }}>
+          {/* Saved Cards Column */}
+          <div style={{
+            background: '#ffffff',
+            borderRadius: '20px',
+            padding: '28px',
+            border: '1.5px solid #ede9fe',
+            boxShadow: '0 8px 24px rgba(88, 43, 232, 0.04)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '20px',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#f4f0ff', color: '#582be8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Wallet size={18} />
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#140d3a', margin: 0 }}>
+                    {isArabic ? 'البطاقات المحفوظة' : 'Saved Cards'}
+                  </h2>
+                  <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '2px 0 0' }}>
+                    {isArabic ? 'تُستخدم لتجديد باقتك تلقائياً بشكل آمن.' : 'Used for automatic subscription renewals and upgrades.'}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => {
+                  setCardError(null);
+                  setShowAddCardModal(true);
+                }}
+                style={{ padding: '9px 16px', fontSize: '0.84rem' }}
+              >
+                <Plus size={15} />
+                <span>{isArabic ? 'إضافة بطاقة' : 'Add Card'}</span>
+              </button>
+            </div>
+
+            {paymentNotice && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                background: '#f0fdf4',
+                border: '1.5px solid #bbf7d0',
+                color: '#15803d',
+                padding: '10px 14px',
+                borderRadius: '12px',
+                fontSize: '0.84rem',
+                fontWeight: 600,
+              }}>
+                <CheckCircle2 size={16} />
+                <span>{paymentNotice}</span>
+              </div>
+            )}
+
+            {paymentMethods.length === 0 ? (
+              <div style={{
+                border: '1.5px dashed #dcd3f7',
+                borderRadius: '16px',
+                padding: '40px 20px',
+                textAlign: 'center',
+                background: '#fcfbfe',
+              }}>
+                <div style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  background: '#f4f0ff',
+                  color: '#582be8',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 12px',
+                }}>
+                  <CreditCard size={22} />
+                </div>
+                <h4 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 800, color: '#140d3a' }}>
+                  {isArabic ? 'لا توجد بطاقات دفع محفوظة بعد' : 'No payment methods saved yet'}
+                </h4>
+                <p style={{ margin: '0 0 18px', fontSize: '0.84rem', color: '#64748b', maxWidth: '340px', marginInline: 'auto' }}>
+                  {isArabic
+                    ? 'أضف بطاقة ائتمان أو خصم لإدارة اشتراكك بسهولة وأمان.'
+                    : 'Add a credit or debit card to seamlessly manage your family subscription.'}
+                </p>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => {
+                    setCardError(null);
+                    setShowAddCardModal(true);
+                  }}
+                >
+                  <Plus size={15} />
+                  <span>{isArabic ? 'إضافة طريقة دفع' : 'Add Payment Method'}</span>
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {paymentMethods.map((method) => (
+                  <div
+                    key={method.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '12px',
+                      padding: '16px 18px',
+                      borderRadius: '16px',
+                      border: method.isDefault ? '1.5px solid #582be8' : '1px solid #e7e2f5',
+                      background: method.isDefault ? '#faf8ff' : '#ffffff',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
+                      <div style={{
+                        minWidth: '52px',
+                        height: '36px',
+                        padding: '0 10px',
+                        borderRadius: '10px',
+                        background: '#140d3a',
+                        color: '#ffffff',
+                        fontSize: '0.74rem',
+                        fontWeight: 800,
+                        letterSpacing: '0.03em',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                        {method.brand.toUpperCase()}
+                      </div>
+
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span style={{ fontWeight: 800, fontSize: '0.94rem', color: '#140d3a', fontFamily: 'monospace' }}>
+                            •••• •••• •••• {method.last4}
+                          </span>
+                          {method.isDefault && (
+                            <span style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 800,
+                              padding: '2px 8px',
+                              borderRadius: '999px',
+                              background: '#eaf8f1',
+                              color: '#0a8453',
+                            }}>
+                              {isArabic ? 'افتراضي' : 'Default'}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '3px' }}>
+                          {method.holderName} · {isArabic ? 'ينتهي' : 'Expires'} {method.expiry}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      {!method.isDefault && (
+                        <button
+                          type="button"
+                          onClick={() => handleSetDefaultPayment(method.id)}
+                          className="btn-secondary"
+                          style={{ padding: '7px 12px', fontSize: '0.78rem' }}
+                        >
+                          {isArabic ? 'تعيين كافتراضي' : 'Set Default'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePayment(method.id)}
+                        className="child-icon-action delete"
+                        title={isArabic ? 'حذف البطاقة' : 'Remove card'}
+                        aria-label={isArabic ? 'حذف البطاقة' : 'Remove card'}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Billing Details & Security */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div style={{
+              background: '#ffffff',
+              borderRadius: '20px',
+              padding: '22px',
+              border: '1.5px solid #ede9fe',
+              boxShadow: '0 8px 24px rgba(88, 43, 232, 0.04)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '14px',
+            }}>
+              <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: '#140d3a' }}>
+                {isArabic ? 'بيانات الفوترة' : 'Billing Information'}
+              </h4>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.82rem', color: '#475569' }}>
+                <div>
+                  <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase' }}>
+                    {isArabic ? 'الاسم' : 'Account Holder'}
+                  </div>
+                  <div style={{ fontWeight: 700, color: '#140d3a', marginTop: '2px' }}>{displayName}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase' }}>
+                    {isArabic ? 'بريد الفواتير' : 'Billing Email'}
+                  </div>
+                  <div style={{ fontWeight: 600, color: '#140d3a', marginTop: '2px' }}>{email || user?.email || '—'}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase' }}>
+                    {isArabic ? 'عنوان الفوترة' : 'Billing Address'}
+                  </div>
+                  <div style={{ fontWeight: 500, color: '#475569', marginTop: '2px', lineHeight: 1.45 }}>
+                    {[street, city, stateRegion, postalCode, country].filter(Boolean).join(', ') || (isArabic ? 'لم يتم تحديد عنوان بعد' : 'No address added yet')}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setActiveTab('profile')}
+                style={{ width: '100%', justifyContent: 'center', fontSize: '0.82rem', padding: '9px 14px' }}
+              >
+                {isArabic ? 'تعديل في الملف الشخصي' : 'Edit in Profile'}
+              </button>
+            </div>
+
+            <div style={{
+              background: '#f8fafc',
+              borderRadius: '18px',
+              padding: '18px',
+              border: '1px solid #e2e8f0',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '12px',
+            }}>
+              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: '#eaf8f1', color: '#0ea76b', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <ShieldCheck size={18} />
+              </div>
+              <div style={{ fontSize: '0.78rem', color: '#475569', lineHeight: 1.5 }}>
+                <strong style={{ display: 'block', color: '#140d3a', marginBottom: '2px' }}>
+                  {isArabic ? 'مدفوعات مشفرة وآمنة' : 'Encrypted & Secure Payments'}
+                </strong>
+                {isArabic
+                  ? 'لا نقوم بتخزين رقم بطاقتك الكامل أو رمز الأمان CVC أبداً.'
+                  : 'We never store your full card number or CVC. Only the card brand and last 4 digits are kept for display.'}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
         </div>
       </div>
+
+      {/* ── ADD PAYMENT METHOD MODAL ──────────────────────────────────────── */}
+      {showAddCardModal && (
+        <div className="modal-overlay" onClick={() => setShowAddCardModal(false)}>
+          <div
+            className="modal-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: '460px',
+              width: '100%',
+              borderRadius: '22px',
+              padding: '26px',
+              border: '1.5px solid #ede9fe',
+              boxShadow: '0 20px 50px rgba(20, 13, 58, 0.16)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+              <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: '#140d3a' }}>
+                {isArabic ? 'إضافة بطاقة دفع جديدة' : 'Add Payment Method'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowAddCardModal(false)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', padding: '4px' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddPaymentMethod} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                  {isArabic ? 'اسم حامل البطاقة *' : 'Cardholder Name *'}
+                </label>
+                <input
+                  type="text"
+                  value={cardHolderName}
+                  onChange={(e) => setCardHolderName(e.target.value)}
+                  placeholder={displayName}
+                  required
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #e2e8f0', fontSize: '0.9rem', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                  {isArabic ? 'رقم البطاقة *' : 'Card Number *'}
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={cardNumber}
+                  onChange={(e) => setCardNumber(formatCardNumberInput(e.target.value))}
+                  placeholder="4242 4242 4242 4242"
+                  required
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #e2e8f0', fontSize: '0.92rem', fontFamily: 'monospace', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                    {isArabic ? 'تاريخ الانتهاء *' : 'Expiry (MM/YY) *'}
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={cardExpiry}
+                    onChange={(e) => setCardExpiry(formatExpiryInput(e.target.value))}
+                    placeholder="08/28"
+                    required
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #e2e8f0', fontSize: '0.9rem', fontFamily: 'monospace', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                    CVC *
+                  </label>
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={cardCvc}
+                    onChange={(e) => setCardCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="123"
+                    required
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #e2e8f0', fontSize: '0.9rem', fontFamily: 'monospace', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', fontWeight: 600, color: '#334155', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={cardSetDefault}
+                  onChange={(e) => setCardSetDefault(e.target.checked)}
+                  style={{ accentColor: '#582be8', width: 16, height: 16 }}
+                />
+                <span>{isArabic ? 'تعيين كطريقة الدفع الافتراضية' : 'Set as default payment method'}</span>
+              </label>
+
+              {cardError && (
+                <div style={{ color: '#dc2626', fontSize: '0.82rem', fontWeight: 600 }}>{cardError}</div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button type="button" className="btn-secondary" onClick={() => setShowAddCardModal(false)}>
+                  {isArabic ? 'إلغاء' : 'Cancel'}
+                </button>
+                <button type="submit" className="btn-primary">
+                  {isArabic ? 'حفظ البطاقة' : 'Save Card'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* ── 2FA QR SETUP MODAL ───────────────────────────────────────────── */}
       {show2FAModal && (

@@ -4559,3 +4559,201 @@
     display: none;
   }
 }
+
+/* -------------------------------------------------------------------
+   Dashboard Support Page (Troubleshooting Resources + FAQ)
+   ------------------------------------------------------------------- */
+.support-resources-banner {
+  position: relative;
+  border-radius: 24px;
+  padding: 32px 28px;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(167, 139, 250, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 86% 15%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 75% 88%, rgba(196, 181, 253, 0.25) 0%, transparent 42%),
+    linear-gradient(135deg, #f6f3ff 0%, #efeaff 55%, #f8f6ff 100%);
+  border: 1px solid #e7e1fa;
+  overflow: hidden;
+}
+
+.support-resources-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.support-resources-title {
+  margin: 0 0 20px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #140d3a;
+  letter-spacing: -0.01em;
+}
+
+.support-resource-card {
+  background: #ffffff;
+  border: 1px solid #e7e2f5;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(20, 13, 58, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.support-resource-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(88, 43, 232, 0.1);
+}
+
+.support-resource-card-body {
+  padding: 22px 22px 20px;
+}
+
+.support-resource-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.support-resource-bolt {
+  color: #f59e0b;
+  fill: #f59e0b;
+  flex-shrink: 0;
+}
+
+.support-resource-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #140d3a;
+}
+
+.support-resource-card-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #595573;
+}
+
+.support-resource-card-footer {
+  padding: 16px 22px;
+  border-top: 1px solid #f1eefb;
+  display: flex;
+  align-items: center;
+}
+
+.support-resource-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #582be8;
+  color: #582be8;
+  background: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.support-resource-pill-btn:hover {
+  background: #582be8;
+  color: #ffffff;
+}
+
+.support-faq-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.support-faq-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.support-faq-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.5px solid #e7e2f5;
+  border-radius: 12px;
+  padding: 8px 14px;
+  min-width: 240px;
+}
+
+.support-faq-search-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.85rem;
+  color: #140d3a;
+  width: 100%;
+}
+
+.support-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.support-faq-item {
+  background: #ffffff;
+  border: 1px solid #e7e2f5;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.support-faq-item.open {
+  border-color: #c4b5fd;
+  box-shadow: 0 6px 20px rgba(88, 43, 232, 0.06);
+}
+
+.support-faq-question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #140d3a;
+}
+
+[dir='rtl'] .support-faq-question {
+  text-align: right;
+}
+
+.support-faq-chevron {
+  color: #64748b;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.support-faq-item.open .support-faq-chevron {
+  transform: rotate(180deg);
+  color: #582be8;
+}
+
+.support-faq-answer {
+  padding: 0 20px 18px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #595573;
+}
+
+.support-faq-answer p {
+  margin: 0;
+}

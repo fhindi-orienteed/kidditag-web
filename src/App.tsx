@@ -19,10 +19,11 @@ import DashboardLayout from "./layout/DashboardLayout";
 import DashboardPage from "./pages/DashboardPage";
 import TagsPage from "./pages/dashboard/tags";
 import ChildrenPage from "./pages/dashboard/children";
+import ChildDetailsPage from "./pages/dashboard/children/details";
 import MapPage from "./pages/dashboard/map";
 import ContactsPage from "./pages/dashboard/contacts";
-import MedicalPage from "./pages/dashboard/medical";
 import SettingsPage from "./pages/dashboard/settings";
+import DashboardSupportPage from "./pages/dashboard/support";
 import ActivationModal from "./components/ActivationModal";
 import AdminAccountsPage from "./pages/dashboard/admin/accounts";
 import AdminAccountDetailsPage from "./pages/dashboard/admin/accounts/details";
@@ -122,10 +123,11 @@ export default function App() {
           path="children"
           element={<ChildrenPage onOpenActivation={handleOpenActivation} />}
         />
+        <Route path="children/:id" element={<ChildDetailsPage />} />
         <Route path="map" element={<MapPage />} />
         <Route path="contacts" element={<ContactsPage />} />
-        <Route path="medical" element={<MedicalPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="support" element={<DashboardSupportPage />} />
         {/* Admin Guarded Section */}
         <Route element={<AdminRoute />}>
           <Route path="admin/accounts" element={<AdminAccountsPage />} />

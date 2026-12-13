@@ -14,9 +14,33 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function isJwtExpired(jwt: string | null): boolean {
+  if (!jwt) return true;
+  try {
+    const parts = jwt.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 <= Date.now();
+  } catch {
+    return false;
+  }
+}
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
+  const [token, setToken] = useState<string | null>(() => {
+    const saved = localStorage.getItem('token');
+    if (saved && isJwtExpired(saved)) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      return null;
+    }
+    return saved;
+  });
   const [user, setUser] = useState<User | null>(() => {
+    const savedToken = localStorage.getItem('token');
+    if (!savedToken || isJwtExpired(savedToken)) return null;
     try {
       const saved = localStorage.getItem('user');
       return saved ? JSON.parse(saved) : null;
@@ -71,7 +95,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return displayName.slice(0, 2).toUpperCase();
   }, [displayName]);
 
-  // Sync state if another tab modifies localStorage
+  // Sync state if another tab modifies localStorage or if the session expires in this tab
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'token') {
@@ -85,8 +109,32 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       }
     };
+
+    const handleSessionExpired = () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setToken(null);
+      setUser(null);
+    };
+
+    const checkExpiryOnFocus = () => {
+      const current = localStorage.getItem('token');
+      if (current && isJwtExpired(current)) {
+        handleSessionExpired();
+      }
+    };
+
     window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    window.addEventListener('kidditag:session-expired', handleSessionExpired);
+    window.addEventListener('focus', checkExpiryOnFocus);
+    document.addEventListener('visibilitychange', checkExpiryOnFocus);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('kidditag:session-expired', handleSessionExpired);
+      window.removeEventListener('focus', checkExpiryOnFocus);
+      document.removeEventListener('visibilitychange', checkExpiryOnFocus);
+    };
   }, []);
 
   return (

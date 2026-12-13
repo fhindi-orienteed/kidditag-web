@@ -31,13 +31,28 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (
-      error.response?.status === 401 ||
-      (error.response?.status === 403 && error.response?.data?.message?.toLowerCase().includes('token'))
-    ) {
+    const status = error.response?.status;
+    const responseMsg = String(error.response?.data?.message || '').toLowerCase();
+    const requestUrl = String(error.config?.url || '');
+    const isAuthRequest =
+      requestUrl.includes('/auth/login') ||
+      requestUrl.includes('/auth/register') ||
+      requestUrl.includes('/auth/forgot-password') ||
+      requestUrl.includes('/auth/reset-password') ||
+      requestUrl.includes('/auth/verify');
+
+    const isTokenFailure =
+      !isAuthRequest &&
+      (status === 401 || (status === 403 && responseMsg.includes('token')));
+
+    if (isTokenFailure) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('kidditag:session-expired'));
+      }
     }
+
     const message = error.response?.data?.message || error.message || 'Network request failed';
     return Promise.reject(new Error(message));
   }
