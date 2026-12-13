@@ -5,13 +5,18 @@ import { useAuth } from '../context/AuthContext';
 export interface ContactItem {
   id: number;
   name: string;
-  relationship: string;
+  relationship?: string | null;
   phoneNumber: string;
   priority: 'Primary' | 'Secondary' | 'Doctor' | 'Other';
   userId?: number | null;
   childId?: number | null;
-  children?: Array<{ id: number; name: string }>;
+  children?: Array<{ id: number; name: string; relationship?: string | null }>;
   createdAt?: string;
+}
+
+export interface ChildContactLinkPayload {
+  contactId: number;
+  relationship?: string;
 }
 
 export const useContacts = (initialChildId?: number) => {
@@ -47,7 +52,7 @@ export const useContacts = (initialChildId?: number) => {
     fetchContacts();
   }, [fetchContacts]);
 
-  const createContact = useCallback(async (data: { name: string; relationship: string; phoneNumber: string; priority: string }) => {
+  const createContact = useCallback(async (data: { name: string; relationship?: string; phoneNumber: string; priority: string }) => {
     try {
       setError(null);
       const res = await api.post('/contacts', data);
@@ -59,7 +64,7 @@ export const useContacts = (initialChildId?: number) => {
     }
   }, [fetchContacts]);
 
-  const addContact = useCallback(async (childId: number, data: { name: string; relationship: string; phoneNumber: string; priority: string }) => {
+  const addContact = useCallback(async (childId: number, data: { name: string; relationship?: string; phoneNumber: string; priority: string }) => {
     try {
       setError(null);
       const res = await api.post(`/contacts/child/${childId}`, data);
@@ -97,10 +102,10 @@ export const useContacts = (initialChildId?: number) => {
     }
   }, [fetchContacts]);
 
-  const syncChildContacts = useCallback(async (childId: number, contactIds: number[]) => {
+  const syncChildContacts = useCallback(async (childId: number, contactsPayload: ChildContactLinkPayload[]) => {
     try {
       setError(null);
-      const res = await api.put(`/contacts/child/${childId}/links`, { contactIds });
+      const res = await api.put(`/contacts/child/${childId}/links`, { contacts: contactsPayload });
       await fetchContacts();
       return res.data?.data || res.data;
     } catch (err: any) {

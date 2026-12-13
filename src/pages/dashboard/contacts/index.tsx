@@ -12,31 +12,9 @@ const PRIORITY_COLORS: Record<string, string> = {
   Other: '#6b7280',
 };
 
-const RELATIONSHIP_OPTIONS = [
-  { value: 'Mother', labelEn: 'Mother', labelAr: 'الأم' },
-  { value: 'Father', labelEn: 'Father', labelAr: 'الأب' },
-  { value: 'Guardian', labelEn: 'Guardian', labelAr: 'ولي الأمر' },
-  { value: 'Grandmother', labelEn: 'Grandmother', labelAr: 'الجدة' },
-  { value: 'Grandfather', labelEn: 'Grandfather', labelAr: 'الجد' },
-  { value: 'Aunt', labelEn: 'Aunt', labelAr: 'العمة / الخالة' },
-  { value: 'Uncle', labelEn: 'Uncle', labelAr: 'العم / الخال' },
-  { value: 'Sibling', labelEn: 'Sibling', labelAr: 'أخ / أخت' },
-  { value: 'Nanny / Babysitter', labelEn: 'Nanny / Babysitter', labelAr: 'مربية أطفال' },
-  { value: 'Pediatrician / Doctor', labelEn: 'Pediatrician / Doctor', labelAr: 'طبيب الأطفال' },
-  { value: 'Teacher / School', labelEn: 'Teacher / School', labelAr: 'المعلم / المدرسة' },
-  { value: 'Family Friend', labelEn: 'Family Friend', labelAr: 'صديق العائلة' },
-  { value: 'Other', labelEn: 'Other', labelAr: 'أخرى' },
-] as const;
-
-const PRESET_RELATIONSHIP_VALUES = new Set<string>(
-  RELATIONSHIP_OPTIONS.filter((r) => r.value !== 'Other').map((r) => r.value)
-);
-
 interface ContactFormData {
   firstName: string;
   lastName: string;
-  relationship: string;
-  customRelationship: string;
   phoneNumber: string;
   priority: string;
 }
@@ -44,8 +22,6 @@ interface ContactFormData {
 const EMPTY_FORM: ContactFormData = {
   firstName: '',
   lastName: '',
-  relationship: '',
-  customRelationship: '',
   phoneNumber: '',
   priority: 'Secondary',
 };
@@ -75,13 +51,10 @@ export default function ContactsPage() {
     const nameParts = (contact.name || '').trim().split(/\s+/);
     const firstName = nameParts[0] || '';
     const lastName = nameParts.slice(1).join(' ');
-    const isPreset = PRESET_RELATIONSHIP_VALUES.has(contact.relationship);
 
     setFormData({
       firstName,
       lastName,
-      relationship: isPreset ? contact.relationship : (contact.relationship ? 'Other' : ''),
-      customRelationship: isPreset ? '' : (contact.relationship || ''),
       phoneNumber: contact.phoneNumber,
       priority: contact.priority,
     });
@@ -101,12 +74,8 @@ export default function ContactsPage() {
     const firstName = formData.firstName.trim();
     const lastName = formData.lastName.trim();
     const fullName = [firstName, lastName].filter(Boolean).join(' ');
-    const resolvedRelationship =
-      formData.relationship === 'Other'
-        ? (formData.customRelationship.trim() || 'Other')
-        : formData.relationship.trim();
 
-    if (!firstName || !lastName || !formData.phoneNumber.trim() || !resolvedRelationship) {
+    if (!firstName || !lastName || !formData.phoneNumber.trim()) {
       setFormError(t('dashContacts.fillRequiredFields'));
       return;
     }
@@ -116,7 +85,6 @@ export default function ContactsPage() {
       setFormError('');
       const payload = {
         name: fullName,
-        relationship: resolvedRelationship,
         phoneNumber: formData.phoneNumber.trim(),
         priority: formData.priority,
       };
@@ -255,7 +223,6 @@ export default function ContactsPage() {
                       >
                         {contact.priority}
                       </span>
-                      <span className="contact-card-relation">{contact.relationship}</span>
                     </div>
                   </div>
                 </div>
@@ -282,7 +249,7 @@ export default function ContactsPage() {
                         <div className="child-tag-codes">
                           {linkedChildren.map((ch) => (
                             <span key={ch.id} className="child-tag-chip" style={{ fontFamily: 'inherit' }}>
-                              {ch.name}
+                              {ch.relationship ? `${ch.name} (${ch.relationship})` : ch.name}
                             </span>
                           ))}
                         </div>
@@ -389,54 +356,6 @@ export default function ContactsPage() {
                     }}
                   />
                 </div>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
-                  {t('dashContacts.relationshipLabel')}
-                </label>
-                <select
-                  value={formData.relationship}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, relationship: e.target.value }))}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: 8,
-                    border: '1px solid var(--border-card)',
-                    fontSize: '0.88rem',
-                    background: '#ffffff',
-                    color: formData.relationship ? 'var(--text-main)' : 'var(--text-muted)',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <option value="" disabled>
-                    {isArabic ? 'اختر صلة القرابة...' : 'Select relationship...'}
-                  </option>
-                  {RELATIONSHIP_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {isArabic ? opt.labelAr : opt.labelEn}
-                    </option>
-                  ))}
-                </select>
-                {formData.relationship === 'Other' && (
-                  <input
-                    type="text"
-                    value={formData.customRelationship}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, customRelationship: e.target.value }))}
-                    placeholder={isArabic ? 'أدخل صلة القرابة...' : 'Specify relationship...'}
-                    required
-                    style={{
-                      width: '100%',
-                      marginTop: 8,
-                      padding: '10px 12px',
-                      borderRadius: 8,
-                      border: '1px solid var(--border-card)',
-                      fontSize: '0.88rem',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-                )}
               </div>
 
               <div>
