@@ -1,10 +1,12 @@
 import { FileText, ArrowLeft, ArrowRight, Shield, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { getLanguageOption } from '../utils/i18nRouting';
 
 export default function TermsPage() {
   const { t, i18n } = useTranslation();
-  const isArabic = i18n.language === 'ar';
+  const activeLang = getLanguageOption(i18n.resolvedLanguage || i18n.language).code;
+  const isArabic = activeLang === 'ar';
   const s2List = t('terms.s2List', { returnObjects: true }) as string[];
 
   return (
@@ -72,6 +74,15 @@ export default function TermsPage() {
           <section className="legal-section">
             <h2>{t('terms.s5Title')}</h2>
             <p>{t('terms.s5Body')}</p>
+            <p>
+              {isArabic
+                ? 'تتم معالجة المدفوعات والفواتير والاسترداد عبر شريكنا Paddle.com بصفته التاجر المسجل (Merchant of Record). لمزيد من التفاصيل حول الاسترداد خلال 14 يوماً وإلغاء الاشتراك، يرجى مراجعة '
+                : 'Our online order process is conducted by our online reseller Paddle.com (Merchant of Record). For full details on our 14-day refund guarantee and cancellations, please review our '}
+              <Link to={`/${activeLang}/refund-policy`} style={{ color: 'var(--brand-purple)', fontWeight: 700 }}>
+                {t('footer.refundPolicy')}
+              </Link>
+              .
+            </p>
           </section>
 
           <section className="legal-section">

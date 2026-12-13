@@ -4,6 +4,7 @@ import { Menu, X, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from './LanguageToggle';
 import Logo from './Logo';
+import { useAuth } from '../context/AuthContext';
 import { getLanguageOption, stripLangPrefix } from '../utils/i18nRouting';
 
 interface NavbarProps {
@@ -15,8 +16,12 @@ export default function Navbar({ onOpenActivation: _onOpenActivation }: NavbarPr
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n } = useTranslation();
+  const { isAuthenticated } = useAuth();
   const activeLang = getLanguageOption(i18n.resolvedLanguage || i18n.language).code;
   const homePath = `/${activeLang}`;
+  const dashboardPath = `/${activeLang}/dashboard`;
+  const loginPath = `/${activeLang}/auth/login`;
+  const dashboardLabel = activeLang === 'ar' ? 'لوحة التحكم' : 'Dashboard';
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -81,9 +86,15 @@ export default function Navbar({ onOpenActivation: _onOpenActivation }: NavbarPr
             {/* Language Toggle */}
             <LanguageToggle />
 
-            <Link to="/auth/login" className="nav-cta-btn" id="nav-login-btn">
-              <span>{t('nav.login')}</span>
-            </Link>
+            {isAuthenticated ? (
+              <Link to={dashboardPath} className="nav-cta-btn" id="nav-dashboard-btn">
+                <span>{dashboardLabel}</span>
+              </Link>
+            ) : (
+              <Link to={loginPath} className="nav-cta-btn" id="nav-login-btn">
+                <span>{t('nav.login')}</span>
+              </Link>
+            )}
 
             {/* Mobile Hamburger Button */}
             <button
@@ -108,8 +119,12 @@ export default function Navbar({ onOpenActivation: _onOpenActivation }: NavbarPr
           <li><a href="#faq" className="nav-link" onClick={(e) => scrollToSection(e, 'faq')}>{t('nav.frequentlyAskedQuestions')}</a></li>
         </ul>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px' }}>
-          <Link to="/auth/login" className="btn-primary" onClick={() => setMobileMenuOpen(false)}>
-            <span>{t('nav.loginToDashboard')}</span>
+          <Link
+            to={isAuthenticated ? dashboardPath : loginPath}
+            className="btn-primary"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <span>{isAuthenticated ? dashboardLabel : t('nav.loginToDashboard')}</span>
             <ChevronRight size={16} />
           </Link>
           <LanguageToggle showFullLabel />

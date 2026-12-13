@@ -8,6 +8,7 @@ export interface Account {
     _count: {
         users: number;
         tags: number;
+        children?: number;
     };
 }
 

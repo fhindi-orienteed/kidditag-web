@@ -5,6 +5,7 @@ import WebsiteLayout from "./layout/WebsiteLayout";
 import LandingPage from "./pages/LandingPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import TermsPage from "./pages/TermsPage";
+import RefundPolicyPage from "./pages/RefundPolicyPage";
 import ContactPage from "./pages/ContactPage";
 import AboutPage from "./pages/AboutPage";
 import SupportPage from "./pages/SupportPage";
@@ -83,6 +84,8 @@ export default function App() {
         {prefix && <Route path={prefix} element={<LandingPage />} />}
         <Route path={`${prefix}/privacy`} element={<PrivacyPage />} />
         <Route path={`${prefix}/terms`} element={<TermsPage />} />
+        <Route path={`${prefix}/refund`} element={<RefundPolicyPage />} />
+        <Route path={`${prefix}/refund-policy`} element={<RefundPolicyPage />} />
         <Route path={`${prefix}/contact`} element={<ContactPage />} />
         <Route path={`${prefix}/about`} element={<AboutPage />} />
         <Route path={`${prefix}/support`} element={<SupportPage />} />
