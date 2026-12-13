@@ -79,6 +79,9 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [tagsModalChild, setTagsModalChild] = useState<any | null>(null);
   const [copiedTagCode, setCopiedTagCode] = useState<string | null>(null);
 
+  // Linked contacts modal state
+  const [contactsModalChild, setContactsModalChild] = useState<any | null>(null);
+
   const handleCopyTag = (code: string) => {
     navigator.clipboard?.writeText(code);
     setCopiedTagCode(code);
@@ -403,11 +406,22 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                       </span>
                       {child.contacts && child.contacts.length > 0 ? (
                         <div className="child-tag-codes">
-                          {child.contacts.map((ct) => (
+                          {child.contacts.slice(0, 2).map((ct) => (
                             <span key={ct.id} className="child-tag-chip" style={{ fontFamily: 'inherit' }}>
                               {ct.name}
                             </span>
                           ))}
+                          {child.contacts.length > 2 && (
+                            <button
+                              type="button"
+                              className="child-tag-chip"
+                              onClick={() => setContactsModalChild(child)}
+                              title={child.contacts.slice(2).map((ct) => ct.name).join(', ')}
+                              style={{ background: '#f4f0ff', cursor: 'pointer', fontFamily: 'inherit' }}
+                            >
+                              +{child.contacts.length - 2}
+                            </button>
+                          )}
                         </div>
                       ) : (
                         <span className="child-detail-value">
@@ -927,6 +941,120 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Linked Contacts Modal */}
+      {contactsModalChild && (
+        <div
+          className="modal-overlay"
+          onClick={() => setContactsModalChild(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.5)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#ffffff',
+              borderRadius: 20,
+              maxWidth: 460,
+              width: '100%',
+              padding: 24,
+              boxShadow: '0 24px 48px rgba(15, 23, 42, 0.18)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#140d3a' }}>
+                  {isArabic ? 'جهات الطوارئ المرتبطة' : 'Emergency Contacts'}
+                </h3>
+                <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: '#8d89a5' }}>
+                  {contactsModalChild.name} • {(contactsModalChild.contacts || []).length}{' '}
+                  {isArabic ? 'جهات اتصال' : (contactsModalChild.contacts || []).length === 1 ? 'contact' : 'contacts'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setContactsModalChild(null)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8d89a5', padding: 4 }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 360, overflowY: 'auto' }}>
+              {(contactsModalChild.contacts || []).map((ct: any) => (
+                <div
+                  key={ct.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    padding: '12px 14px',
+                    borderRadius: 14,
+                    background: '#faf9fe',
+                    border: '1px solid #e7e2f5',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: '0.92rem', color: '#140d3a' }}>{ct.name}</strong>
+                      {ct.priority && (
+                        <span
+                          style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            background: '#f4f0ff',
+                            color: '#582be8',
+                          }}
+                        >
+                          {ct.priority}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#595573', marginTop: 3 }}>
+                      {ct.relationship ? `${ct.relationship} • ` : ''}
+                      <span style={{ fontFamily: 'monospace' }}>{ct.phoneNumber}</span>
+                    </div>
+                  </div>
+                  {ct.phoneNumber && (
+                    <a
+                      href={`tel:${ct.phoneNumber}`}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '7px 12px',
+                        borderRadius: 10,
+                        background: '#eaf8f1',
+                        border: '1px solid #b9eed5',
+                        color: '#0a8453',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <PhoneCall size={13} />
+                      <span>{isArabic ? 'اتصال' : 'Call'}</span>
+                    </a>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         </div>
