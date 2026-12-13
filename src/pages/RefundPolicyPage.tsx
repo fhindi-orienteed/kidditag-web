@@ -64,11 +64,11 @@ export default function RefundPolicyPage() {
           </section>
 
           <section className="legal-section">
-            <h2>{isArabic ? '2. معالجة المدفوعات والاسترداد عبر Paddle' : '2. Payment Processing & Merchant of Record'}</h2>
+            <h2>{isArabic ? '2. معالجة المدفوعات والاسترداد عبر Stripe' : '2. Payment Processing & Refunds via Stripe'}</h2>
             <p>
               {isArabic
-                ? 'تتم معالجة جميع المدفوعات عبر الإنترنت والضرائب وطلبات الاسترداد بأمان من خلال شريكنا Paddle.com باعتباره التاجر المسجل (Merchant of Record). عند الموافقة على الاسترداد، يُعاد المبلغ إلى وسيلة الدفع الأصلية خلال 5 إلى 10 أيام عمل حسب البنك أو مزود البطاقة.'
-                : 'Our online order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders, handling payment processing, invoicing, taxes, and refunds. Approved refunds are returned to your original payment method within 5–10 business days depending on your bank or card issuer.'}
+                ? 'تتم معالجة جميع المدفوعات عبر الإنترنت والبطاقات وطلبات الاسترداد بأمان عبر Stripe (متوافق مع معايير PCI-DSS). عند الموافقة على الاسترداد، يُعاد المبلغ إلى وسيلة الدفع الأصلية خلال 5 إلى 10 أيام عمل حسب البنك أو مزود البطاقة.'
+                : 'All online payments, invoices, and refunds are securely processed via Stripe (PCI-DSS Level 1 compliant). Approved refunds are returned to your original payment method within 5–10 business days depending on your bank or card issuer.'}
             </p>
           </section>
 
@@ -77,8 +77,8 @@ export default function RefundPolicyPage() {
             <ul>
               <li>
                 {isArabic
-                  ? 'يمكنك إلغاء اشتراكك في أي وقت من خلال صفحة الإعدادات ← الاشتراك في لوحة التحكم أو عبر رابط إدارة الاشتراك في فاتورتك.'
-                  : 'You may cancel your subscription at any time from Settings → Subscription in your dashboard or via the subscription management link in your Paddle receipt.'}
+                  ? 'يمكنك إلغاء اشتراكك في أي وقت من خلال صفحة الإعدادات ← الاشتراك أو عبر بوابة الفوترة من Stripe في لوحة التحكم.'
+                  : 'You may cancel your subscription at any time from Settings → Subscription or via the Stripe Billing Portal in your dashboard.'}
               </li>
               <li>
                 {isArabic
@@ -97,8 +97,8 @@ export default function RefundPolicyPage() {
             <h2>{isArabic ? '4. كيفية طلب استرداد الأموال' : '4. How to Request a Refund'}</h2>
             <p>
               {isArabic
-                ? 'لطلب استرداد الأموال، يرجى إرسال بريد إلكتروني إلى فريق الدعم يتضمن البريد الإلكتروني المسجل في حسابك ورقم الفاتورة أو الطلب (من إيصال Paddle). نرد على جميع الطلبات خلال يوم عمل واحد.'
-                : 'To request a refund, please email our support team with your account email address and your order/invoice number from your Paddle receipt. We review and respond to all refund requests within 1 business day.'}
+                ? 'لطلب استرداد الأموال، يرجى إرسال بريد إلكتروني إلى فريق الدعم يتضمن البريد الإلكتروني المسجل في حسابك ورقم الفاتورة. نرد على جميع الطلبات خلال يوم عمل واحد.'
+                : 'To request a refund, please email our support team with your account email address and your invoice/receipt number. We review and respond to all refund requests within 1 business day.'}
             </p>
             <div className="contact-callout-box">
               <Mail size={18} />
