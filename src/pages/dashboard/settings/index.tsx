@@ -2060,6 +2060,7 @@ export default function SettingsPage() {
                   className="btn-primary"
                   onClick={handleAddCardWithStripe}
                   disabled={addingCard}
+                  style={{ display: 'inline-flex', margin: '0 auto' }}
                 >
                   {addingCard ? <Loader2 size={15} className="spin" /> : <Plus size={15} />}
                   <span>{isArabic ? 'إضافة طريقة دفع عبر Stripe' : 'Add Payment Method via Stripe'}</span>
