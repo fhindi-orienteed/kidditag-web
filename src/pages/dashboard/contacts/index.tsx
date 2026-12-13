@@ -145,62 +145,106 @@ export default function ContactsPage() {
     }
   };
 
+  const getInitials = (name: string) =>
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p.charAt(0).toUpperCase())
+      .join('') || '?';
+
   return (
     <div className="dash-view-container">
-      <div className="dash-card">
-        <div className="dash-card-header">
-          <div>
-            <h2 className="dash-card-title">{t('dashContacts.title')}</h2>
-            <p className="dash-card-sub">
-              {isArabic
-                ? 'أضف جهات اتصال الطوارئ مرة واحدة، ثم اربطها بأي طفل من صفحة الأطفال.'
-                : 'Define emergency contacts once, then link them to one or more children from the Children page.'}
-            </p>
-          </div>
+      {/* Page Header Row (matching Children & Smart Tags pages) */}
+      <div className="dash-section-headline-row">
+        <div>
+          <h2 className="dash-section-h2">{t('dashContacts.title')}</h2>
+          <p className="dash-card-sub">
+            {isArabic
+              ? 'أضف جهات اتصال الطوارئ مرة واحدة، ثم اربطها بأي طفل من صفحة الأطفال.'
+              : 'Define emergency contacts once, then link them to one or more children from the Children page.'}
+          </p>
+        </div>
+        <button
+          className="btn-primary"
+          onClick={openAddModal}
+        >
+          <Plus size={16} />
+          <span>{t('dashContacts.addNewContact')}</span>
+        </button>
+      </div>
+
+      {/* Loading / Error / Empty / 3-Column Card Grid */}
+      {loading ? (
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+          <Loader2 size={28} className="spin" />
+        </div>
+      ) : error ? (
+        <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 16, padding: 20, color: '#991b1b', fontSize: '0.9rem' }}>
+          {error}
+        </div>
+      ) : contacts.length === 0 ? (
+        <div style={{ background: '#ffffff', borderRadius: 20, padding: 48, textAlign: 'center', border: '1px solid var(--border-card)', color: 'var(--text-muted)' }}>
+          <UserRound size={40} style={{ margin: '0 auto 12px', color: 'var(--brand-purple)', opacity: 0.7 }} />
+          <p style={{ fontSize: '0.94rem', marginBottom: 18 }}>
+            {isArabic ? 'لم يتم إضافة أي جهة اتصال طوارئ بعد.' : 'No emergency contacts defined yet.'}
+          </p>
           <button
             className="btn-primary"
-            style={{ padding: '10px 18px', fontSize: '0.86rem' }}
             onClick={openAddModal}
           >
             <Plus size={15} />
-            <span>{t('dashContacts.addNewContact')}</span>
+            <span>{t('dashContacts.addFirstContact')}</span>
           </button>
         </div>
+      ) : (
+        <div className="dash-cards-grid-3">
+          {contacts.map((contact) => {
+            const priorityColor = PRIORITY_COLORS[contact.priority] || PRIORITY_COLORS.Other;
+            const linkedChildren = contact.children || [];
+            return (
+              <div key={contact.id} className="contact-grid-card">
+                {/* Card Header: Avatar + Name/Role + Edit/Delete */}
+                <div className="contact-card-head">
+                  <div
+                    className="contact-card-avatar"
+                    style={{
+                      background: `${priorityColor}16`,
+                      color: priorityColor,
+                      border: `1.5px solid ${priorityColor}30`,
+                    }}
+                  >
+                    {getInitials(contact.name)}
+                  </div>
 
-        {/* Loading / Error / Empty / List */}
-        {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '40px 0', color: 'var(--text-muted)' }}>
-            <Loader2 size={24} className="spin" />
-          </div>
-        ) : error ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#dc2626', fontSize: '0.9rem' }}>
-            {error}
-          </div>
-        ) : contacts.length === 0 ? (
-          <div style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <UserRound size={36} style={{ margin: '0 auto 12px', opacity: 0.4 }} />
-            <p style={{ fontSize: '0.92rem', marginBottom: 14 }}>
-              {isArabic ? 'لم يتم إضافة أي جهة اتصال طوارئ بعد.' : 'No emergency contacts defined yet.'}
-            </p>
-            <button
-              className="btn-primary"
-              style={{ padding: '9px 18px', fontSize: '0.84rem' }}
-              onClick={openAddModal}
-            >
-              <Plus size={14} />
-              <span>{t('dashContacts.addFirstContact')}</span>
-            </button>
-          </div>
-        ) : (
-          <div className="dash-contact-list" style={{ marginTop: 18 }}>
-            {contacts.map((contact) => {
-              const priorityColor = PRIORITY_COLORS[contact.priority] || PRIORITY_COLORS.Other;
-              const linkedChildren = contact.children || [];
-              return (
-                <div key={contact.id} className="dash-contact-item" style={{ padding: '14px 18px', gap: 16 }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div className="dash-contact-name-row">
-                      <strong style={{ fontSize: '0.94rem', color: 'var(--text-main)' }}>{contact.name}</strong>
+                  <div className="contact-card-title-col">
+                    <div className="contact-card-title-top">
+                      <h3 className="contact-card-name">{contact.name}</h3>
+                      <div className="contact-card-icon-actions">
+                        <button
+                          type="button"
+                          className="child-icon-action edit"
+                          onClick={() => openEditModal(contact)}
+                          title={t('dashContacts.editContactTitle')}
+                          aria-label={t('dashContacts.editContactTitle')}
+                          style={{ padding: '6px 7px' }}
+                        >
+                          <Pencil size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="child-icon-action delete"
+                          onClick={() => handleDelete(contact.id)}
+                          disabled={deletingId === contact.id}
+                          title={t('dashContacts.deleteContactTitle')}
+                          aria-label={t('dashContacts.deleteContactTitle')}
+                        >
+                          {deletingId === contact.id ? <Loader2 size={13} className="spin" /> : <Trash2 size={13} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="contact-card-sub-row">
                       <span
                         className="dash-priority-pill"
                         style={{
@@ -211,86 +255,56 @@ export default function ContactsPage() {
                       >
                         {contact.priority}
                       </span>
+                      <span className="contact-card-relation">{contact.relationship}</span>
                     </div>
-                    <div className="dash-contact-phone" style={{ marginTop: 3 }}>
-                      {contact.relationship} · {contact.phoneNumber}
-                    </div>
-                    {linkedChildren.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', color: '#6b6685', fontWeight: 600 }}>
-                          <Users size={12} />
-                          {isArabic ? 'مرتبط بـ:' : 'Linked to:'}
-                        </span>
-                        {linkedChildren.map((ch) => (
-                          <span
-                            key={ch.id}
-                            style={{
-                              fontSize: '0.72rem',
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              borderRadius: 999,
-                              background: '#f4f0ff',
-                              color: '#582be8',
-                            }}
-                          >
-                            {ch.name}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <a
-                      href={`tel:${contact.phoneNumber}`}
-                      className="btn-secondary"
-                      style={{ padding: '7px 14px', fontSize: '0.8rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5 }}
-                    >
-                      <PhoneCall size={13} />
-                      <span>{t('dashContacts.call')}</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(contact)}
-                      title={t('dashContacts.editContactTitle')}
-                      style={{
-                        background: 'transparent',
-                        border: '1px solid var(--border-card)',
-                        borderRadius: 8,
-                        padding: '7px 9px',
-                        cursor: 'pointer',
-                        color: 'var(--text-muted)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(contact.id)}
-                      disabled={deletingId === contact.id}
-                      title={t('dashContacts.deleteContactTitle')}
-                      style={{
-                        background: 'transparent',
-                        border: '1px solid #fecaca',
-                        borderRadius: 8,
-                        padding: '7px 9px',
-                        cursor: 'pointer',
-                        color: '#dc2626',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                      }}
-                    >
-                      {deletingId === contact.id ? <Loader2 size={14} className="spin" /> : <Trash2 size={14} />}
-                    </button>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+
+                {/* Details Box: Phone + Linked Children */}
+                <div className="contact-card-details">
+                  <div className="child-detail-row">
+                    <span className="child-detail-icon green">
+                      <PhoneCall size={13} />
+                    </span>
+                    <div className="child-detail-body">
+                      <span className="child-detail-label" style={{ fontFamily: 'monospace', fontSize: '0.84rem' }}>
+                        {contact.phoneNumber}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="child-detail-row">
+                    <span className="child-detail-icon purple">
+                      <Users size={13} />
+                    </span>
+                    <div className="child-detail-body">
+                      {linkedChildren.length > 0 ? (
+                        <div className="child-tag-codes">
+                          {linkedChildren.map((ch) => (
+                            <span key={ch.id} className="child-tag-chip" style={{ fontFamily: 'inherit' }}>
+                              {ch.name}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="child-detail-value">
+                          {isArabic ? 'غير مرتبط بأي طفل بعد' : 'Not linked to any child yet'}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Primary Footer Action: Direct Call */}
+                <a href={`tel:${contact.phoneNumber}`} className="contact-card-call-btn">
+                  <PhoneCall size={14} />
+                  <span>{t('dashContacts.call')}</span>
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Add / Edit Contact Modal */}
       {showModal && (

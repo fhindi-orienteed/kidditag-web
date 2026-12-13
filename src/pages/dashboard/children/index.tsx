@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check } from 'lucide-react';
+import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check, X, Copy, ExternalLink, QrCode, Activity, Radio, Droplets, Zap, MapPin } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useContacts } from '../../../hooks/useContacts';
 import { useAuth } from '../../../context/AuthContext';
@@ -74,6 +74,16 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
 
   // Printable ID badge modal state
   const [badgeChild, setBadgeChild] = useState<any | null>(null);
+
+  // Linked tags modal state
+  const [tagsModalChild, setTagsModalChild] = useState<any | null>(null);
+  const [copiedTagCode, setCopiedTagCode] = useState<string | null>(null);
+
+  const handleCopyTag = (code: string) => {
+    navigator.clipboard?.writeText(code);
+    setCopiedTagCode(code);
+    setTimeout(() => setCopiedTagCode(null), 1800);
+  };
 
   // Open file picker for specific child
   const handleOpenPhotoPicker = (childId: number) => {
@@ -338,13 +348,22 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     </span>
                     <div className="child-detail-body">
                       <span className="child-detail-label">{t('dashChildren.linkedTagsCount', { count: tagCount })}</span>
-                      {tagCount > 0 && (
+                      {tagCount > 0 && child.tags && (
                         <div className="child-tag-codes">
-                          {child.tags?.map((tag: any) => (
-                            <span key={tag.id || tag.tagCode} className="child-tag-chip">
-                              {tag.tagCode}
-                            </span>
-                          ))}
+                          <span className="child-tag-chip">
+                            {child.tags[0].tagCode}
+                          </span>
+                          {tagCount > 1 && (
+                            <button
+                              type="button"
+                              className="child-tag-chip"
+                              onClick={() => setTagsModalChild(child)}
+                              title={child.tags.slice(1).map((t: any) => t.tagCode).join(', ')}
+                              style={{ background: '#f4f0ff', cursor: 'pointer' }}
+                            >
+                              +{tagCount - 1}
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -713,6 +732,206 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
           </div>
         </div>
       )}
+      {/* Linked Tags List Modal */}
+      {tagsModalChild && (
+        <div
+          className="modal-overlay"
+          onClick={() => setTagsModalChild(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="modal-content-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: 460, width: '100%', padding: 24, borderRadius: 20 }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    background: '#f4f0ff',
+                    color: '#582be8',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <QrCode size={18} />
+                </div>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700, color: '#140d3a' }}>
+                    {isArabic ? `بطاقات ${tagsModalChild.name}` : `${tagsModalChild.name}'s Linked Tags`}
+                  </h3>
+                  <span style={{ fontSize: '0.78rem', color: '#8d89a5' }}>
+                    {t('dashChildren.linkedTagsCount', { count: tagsModalChild.tags?.length || 0 })}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTagsModalChild(null)}
+                aria-label="Close"
+                style={{
+                  background: '#f5f3fc',
+                  border: 'none',
+                  borderRadius: 10,
+                  width: 34,
+                  height: 34,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#595573',
+                  cursor: 'pointer',
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: 420, overflowY: 'auto' }}>
+              {(tagsModalChild.tags || []).map((tag: any) => {
+                const scansCount = tag.scansCount ?? tag._count?.scans ?? 0;
+                const latestScan = tag.lastScan || tag.scans?.[0] || null;
+                const techs: string[] = tag.technologies
+                  ? String(tag.technologies).split(',').map((s) => s.trim()).filter(Boolean)
+                  : ['NFC', 'IP68', '0-BATT'];
+
+                return (
+                  <div
+                    key={tag.id || tag.tagCode}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 10,
+                      padding: '14px 16px',
+                      borderRadius: 14,
+                      background: '#faf9fe',
+                      border: '1px solid #e7e2f5',
+                    }}
+                  >
+                    {/* Top row: Tag Code + Status + Copy/Open actions */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}>
+                        <code style={{ fontWeight: 800, fontSize: '0.88rem', color: '#140d3a' }}>
+                          {tag.tagCode}
+                        </code>
+                        <span
+                          style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            background: tag.isActive !== false ? '#eaf8f1' : '#f1f5f9',
+                            color: tag.isActive !== false ? '#0a8453' : '#64748b',
+                          }}
+                        >
+                          {tag.isActive !== false
+                            ? (isArabic ? 'نشط' : 'Active')
+                            : (isArabic ? 'غير نشط' : 'Inactive')}
+                        </span>
+                      </div>
+
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyTag(tag.tagCode)}
+                          title={isArabic ? 'نسخ الرمز' : 'Copy tag code'}
+                          style={{
+                            background: '#ffffff',
+                            border: '1px solid #e7e2f5',
+                            borderRadius: 8,
+                            padding: '6px 8px',
+                            cursor: 'pointer',
+                            color: copiedTagCode === tag.tagCode ? '#0ea76b' : '#595573',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                          }}
+                        >
+                          {copiedTagCode === tag.tagCode ? <Check size={14} /> : <Copy size={14} />}
+                        </button>
+                        <a
+                          href={`/tag/${tag.tagCode}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={isArabic ? 'عرض صفحة المسح' : 'Open tag scan page'}
+                          style={{
+                            background: '#f4f0ff',
+                            border: '1px solid #e4d8ff',
+                            borderRadius: 8,
+                            padding: '6px 8px',
+                            color: '#582be8',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            textDecoration: 'none',
+                          }}
+                        >
+                          <ExternalLink size={14} />
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* Stats row: Total scans + Last location */}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, fontSize: '0.78rem', color: '#595573' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 700, color: '#140d3a' }}>
+                        <Activity size={13} style={{ color: '#582be8' }} />
+                        {isArabic ? `${scansCount} مسح` : `${scansCount} ${scansCount === 1 ? 'scan' : 'scans'}`}
+                      </span>
+                      {latestScan ? (
+                        <a
+                          href={`https://www.google.com/maps?q=${latestScan.latitude},${latestScan.longitude}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={new Date(latestScan.createdAt).toLocaleString()}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#582be8', textDecoration: 'none', fontWeight: 600 }}
+                        >
+                          <MapPin size={13} />
+                          <span>{latestScan.locationName || `${latestScan.latitude.toFixed(4)}, ${latestScan.longitude.toFixed(4)}`}</span>
+                        </a>
+                      ) : (
+                        <span style={{ color: '#8d89a5' }}>
+                          {isArabic ? 'لم يتم المسح بعد' : 'No scans yet'}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Supported Technology Badges */}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {techs.includes('QR') && (
+                        <span className="table-tech-pill">
+                          <QrCode size={11} style={{ color: '#582be8' }} />
+                          <span>QR</span>
+                        </span>
+                      )}
+                      {techs.includes('NFC') && (
+                        <span className="table-tech-pill">
+                          <Radio size={11} style={{ color: '#7c3aed' }} />
+                          <span>NFC</span>
+                        </span>
+                      )}
+                      {techs.includes('IP68') && (
+                        <span className="table-tech-pill">
+                          <Droplets size={11} style={{ color: '#0d9488' }} />
+                          <span>IP68</span>
+                        </span>
+                      )}
+                      {techs.includes('0-BATT') && (
+                        <span className="table-tech-pill">
+                          <Zap size={11} style={{ color: '#d97706' }} />
+                          <span>0-Batt</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Printable Safety ID Badge Modal */}
       <PrintableSafetyCardModal
         child={badgeChild}

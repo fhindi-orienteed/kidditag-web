@@ -5,7 +5,6 @@ import {
   Radio, 
   MapPin, 
   Clock, 
-  ExternalLink, 
   Copy, 
   Check, 
   Droplets, 
@@ -22,7 +21,6 @@ interface TagsCardProps {
   tag: Tag & { apiId?: number };
   childName?: string;
   childAvatar?: string;
-  onSimulateScan?: (tag: Tag) => void;
   onInspectQr?: (tag: Tag) => void;
   onDelete?: (id: number | string) => void;
   onToggleActive?: (id: number | string, isActive: boolean) => void;
@@ -32,7 +30,6 @@ export default function TagsCard({
   tag, 
   childName, 
   childAvatar = '👧',
-  onSimulateScan,
   onInspectQr,
   onDelete,
   onToggleActive
@@ -187,16 +184,6 @@ export default function TagsCard({
 
       {/* Card Action Buttons */}
       <div className="tag-card-actions-grid">
-        <button 
-          type="button"
-          className="btn-primary tag-action-simulate-btn"
-          onClick={() => onSimulateScan?.(tag)}
-          title={t('dashTags.card.simulateTitle')}
-        >
-          <ExternalLink size={14} />
-          <span>{t('dashTags.card.simulateScan')}</span>
-        </button>
-
         <button 
           type="button"
           className="btn-secondary tag-action-qr-btn"

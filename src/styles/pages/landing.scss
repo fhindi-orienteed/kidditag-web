@@ -1940,6 +1940,28 @@
   color: var(--accent-red-dark);
 }
 
+.dash-nav-divider {
+  border: 0;
+  border-top: 1px solid #e5e7eb;
+  margin: 8px 6px;
+}
+
+.dash-nav-external-link {
+  text-decoration: none;
+  color: var(--text-muted);
+}
+
+.dash-nav-external-icon {
+  color: var(--text-muted);
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.dash-nav-external-link:hover .dash-nav-external-icon {
+  color: var(--brand-purple);
+  opacity: 1;
+}
+
 .dash-nav-btn-left {
   display: flex;
   align-items: center;
@@ -4232,5 +4254,195 @@
 .child-badge-btn:hover {
   background: var(--brand-purple);
   border-color: var(--brand-purple);
+  color: #ffffff;
+}
+
+/* -------------------------------------------------------------------
+   Minimal Global Overview KPI Cards (Icon + Count + Title)
+   ------------------------------------------------------------------- */
+.overview-kpi-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid var(--border-card);
+  border-radius: 18px;
+  box-shadow: 0 2px 10px rgba(20, 13, 58, 0.03);
+  cursor: pointer;
+  text-align: start;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.overview-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-purple-border);
+  box-shadow: 0 10px 24px rgba(88, 43, 232, 0.09);
+}
+
+.overview-kpi-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.overview-kpi-icon.violet {
+  background: #f4f0ff;
+  color: #7c3aed;
+}
+
+.overview-kpi-icon.purple {
+  background: #ede9fe;
+  color: #582be8;
+}
+
+.overview-kpi-icon.blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.overview-kpi-icon.green {
+  background: #eaf8f1;
+  color: #0ea76b;
+}
+
+.overview-kpi-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.overview-kpi-count {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.overview-kpi-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* -------------------------------------------------------------------
+   Emergency Contacts 3-Column Card Grid
+   ------------------------------------------------------------------- */
+.contact-grid-card {
+  background: #ffffff;
+  border: 1px solid var(--border-card);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(20, 13, 58, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.contact-grid-card:hover {
+  box-shadow: 0 10px 28px rgba(88, 43, 232, 0.09);
+  transform: translateY(-2px);
+}
+
+.contact-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contact-card-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.contact-card-title-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-card-title-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.contact-card-name {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-card-icon-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.contact-card-sub-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.contact-card-relation {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.contact-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #faf9fe;
+  border: 1px solid #eeeaf8;
+  border-radius: 14px;
+  padding: 12px 14px;
+  flex: 1;
+}
+
+.contact-card-call-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #eaf8f1;
+  border: 1px solid #b9eed5;
+  color: #0a8453;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.contact-card-call-btn:hover {
+  background: #0ea76b;
+  border-color: #0ea76b;
   color: #ffffff;
 }

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   QrCode, 
-  ExternalLink, 
   Copy, 
   Check, 
   Radio, 
@@ -15,13 +14,11 @@ import { getTagColorTheme, getTagFormFactorMeta, type TagWithChild } from './tag
 
 interface TagTableProps {
   tags: TagWithChild[];
-  onSimulateScan: (tag: Tag) => void;
   onInspectQr: (tag: Tag) => void;
 }
 
 export default function TagTable({
   tags,
-  onSimulateScan,
   onInspectQr
 }: TagTableProps) {
   const { t } = useTranslation();
@@ -195,34 +192,45 @@ export default function TagTable({
                   {/* Technology */}
                   <td className="td-specs">
                     <div className="table-tech-badges">
-                      <span className="table-tech-pill" title={t('dashTags.table.tech.nfcTitle')}>
-                        <Radio size={11} style={{ color: '#7c3aed' }} />
-                        <span>{t('dashTags.table.tech.nfc')}</span>
-                      </span>
-                      <span className="table-tech-pill" title={t('dashTags.table.tech.ip68Title')}>
-                        <Droplets size={11} style={{ color: '#0d9488' }} />
-                        <span>{t('dashTags.table.tech.ip68')}</span>
-                      </span>
-                      <span className="table-tech-pill" title={t('dashTags.table.tech.batteryTitle')}>
-                        <Zap size={11} style={{ color: '#d97706' }} />
-                        <span>{t('dashTags.table.tech.battery')}</span>
-                      </span>
+                      {(() => {
+                        const techs = tag.technologies && tag.technologies.length > 0
+                          ? tag.technologies
+                          : ['NFC', 'IP68', '0-BATT'];
+                        return (
+                          <>
+                            {techs.includes('QR') && (
+                              <span className="table-tech-pill" title="QR Code">
+                                <QrCode size={11} style={{ color: '#582be8' }} />
+                                <span>QR</span>
+                              </span>
+                            )}
+                            {techs.includes('NFC') && (
+                              <span className="table-tech-pill" title={t('dashTags.table.tech.nfcTitle')}>
+                                <Radio size={11} style={{ color: '#7c3aed' }} />
+                                <span>{t('dashTags.table.tech.nfc')}</span>
+                              </span>
+                            )}
+                            {techs.includes('IP68') && (
+                              <span className="table-tech-pill" title={t('dashTags.table.tech.ip68Title')}>
+                                <Droplets size={11} style={{ color: '#0d9488' }} />
+                                <span>{t('dashTags.table.tech.ip68')}</span>
+                              </span>
+                            )}
+                            {techs.includes('0-BATT') && (
+                              <span className="table-tech-pill" title={t('dashTags.table.tech.batteryTitle')}>
+                                <Zap size={11} style={{ color: '#d97706' }} />
+                                <span>{t('dashTags.table.tech.battery')}</span>
+                              </span>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   </td>
 
                   {/* Actions */}
                   <td className="td-actions text-right">
                     <div className="table-actions-cell">
-                      <button 
-                        type="button"
-                        className="btn-primary table-btn-simulate"
-                        onClick={() => onSimulateScan(tag)}
-                        title={t('dashTags.table.simulateTitle')}
-                      >
-                        <ExternalLink size={13} />
-                        <span>{t('dashTags.table.simulate')}</span>
-                      </button>
-
                       <button 
                         type="button"
                         className="btn-secondary table-btn-qr"

@@ -5,7 +5,6 @@ import {
   X,
   Copy,
   Check,
-  ExternalLink,
   Download,
   Radio
 } from 'lucide-react';
@@ -18,15 +17,13 @@ interface TagQrModalProps {
   childName?: string;
   childAvatar?: string;
   onClose: () => void;
-  onSimulateScan: (tag: Tag) => void;
 }
 
 export default function TagQrModal({
   tag,
   childName,
   childAvatar = '👧',
-  onClose,
-  onSimulateScan
+  onClose
 }: TagQrModalProps) {
   const { t } = useTranslation();
   const displayChildName = childName || t('dashTags.qrModal.defaultChild');
@@ -212,18 +209,7 @@ export default function TagQrModal({
         {/* Action Buttons */}
         <div className="tag-qr-modal-actions">
           <button
-            className="btn-primary tag-qr-simulate-btn"
-            onClick={() => {
-              onClose();
-              onSimulateScan(tag);
-            }}
-          >
-            <ExternalLink size={15} />
-            <span>{t('dashTags.qrModal.simulateBtn')}</span>
-          </button>
-
-          <button
-            className="btn-secondary tag-qr-download-btn"
+            className="btn-primary tag-qr-download-btn"
             onClick={handleDownload}
           >
             {downloadSuccess ? <Check size={15} className="green" /> : <Download size={15} />}

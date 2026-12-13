@@ -10,6 +10,7 @@ export interface Tag {
   location: string;
   latitude?: number | null;
   longitude?: number | null;
+  technologies?: string[];
 }
 
 export interface ApiTagScanSummary {
@@ -25,6 +26,7 @@ export interface ApiTag {
   id: number;
   tagCode: string;
   isActive: boolean;
+  technologies?: string | null;
   childId: number | null;
   child: {
     id: number;

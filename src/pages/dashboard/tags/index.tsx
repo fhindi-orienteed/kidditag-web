@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { 
   Plus, 
@@ -11,7 +12,12 @@ import {
   Activity, 
   Zap,
   Loader2,
-  RefreshCw
+  RefreshCw,
+  ChevronDown,
+  Check,
+  QrCode,
+  Radio,
+  Droplets
 } from 'lucide-react';
 import { generateTagCode } from '../../../utils/tagUrl';
 import { useDashboardContext } from '../context';
@@ -19,7 +25,6 @@ import { initialChildrenData } from '../mockData';
 import TagsCard from './TagCard';
 import TagTable from './TagTable';
 import TagQrModal from './TagQrModal';
-import TagScanSimulatorModal from './TagScanSimulatorModal';
 import { type TagWithChild } from './tagUtils';
 import { useAuth } from '../../../context/AuthContext';
 import { useTags } from '../../../hooks/useTags';
@@ -35,7 +40,8 @@ interface TagsPageProps {
 }
 
 export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsPageProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
   const ctx = useDashboardContext();
   const childrenData = ctx?.childrenData || initialChildrenData;
   const onOpenActivation = propOpenActivation || ctx?.onOpenActivation;
@@ -43,56 +49,76 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
   // Custom Hooks
   const { isAuthenticated } = useAuth();
   const { tags: apiTags, loading, error, createTag, updateTag, deleteTag } = useTags();
-  const { children, createChild } = useChildren();
+  const { children } = useChildren();
 
   // Local Form State
   const [showAddForm, setShowAddForm] = useState(false);
   const [tagCode, setTagCode] = useState(() => generateTagCode());
   const [childId, setChildId] = useState('');
-  const [newChildName, setNewChildName] = useState('');
+  const [childDropdownOpen, setChildDropdownOpen] = useState(false);
+  const childDropdownRef = useRef<HTMLDivElement>(null);
+  const [selectedTechs, setSelectedTechs] = useState<string[]>(['QR', 'NFC', 'IP68', '0-BATT']);
   const [adding, setAdding] = useState(false);
+
+  const TECH_OPTIONS = [
+    { id: 'QR', labelEn: 'QR Code', labelAr: 'رمز QR', icon: QrCode, color: '#582be8' },
+    { id: 'NFC', labelEn: 'Passive NFC', labelAr: 'NFC لاسلكي', icon: Radio, color: '#7c3aed' },
+    { id: 'IP68', labelEn: 'IP68 Waterproof', labelAr: 'مقاوم للماء IP68', icon: Droplets, color: '#0d9488' },
+    { id: '0-BATT', labelEn: 'Zero Battery', labelAr: 'بدون بطارية', icon: Zap, color: '#d97706' },
+  ] as const;
+
+  const toggleTech = (techId: string) => {
+    setSelectedTechs((prev) =>
+      prev.includes(techId) ? prev.filter((item) => item !== techId) : [...prev, techId]
+    );
+  };
 
   // Default selected child
   useEffect(() => {
-    if (children.length > 0 && !childId) {
+    if (children.length > 0 && !children.some((c) => String(c.id) === childId)) {
       setChildId(String(children[0].id));
-    } else if (children.length === 0 && !childId) {
-      setChildId('__new__');
+    } else if (children.length === 0) {
+      setChildId('');
     }
   }, [children, childId]);
+
+  // Close custom child dropdown on outside click
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (childDropdownRef.current && !childDropdownRef.current.contains(e.target as Node)) {
+        setChildDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const getChildAgeLabel = (dob?: string) => {
+    if (!dob) return '';
+    const birth = new Date(dob);
+    if (Number.isNaN(birth.getTime())) return '';
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+    if (age < 0) return '';
+    return isArabic ? `${age} سنوات` : `${age} yrs`;
+  };
+
+  const selectedChildOption = children.find((c) => String(c.id) === childId) || null;
 
   // Add tag handler using custom hook
   const handleAddTag = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tagCode) return;
+    if (!tagCode || !childId) return;
 
     setAdding(true);
     try {
-      let targetChildId = childId;
-
-      // If user chose to create a new child or has no children
-      if ((targetChildId === '__new__' || !targetChildId) && newChildName.trim()) {
-        const createdChild = await createChild(newChildName.trim());
-        if (createdChild?.id) {
-          targetChildId = String(createdChild.id);
-        } else {
-          alert(t('dashTags.errors.createChildFailed'));
-          setAdding(false);
-          return;
-        }
-      }
-
-      if (!targetChildId || targetChildId === '__new__') {
-        alert(t('dashTags.errors.selectOrEnterChild'));
-        setAdding(false);
-        return;
-      }
-
-      const codeToUse = tagCode.trim() || generateTagCode();
-      await createTag(codeToUse, Number(targetChildId));
+      await createTag(tagCode, Number(childId), selectedTechs);
       setShowAddForm(false);
+      setChildDropdownOpen(false);
       setTagCode(generateTagCode());
-      setNewChildName('');
+      setSelectedTechs(['QR', 'NFC', 'IP68', '0-BATT']);
     } catch (err: any) {
       alert(err.message || t('dashTags.errors.addTagFailed'));
     } finally {
@@ -146,7 +172,6 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
 
   // Modals state
   const [selectedInspectTag, setSelectedInspectTag] = useState<TagWithChild | null>(null);
-  const [selectedSimulateTag, setSelectedSimulateTag] = useState<TagWithChild | null>(null);
 
   // Compile all tags with child metadata (prefer real API tags when authenticated, fallback to mock only if guest)
   const allTagsWithChild: (TagWithChild & { apiId?: number })[] = useMemo(() => {
@@ -177,6 +202,9 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
           location: locationLabel,
           latitude: latestScan?.latitude ?? null,
           longitude: latestScan?.longitude ?? null,
+          technologies: tag.technologies
+            ? tag.technologies.split(',').map((s) => s.trim()).filter(Boolean)
+            : ['NFC', 'IP68', '0-BATT'],
           childName: tag.child?.name || t('dashTags.defaultChildName'),
           childAvatar: '👧',
         };
@@ -263,140 +291,390 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
             {t('dashTags.subtitle')}
           </p>
         </div>
-        <button 
-          className="btn-primary" 
-          onClick={() => setShowAddForm(prev => !prev)}
+        <button
+          className="btn-primary"
+          onClick={() => {
+            setTagCode(generateTagCode());
+            setShowAddForm(true);
+          }}
           title={t('dashTags.registerTitle')}
         >
           <Plus size={16} />
-          <span>{showAddForm ? t('dashTags.closeForm') : t('dashTags.registerAnother')}</span>
+          <span>{t('dashTags.registerAnother')}</span>
         </button>
       </div>
 
       {error && <p style={{ color: 'red', marginBottom: 12 }}>{error}</p>}
 
-      {/* ADD TAG FORM */}
+      {/* REGISTER NEW TAG MODAL */}
       {showAddForm && (
-        <div style={{
-          background: '#ffffff',
-          border: '1px solid #e2e8f0',
-          borderRadius: 14,
-          padding: 24,
-          marginBottom: 28,
-          boxShadow: '0 4px 12px rgba(0,0,0,0.04)'
-        }}>
-          <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: '#1e293b' }}>
-            {t('dashTags.form.title')}
-          </h3>
-          <form onSubmit={handleAddTag} style={{ display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-            <div style={{ flex: '1 1 240px' }}>
-              <label style={{ fontSize: 13, fontWeight: 500, display: 'block', marginBottom: 6, color: '#475569' }}>
-                {t('dashTags.form.tagCodeLabel')}
-              </label>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <input
-                  className="input-field"
-                  placeholder="16-digit tag ID"
-                  value={tagCode}
-                  onChange={e => setTagCode(e.target.value)}
-                  required
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid #cbd5e1', fontFamily: 'monospace' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setTagCode(generateTagCode())}
-                  title="Generate new 16-digit ID"
+        <div
+          className="modal-overlay"
+          onClick={() => setShowAddForm(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="modal-content-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: 480, width: '100%', padding: 26, borderRadius: 20 }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div
                   style={{
-                    padding: '10px 12px',
-                    borderRadius: 8,
-                    border: '1px solid #cbd5e1',
-                    background: '#f8fafc',
-                    color: '#475569',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    background: '#f4f0ff',
+                    color: '#582be8',
+                    display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    flexShrink: 0,
                   }}
                 >
-                  <RefreshCw size={15} />
-                </button>
+                  <TagIcon size={18} />
+                </div>
+                <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: '#140d3a' }}>
+                  {t('dashTags.form.title')}
+                </h3>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowAddForm(false)}
+                aria-label="Close"
+                style={{
+                  background: '#f5f3fc',
+                  border: 'none',
+                  borderRadius: 10,
+                  width: 34,
+                  height: 34,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#595573',
+                  cursor: 'pointer',
+                }}
+              >
+                <X size={18} />
+              </button>
             </div>
-            
-            <div style={{ flex: '1 1 220px' }}>
-              <label style={{ fontSize: 13, fontWeight: 500, display: 'block', marginBottom: 6, color: '#475569' }}>
-                {t('dashTags.form.assignToChild')}
-              </label>
-              {children.length > 0 ? (
-                <>
-                  <select
-                    value={childId}
-                    onChange={e => setChildId(e.target.value)}
-                    required
+
+            <form onSubmit={handleAddTag} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div>
+                <label style={{ fontSize: '0.84rem', fontWeight: 600, display: 'block', marginBottom: 6, color: '#140d3a' }}>
+                  {t('dashTags.form.tagCodeLabel')}
+                </label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    className="input-field"
+                    value={tagCode}
+                    readOnly
+                    aria-readonly="true"
                     style={{
                       width: '100%',
                       padding: '10px 14px',
-                      borderRadius: 8,
-                      border: '1px solid #cbd5e1',
-                      background: '#fff',
-                      color: '#1e293b',
-                      fontSize: 14,
-                      outline: 'none'
+                      borderRadius: 10,
+                      border: '1px solid #e7e2f5',
+                      background: '#f8f7fc',
+                      color: '#140d3a',
+                      fontFamily: 'monospace',
+                      fontWeight: 700,
+                      fontSize: '0.94rem',
+                      letterSpacing: '0.04em',
+                      cursor: 'default',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setTagCode(generateTagCode())}
+                    title={isArabic ? 'توليد رمز جديد' : 'Generate new 16-digit ID'}
+                    aria-label={isArabic ? 'توليد رمز جديد' : 'Generate new 16-digit ID'}
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: 10,
+                      border: '1px solid #e4d8ff',
+                      background: '#f4f0ff',
+                      color: '#582be8',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
                     }}
                   >
-                    {children.map(c => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                    <option value="__new__">{t('dashTags.form.registerNewChildOption')}</option>
-                  </select>
+                    <RefreshCw size={15} />
+                  </button>
+                </div>
+              </div>
 
-                  {childId === '__new__' && (
-                    <input
-                      placeholder={t('dashTags.form.newChildPlaceholder')}
-                      value={newChildName}
-                      onChange={e => setNewChildName(e.target.value)}
-                      required
+              <div ref={childDropdownRef} style={{ position: 'relative' }}>
+                <label style={{ fontSize: '0.84rem', fontWeight: 600, display: 'block', marginBottom: 6, color: '#140d3a' }}>
+                  {t('dashTags.form.assignToChild')}
+                </label>
+                {children.length > 0 ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setChildDropdownOpen((prev) => !prev)}
+                      aria-haspopup="listbox"
+                      aria-expanded={childDropdownOpen}
                       style={{
                         width: '100%',
-                        padding: '10px 14px',
-                        borderRadius: 8,
-                        border: '1px solid #cbd5e1',
-                        marginTop: 8
+                        padding: '9px 12px',
+                        borderRadius: 12,
+                        border: childDropdownOpen ? '1.5px solid #582be8' : '1px solid #e7e2f5',
+                        background: '#ffffff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 10,
+                        cursor: 'pointer',
+                        textAlign: 'start',
                       }}
-                    />
-                  )}
-                </>
-              ) : (
-                <input
-                  placeholder={t('dashTags.form.childNamePlaceholder')}
-                  value={newChildName}
-                  onChange={e => setNewChildName(e.target.value)}
-                  required
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid #cbd5e1' }}
-                />
-              )}
-            </div>
+                    >
+                      {selectedChildOption ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                          {selectedChildOption.photoUrl ? (
+                            <img
+                              src={selectedChildOption.photoUrl}
+                              alt={selectedChildOption.name}
+                              style={{
+                                width: 34,
+                                height: 34,
+                                borderRadius: '50%',
+                                objectFit: 'cover',
+                                border: '1.5px solid #e4d8ff',
+                                flexShrink: 0,
+                              }}
+                            />
+                          ) : (
+                            <span
+                              style={{
+                                width: 34,
+                                height: 34,
+                                borderRadius: '50%',
+                                background: '#f4f0ff',
+                                color: '#582be8',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontWeight: 800,
+                                fontSize: '0.86rem',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {selectedChildOption.name.charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#140d3a', lineHeight: 1.2 }}>
+                              {selectedChildOption.name}
+                            </div>
+                            {getChildAgeLabel(selectedChildOption.dateOfBirth) && (
+                              <div style={{ fontSize: '0.75rem', color: '#8d89a5', marginTop: 2 }}>
+                                {getChildAgeLabel(selectedChildOption.dateOfBirth)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <span style={{ color: '#8d89a5', fontSize: '0.88rem' }}>
+                          {isArabic ? 'اختر طفلاً...' : 'Select a child...'}
+                        </span>
+                      )}
+                      <ChevronDown
+                        size={16}
+                        style={{
+                          color: '#8d89a5',
+                          flexShrink: 0,
+                          transform: childDropdownOpen ? 'rotate(180deg)' : 'none',
+                          transition: 'transform 0.15s ease',
+                        }}
+                      />
+                    </button>
 
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button
-                type="submit"
-                className="btn-primary"
-                disabled={adding}
-                style={{ height: 42, padding: '0 20px', borderRadius: 8 }}
-              >
-                {adding ? t('dashTags.form.saving') : t('dashTags.form.saveTag')}
-              </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setShowAddForm(false)}
-                style={{ height: 42, padding: '0 18px', borderRadius: 8, background: '#f1f5f9', border: 'none', color: '#64748b' }}
-              >
-                {t('dashTags.form.cancel')}
-              </button>
-            </div>
-          </form>
+                    {childDropdownOpen && (
+                      <div
+                        role="listbox"
+                        style={{
+                          position: 'absolute',
+                          top: 'calc(100% + 6px)',
+                          left: 0,
+                          right: 0,
+                          background: '#ffffff',
+                          border: '1px solid #e7e2f5',
+                          borderRadius: 14,
+                          boxShadow: '0 14px 34px rgba(20, 13, 58, 0.14)',
+                          padding: 6,
+                          maxHeight: 220,
+                          overflowY: 'auto',
+                          zIndex: 50,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 3,
+                        }}
+                      >
+                        {children.map((c) => {
+                          const isSelected = String(c.id) === childId;
+                          const ageLabel = getChildAgeLabel(c.dateOfBirth);
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              onClick={() => {
+                                setChildId(String(c.id));
+                                setChildDropdownOpen(false);
+                              }}
+                              style={{
+                                width: '100%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: 10,
+                                padding: '8px 10px',
+                                borderRadius: 10,
+                                border: 'none',
+                                background: isSelected ? '#f4f0ff' : 'transparent',
+                                cursor: 'pointer',
+                                textAlign: 'start',
+                              }}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                                {c.photoUrl ? (
+                                  <img
+                                    src={c.photoUrl}
+                                    alt={c.name}
+                                    style={{
+                                      width: 34,
+                                      height: 34,
+                                      borderRadius: '50%',
+                                      objectFit: 'cover',
+                                      border: '1.5px solid #e4d8ff',
+                                      flexShrink: 0,
+                                    }}
+                                  />
+                                ) : (
+                                  <span
+                                    style={{
+                                      width: 34,
+                                      height: 34,
+                                      borderRadius: '50%',
+                                      background: '#f4f0ff',
+                                      color: '#582be8',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      fontWeight: 800,
+                                      fontSize: '0.86rem',
+                                      flexShrink: 0,
+                                    }}
+                                  >
+                                    {c.name.charAt(0).toUpperCase()}
+                                  </span>
+                                )}
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: isSelected ? '#582be8' : '#140d3a' }}>
+                                    {c.name}
+                                  </div>
+                                  {ageLabel && (
+                                    <div style={{ fontSize: '0.74rem', color: '#8d89a5' }}>
+                                      {ageLabel}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              {isSelected && <Check size={15} style={{ color: '#582be8', flexShrink: 0 }} />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div
+                    style={{
+                      padding: '12px 14px',
+                      borderRadius: 10,
+                      background: '#faf9fe',
+                      border: '1px solid #e7e2f5',
+                      fontSize: '0.84rem',
+                      color: '#595573',
+                    }}
+                  >
+                    {isArabic ? 'يرجى إضافة ملف طفل أولاً من صفحة الأطفال. ' : 'Please add a child profile first from the Children page. '}
+                    <Link to="/dashboard/children" style={{ color: '#582be8', fontWeight: 700 }}>
+                      {isArabic ? 'الذهاب للأطفال' : 'Go to Children'}
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* Supported Technology Checkboxes */}
+              <div>
+                <label style={{ fontSize: '0.84rem', fontWeight: 600, display: 'block', marginBottom: 8, color: '#140d3a' }}>
+                  {isArabic ? 'التقنيات المدعومة' : 'Supported Technology'}
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  {TECH_OPTIONS.map((tech) => {
+                    const Icon = tech.icon;
+                    const checked = selectedTechs.includes(tech.id);
+                    return (
+                      <label
+                        key={tech.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          padding: '9px 11px',
+                          borderRadius: 10,
+                          border: checked ? '1.5px solid #582be8' : '1px solid #e7e2f5',
+                          background: checked ? '#f4f0ff' : '#ffffff',
+                          color: checked ? '#140d3a' : '#595573',
+                          fontSize: '0.82rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          userSelect: 'none',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleTech(tech.id)}
+                          style={{ accentColor: '#582be8', width: 15, height: 15, cursor: 'pointer' }}
+                        />
+                        <Icon size={14} style={{ color: tech.color, flexShrink: 0 }} />
+                        <span>{isArabic ? tech.labelAr : tech.labelEn}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setShowAddForm(false);
+                    setChildDropdownOpen(false);
+                  }}
+                >
+                  {t('dashTags.form.cancel')}
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={adding || !childId}
+                >
+                  {adding && <Loader2 size={14} className="spin" />}
+                  <span>{adding ? t('dashTags.form.saving') : t('dashTags.form.saveTag')}</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
@@ -578,7 +856,6 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
               childName={tag.childName}
               childAvatar={tag.childAvatar}
               onInspectQr={(t) => setSelectedInspectTag({ ...t, childName: tag.childName, childAvatar: tag.childAvatar })}
-              onSimulateScan={(t) => setSelectedSimulateTag({ ...t, childName: tag.childName, childAvatar: tag.childAvatar })}
               onDelete={handleDelete}
               onToggleActive={handleToggleActive}
             />
@@ -588,7 +865,6 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
         <TagTable 
           tags={filteredTags}
           onInspectQr={(t) => setSelectedInspectTag(filteredTags.find((item) => item.id === t.id) || null)}
-          onSimulateScan={(t) => setSelectedSimulateTag(filteredTags.find((item) => item.id === t.id) || null)}
         />
       )}
 
@@ -599,17 +875,6 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
           childName={selectedInspectTag.childName}
           childAvatar={selectedInspectTag.childAvatar}
           onClose={() => setSelectedInspectTag(null)}
-          onSimulateScan={(t) => setSelectedSimulateTag({ ...t, childName: selectedInspectTag.childName, childAvatar: selectedInspectTag.childAvatar })}
-        />
-      )}
-
-      {/* 6. INTERACTIVE SCAN SIMULATOR MODAL */}
-      {selectedSimulateTag && (
-        <TagScanSimulatorModal 
-          tag={selectedSimulateTag}
-          childName={selectedSimulateTag.childName}
-          childAvatar={selectedSimulateTag.childAvatar}
-          onClose={() => setSelectedSimulateTag(null)}
         />
       )}
     </div>

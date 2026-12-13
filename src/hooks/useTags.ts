@@ -8,7 +8,7 @@ export interface UseTagsReturn {
   loading: boolean;
   error: string | null;
   fetchTags: () => Promise<void>;
-  createTag: (tagCode: string, childId: number) => Promise<ApiTag | null>;
+  createTag: (tagCode: string, childId: number, technologies?: string[]) => Promise<ApiTag | null>;
   updateTag: (id: number | string, data: { isActive?: boolean; childId?: number }) => Promise<boolean>;
   deleteTag: (id: number | string) => Promise<boolean>;
 }
@@ -40,9 +40,9 @@ export const useTags = (): UseTagsReturn => {
     }
   }, [isAuthenticated]);
 
-  const createTag = useCallback(async (tagCode: string, childId: number): Promise<ApiTag | null> => {
+  const createTag = useCallback(async (tagCode: string, childId: number, technologies?: string[]): Promise<ApiTag | null> => {
     try {
-      const res = await api.post('/tags', { tagCode, childId });
+      const res = await api.post('/tags', { tagCode, childId, technologies });
       const created = res.data?.data || res.data;
       await fetchTags();
       return created;
