@@ -53,18 +53,17 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
     { id: 'tags', path: '/dashboard/tags', label: 'Smart Tags', icon: Tag, count: currentChild.tags.length },
     { id: 'children', path: '/dashboard/children', label: 'Children Profiles', icon: Users, count: children.length > 0 ? children.length : undefined },
     { id: 'map', path: '/dashboard/map', label: 'Live Scan Map', icon: MapPin, badge: 'Live' },
-    { id: 'contacts', path: '/dashboard/contacts', label: 'Emergency Contacts', icon: PhoneCall },
-    { id: 'medical', path: '/dashboard/medical', label: 'Medical & Allergy', icon: HeartPulse },
-    { id: 'settings', path: '/dashboard/settings', label: 'Safety & Settings', icon: Settings }
+    { id: 'contacts', path: '/dashboard/contacts', label: 'Contacts', icon: PhoneCall },
+    { id: 'settings', path: '/dashboard/settings', label: 'Settings', icon: Settings }
   ];
 
   const getPageTitle = () => {
     if (location.pathname === '/dashboard/tags') return 'Smart Tags Manager';
-    if (location.pathname === '/dashboard/children') return 'Child Profiles';
+    if (location.pathname.startsWith('/dashboard/children')) return 'Child Profiles';
     if (location.pathname === '/dashboard/map') return 'Live GPS Scan Radar';
-    if (location.pathname === '/dashboard/contacts') return 'Emergency Contacts';
-    if (location.pathname === '/dashboard/medical') return 'Medical & Allergy Protocol';
-    if (location.pathname === '/dashboard/settings') return 'Safety & Privacy Settings';
+    if (location.pathname === '/dashboard/contacts') return 'Contacts';
+    if (location.pathname === '/dashboard/settings') return 'Settings';
+    if (location.pathname === '/dashboard/support') return 'Support';
     return 'Caregiver Overview';
   };
 

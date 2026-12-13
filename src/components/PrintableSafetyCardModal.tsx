@@ -23,7 +23,7 @@ interface ChildData {
   allergies?: string | null;
   medicalInfo?: string | null;
   tags?: Array<{ tagCode?: string }>;
-  contacts?: Array<{ name?: string; phoneNumber?: string; relationship?: string; priority?: string }>;
+  contacts?: Array<{ name?: string; phoneNumber?: string; relationship?: string | null; priority?: string }>;
 }
 
 interface PrintableSafetyCardModalProps {

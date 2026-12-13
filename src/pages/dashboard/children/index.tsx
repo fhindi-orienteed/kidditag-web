@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check, X, Copy, ExternalLink, QrCode, Activity, Radio, Droplets, Zap, MapPin } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
@@ -35,6 +35,7 @@ type ContactLinkState = Record<number, { relationship: string; customRelationshi
 
 export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { children, loading, error, fetchChildren, updateChild, createChild, deleteChild } = useChildren();
   const { contacts: allContacts, syncChildContacts } = useContacts();
@@ -617,15 +618,26 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   </div>
                 </div>
 
-                {/* Single Primary Footer Action */}
-                <button
-                  type="button"
-                  className="child-badge-btn"
-                  onClick={() => setBadgeChild(child)}
-                >
-                  <Printer size={15} />
-                  <span>{t('dashChildren.generateBadge')}</span>
-                </button>
+                {/* Card Footer Actions: Details & Medical + Printable Badge */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="child-badge-btn"
+                    onClick={() => navigate(`/dashboard/children/${child.id}`)}
+                    style={{ background: '#f4f0ff', borderColor: '#dcd3f7' }}
+                  >
+                    <HeartPulse size={15} />
+                    <span>{isArabic ? 'التفاصيل والملف الطبي' : 'Details & Medical'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="child-badge-btn"
+                    onClick={() => setBadgeChild(child)}
+                  >
+                    <Printer size={15} />
+                    <span>{isArabic ? 'بطاقة الأمان' : 'Safety Badge'}</span>
+                  </button>
+                </div>
               </div>
             );
           })}

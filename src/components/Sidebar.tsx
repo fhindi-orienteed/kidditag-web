@@ -1,7 +1,6 @@
 import {
   Building2,
   ExternalLink,
-  HeartPulse,
   Info,
   LayoutDashboard,
   LifeBuoy,
@@ -50,7 +49,6 @@ export default function Sidebar() {
     { id: 'tags', path: '/dashboard/tags', label: t('dashboard.nav.tags'), icon: Tag, count: tags.length > 0 ? tags.length : undefined },
     { id: 'children', path: '/dashboard/children', label: t('dashboard.nav.children'), icon: Users, count: children.length > 0 ? children.length : undefined },
     { id: 'contacts', path: '/dashboard/contacts', label: t('dashboard.nav.contacts'), icon: PhoneCall, count: contacts.length > 0 ? contacts.length : undefined },
-    { id: 'medical', path: '/dashboard/medical', label: t('dashboard.nav.medical'), icon: HeartPulse },
     { id: 'settings', path: '/dashboard/settings', label: t('dashboard.nav.settings'), icon: Settings },
     { id: 'support', path: '/dashboard/support', label: i18n.language === 'ar' ? 'الدعم والمساعدة' : 'Support', icon: LifeBuoy }
   ];

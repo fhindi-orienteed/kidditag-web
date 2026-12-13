@@ -9,6 +9,11 @@ export interface ChildItem {
   lastName?: string | null;
   dateOfBirth?: string;
   gender?: string | null;
+  bloodType?: string | null;
+  languages?: string | null;
+  allergySeverity?: string | null;
+  conditions?: string | null;
+  emergencyInstructions?: string | null;
   medicalInfo?: string;
   allergies?: string;
   photoUrl?: string;
@@ -16,9 +21,9 @@ export interface ChildItem {
   contacts?: Array<{
     id: number;
     name: string;
-    relationship: string;
+    relationship?: string | null;
     phoneNumber: string;
-    priority: string;
+    priority?: string;
   }>;
 }
 
@@ -28,6 +33,11 @@ export interface CreateChildPayload {
   lastName?: string;
   dateOfBirth?: string;
   gender?: string;
+  bloodType?: string;
+  languages?: string;
+  allergySeverity?: string;
+  conditions?: string;
+  emergencyInstructions?: string;
   medicalInfo?: string;
   allergies?: string;
   photoUrl?: string;
@@ -39,6 +49,11 @@ export interface UpdateChildPayload {
   lastName?: string;
   dateOfBirth?: string;
   gender?: string;
+  bloodType?: string;
+  languages?: string;
+  allergySeverity?: string;
+  conditions?: string;
+  emergencyInstructions?: string;
   photoUrl?: string;
   medicalInfo?: string;
   allergies?: string;

@@ -4,7 +4,6 @@ import {
   Zap,
   ArrowUpRight,
   ChevronDown,
-  Search,
   HelpCircle,
 } from 'lucide-react';
 import { getAppBaseUrl } from '../../../utils/tagUrl';
@@ -17,7 +16,6 @@ export default function DashboardSupportPage() {
   const appBaseUrl = getAppBaseUrl();
 
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
-  const [faqSearch, setFaqSearch] = useState('');
 
   const resources = [
     {
@@ -55,16 +53,7 @@ export default function DashboardSupportPage() {
     { q: t('faq.q3'), a: t('faq.a3') },
     { q: t('faq.q4'), a: t('faq.a4') },
     { q: t('support.q1'), a: t('support.a1') },
-    { q: t('support.q2'), a: t('support.a2') },
   ];
-
-  const filteredFaqs = faqSearch.trim()
-    ? faqs.filter(
-        (item) =>
-          item.q.toLowerCase().includes(faqSearch.toLowerCase()) ||
-          item.a.toLowerCase().includes(faqSearch.toLowerCase())
-      )
-    : faqs;
 
   return (
     <div className="dash-view-container" style={{ paddingBottom: '60px' }}>
@@ -117,59 +106,34 @@ export default function DashboardSupportPage() {
               {t('faq.desc')}
             </p>
           </div>
-
-          <div className="support-faq-search-box">
-            <Search size={15} style={{ color: '#94a3b8', flexShrink: 0 }} />
-            <input
-              type="text"
-              value={faqSearch}
-              onChange={(e) => setFaqSearch(e.target.value)}
-              placeholder={isArabic ? 'ابحث في الأسئلة الشائعة...' : 'Search FAQ...'}
-              className="support-faq-search-input"
-            />
-          </div>
         </div>
 
-        {filteredFaqs.length === 0 ? (
-          <div style={{
-            background: '#ffffff',
-            borderRadius: '18px',
-            border: '1px solid #e7e2f5',
-            padding: '36px 20px',
-            textAlign: 'center',
-            color: '#64748b',
-            fontSize: '0.9rem',
-          }}>
-            {isArabic ? 'لم يتم العثور على أسئلة مطابقة لبحثك.' : 'No FAQ items match your search.'}
-          </div>
-        ) : (
-          <div className="support-faq-list">
-            {filteredFaqs.map((item, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div
-                  key={idx}
-                  className={`support-faq-item ${isOpen ? 'open' : ''}`}
+        <div className="support-faq-list">
+          {faqs.map((item, idx) => {
+            const isOpen = openFaqIdx === idx;
+            return (
+              <div
+                key={idx}
+                className={`support-faq-item ${isOpen ? 'open' : ''}`}
+              >
+                <button
+                  type="button"
+                  className="support-faq-question"
+                  onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
                 >
-                  <button
-                    type="button"
-                    className="support-faq-question"
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown size={18} className="support-faq-chevron" />
-                  </button>
-                  {isOpen && (
-                    <div className="support-faq-answer">
-                      <p>{item.a}</p>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+                  <span>{item.q}</span>
+                  <ChevronDown size={18} className="support-faq-chevron" />
+                </button>
+                {isOpen && (
+                  <div className="support-faq-answer">
+                    <p>{item.a}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </section>
     </div>
   );
