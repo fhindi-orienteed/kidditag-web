@@ -21,6 +21,7 @@ import type { ChildProfile } from '../types';
 import Sidebar from '../components/Sidebar';
 import HeaderDashboard from '../components/HeaderDashboard';
 import { useAuth } from '../context/AuthContext';
+import { extractLangFromPathname } from '../utils/i18nRouting';
 import { useChildren } from '../hooks/useChildren';
 import { useScans } from '../hooks/useScans';
 
@@ -80,7 +81,9 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
   };
 
   if (!isAuthenticated) {
-    return <Navigate to="/auth/login" replace />;
+    const urlLang = extractLangFromPathname(location.pathname);
+    const loginPath = urlLang ? `/${urlLang}/auth/login` : '/auth/login';
+    return <Navigate to={loginPath} replace />;
   }
 
   return (
