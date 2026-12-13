@@ -5,13 +5,42 @@ import { useAuth } from '../context/AuthContext';
 export interface ContactItem {
   id: number;
   name: string;
+  firstName?: string | null;
+  lastName?: string | null;
   relationship?: string | null;
   phoneNumber: string;
-  priority: 'Primary' | 'Secondary' | 'Doctor' | 'Other';
+  mobileNumber?: string | null;
+  email?: string | null;
+  whatsapp?: string | null;
+  street?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+  notes?: string | null;
+  priority?: 'Primary' | 'Secondary' | 'Doctor' | 'Other';
   userId?: number | null;
   childId?: number | null;
   children?: Array<{ id: number; name: string; relationship?: string | null }>;
   createdAt?: string;
+}
+
+export interface ContactPayload {
+  name: string;
+  firstName?: string;
+  lastName?: string;
+  relationship?: string;
+  phoneNumber: string;
+  mobileNumber?: string;
+  email?: string;
+  whatsapp?: string;
+  street?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
+  notes?: string;
+  priority?: string;
 }
 
 export interface ChildContactLinkPayload {
@@ -52,7 +81,7 @@ export const useContacts = (initialChildId?: number) => {
     fetchContacts();
   }, [fetchContacts]);
 
-  const createContact = useCallback(async (data: { name: string; relationship?: string; phoneNumber: string; priority: string }) => {
+  const createContact = useCallback(async (data: ContactPayload) => {
     try {
       setError(null);
       const res = await api.post('/contacts', data);
@@ -64,7 +93,7 @@ export const useContacts = (initialChildId?: number) => {
     }
   }, [fetchContacts]);
 
-  const addContact = useCallback(async (childId: number, data: { name: string; relationship?: string; phoneNumber: string; priority: string }) => {
+  const addContact = useCallback(async (childId: number, data: ContactPayload) => {
     try {
       setError(null);
       const res = await api.post(`/contacts/child/${childId}`, data);
@@ -78,7 +107,7 @@ export const useContacts = (initialChildId?: number) => {
 
   const updateContact = useCallback(async (
     contactId: number,
-    data: { name?: string; relationship?: string; phoneNumber?: string; priority?: string },
+    data: Partial<ContactPayload>,
     childId?: number
   ) => {
     try {
