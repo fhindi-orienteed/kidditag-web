@@ -323,7 +323,7 @@
       "map": "Live Scan Map",
       "contacts": "Contacts",
       "medical": "Medical & Allergy",
-      "settings": "Safety & Settings",
+      "settings": "Settings",
       "allAccounts": "All Accounts",
       "liveBadge": "Live",
       "adminBadge": "Admin"
@@ -1045,7 +1045,7 @@
       "security": "Security & 2FA",
       "alerts": "Alerts & SMS",
       "privacy": "Privacy Shield",
-      "plan": "Hardware & Plan"
+      "plan": "Subscription"
     },
     "profile": {
       "title": "Guardian Account Profile",
