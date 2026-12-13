@@ -71,6 +71,66 @@ export default function SettingsPage() {
   const [twoFAError, setTwoFAError] = useState<string | null>(null);
   const [copiedSecret, setCopiedSecret] = useState(false);
 
+  // Plan Selection State
+  const [currentPlanId, setCurrentPlanId] = useState<'free' | 'family' | 'advance'>(() => {
+    const saved = localStorage.getItem('kidditag_active_plan');
+    if (saved === 'free' || saved === 'family' || saved === 'advance') return saved;
+    return 'family';
+  });
+  const [planBillingCycle, setPlanBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const [planSwitchNotice, setPlanSwitchNotice] = useState<string | null>(null);
+
+  const availablePlans = [
+    {
+      id: 'free' as const,
+      name: t('pricing.explorer.name'),
+      desc: t('pricing.explorer.desc'),
+      monthlyPrice: t('pricingDetails.freeLabel'),
+      yearlyPrice: t('pricingDetails.freeLabel'),
+      periodMonthly: t('pricing.foreverWithTag'),
+      periodYearly: t('pricing.foreverWithTag'),
+      isFree: true,
+      features: (t('pricingDetails.explorerFeatures', { returnObjects: true }) as string[]) || [],
+    },
+    {
+      id: 'family' as const,
+      name: t('pricingDetails.familyCareName'),
+      desc: t('pricingDetails.familyCareDesc'),
+      monthlyPrice: '$1.99',
+      yearlyPrice: '$19.99',
+      periodMonthly: t('pricing.perMonth'),
+      periodYearly: t('dashSettings.plan.perYear'),
+      isFree: false,
+      recommended: true,
+      features: (t('pricingDetails.familyFeatures', { returnObjects: true }) as string[]) || [],
+    },
+    {
+      id: 'advance' as const,
+      name: t('pricingDetails.advanceName'),
+      desc: t('pricingDetails.advanceDesc'),
+      monthlyPrice: '$9.99',
+      yearlyPrice: '$99.99',
+      periodMonthly: t('pricing.perMonth'),
+      periodYearly: t('dashSettings.plan.perYear'),
+      isFree: false,
+      features: (t('pricingDetails.advanceFeatures', { returnObjects: true }) as string[]) || [],
+    },
+  ];
+
+  const activePlanObj = availablePlans.find((p) => p.id === currentPlanId) || availablePlans[1];
+
+  const handleSwitchPlan = (planId: 'free' | 'family' | 'advance') => {
+    setCurrentPlanId(planId);
+    localStorage.setItem('kidditag_active_plan', planId);
+    const target = availablePlans.find((p) => p.id === planId);
+    setPlanSwitchNotice(
+      isArabic
+        ? `تم التبديل إلى باقة ${target?.name || planId} بنجاح.`
+        : `Switched to ${target?.name || planId} plan successfully.`
+    );
+    setTimeout(() => setPlanSwitchNotice(null), 3500);
+  };
+
   // Hardware Store Modal States
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [selectedHardware, setSelectedHardware] = useState<'wristband' | 'backpack' | 'shoe'>('wristband');
@@ -1344,89 +1404,299 @@ export default function SettingsPage() {
 
       {/* ── TAB 5: MEMBERSHIP & PLAN ─────────────────────────────────────── */}
       {activeTab === 'plan' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 300px', gap: '24px' }}>
-          
-          <div style={{
-            background: 'linear-gradient(180deg, #ffffff 0%, #faf8ff 100%)',
-            border: '1.5px solid #ede9fe',
-            borderRadius: '20px',
-            padding: '28px',
-            boxShadow: '0 8px 24px rgba(88, 43, 232, 0.04)'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-              <div>
-                <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#582be8', background: '#f4f0ff', padding: '4px 10px', borderRadius: '999px', textTransform: 'uppercase' }}>
-                  {t('dashSettings.plan.activeTierBadge')}
-                </span>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#140d3a', margin: '10px 0 3px' }}>
-                  {t('dashSettings.plan.planName')}
-                </h2>
-                <span style={{ fontSize: '0.84rem', color: '#64748b' }}>{t('dashSettings.plan.planSubtitle')}</span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 300px', gap: '24px' }}>
+            <div style={{
+              background: 'linear-gradient(180deg, #ffffff 0%, #faf8ff 100%)',
+              border: '1.5px solid #ede9fe',
+              borderRadius: '20px',
+              padding: '28px',
+              boxShadow: '0 8px 24px rgba(88, 43, 232, 0.04)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
+                <div>
+                  <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#582be8', background: '#f4f0ff', padding: '4px 10px', borderRadius: '999px', textTransform: 'uppercase' }}>
+                    {t('dashSettings.plan.activeTierBadge')}
+                  </span>
+                  <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#140d3a', margin: '10px 0 3px' }}>
+                    {activePlanObj.name}
+                  </h2>
+                  <span style={{ fontSize: '0.84rem', color: '#64748b' }}>{activePlanObj.desc}</span>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a' }}>
+                    {planBillingCycle === 'monthly' ? activePlanObj.monthlyPrice : activePlanObj.yearlyPrice}
+                  </span>
+                  <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600, marginInlineStart: '4px' }}>
+                    {planBillingCycle === 'monthly' ? activePlanObj.periodMonthly : activePlanObj.periodYearly}
+                  </span>
+                </div>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a' }}>
-                  $19.99
-                </span>
-                <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>{t('dashSettings.plan.perYear')}</span>
+
+              <div style={{ borderTop: '1px solid #ede9fe', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {Array.isArray(activePlanObj.features) && activePlanObj.features.map((feat, idx) => (
+                  <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', color: '#334155' }}>
+                    <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#eaf8f1', color: '#0ea76b', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <CheckCircle2 size={14} />
+                    </div>
+                    <span dangerouslySetInnerHTML={{ __html: feat }} />
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div style={{ borderTop: '1px solid #ede9fe', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {(t('dashSettings.plan.features', { returnObjects: true }) as string[]).map((feat) => (
-                <div key={feat} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', color: '#334155' }}>
-                  <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#eaf8f1', color: '#0ea76b', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <CheckCircle2 size={14} />
-                  </div>
-                  <span>{feat}</span>
+            <div style={{
+              background: '#ffffff',
+              border: '1.5px solid #ede9fe',
+              borderRadius: '20px',
+              padding: '24px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              boxShadow: '0 8px 24px rgba(88, 43, 232, 0.04)'
+            }}>
+              <div>
+                <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#f4f0ff', color: '#582be8', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
+                  <Tag size={20} />
                 </div>
-              ))}
+                <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#140d3a', margin: '0 0 6px' }}>{t('dashSettings.plan.needExtraTitle')}</h4>
+                <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0, lineHeight: 1.5 }}>
+                  {t('dashSettings.plan.needExtraDesc')}
+                </p>
+              </div>
+              
+              <button
+                type="button"
+                onClick={() => { setShowOrderModal(true); setOrderSuccess(false); }}
+                style={{
+                  marginTop: '20px',
+                  width: '100%',
+                  padding: '11px 16px',
+                  borderRadius: '12px',
+                  background: '#f4f0ff',
+                  border: '1.5px solid #e4d8ff',
+                  color: '#582be8',
+                  fontSize: '0.86rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                <span>{t('dashSettings.plan.orderHardwareBtn')}</span>
+                <ChevronRight size={16} />
+              </button>
             </div>
           </div>
 
-          <div style={{
-            background: '#ffffff',
-            border: '1.5px solid #ede9fe',
-            borderRadius: '20px',
-            padding: '24px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            boxShadow: '0 8px 24px rgba(88, 43, 232, 0.04)'
-          }}>
-            <div>
-              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#f4f0ff', color: '#582be8', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
-                <Tag size={20} />
+          {/* ── All 3 Available Plans Section ── */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#140d3a' }}>
+                  {isArabic ? 'الباقات المتاحة' : 'Available Plans'}
+                </h3>
+                <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: '#64748b' }}>
+                  {isArabic ? 'قارن بين الباقات وبدّل باقتك في أي وقت.' : 'Compare all 3 plans and switch your subscription at any time.'}
+                </p>
               </div>
-              <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#140d3a', margin: '0 0 6px' }}>{t('dashSettings.plan.needExtraTitle')}</h4>
-              <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0, lineHeight: 1.5 }}>
-                {t('dashSettings.plan.needExtraDesc')}
-              </p>
-            </div>
-            
-            <button
-              type="button"
-              onClick={() => { setShowOrderModal(true); setOrderSuccess(false); }}
-              style={{
-                marginTop: '20px',
-                width: '100%',
-                padding: '11px 16px',
+
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                background: '#ffffff',
+                border: '1.5px solid #ede9fe',
                 borderRadius: '12px',
-                background: '#f4f0ff',
-                border: '1.5px solid #e4d8ff',
-                color: '#582be8',
-                fontSize: '0.86rem',
-                fontWeight: 700,
-                cursor: 'pointer',
+                padding: '4px',
+              }}>
+                <button
+                  type="button"
+                  onClick={() => setPlanBillingCycle('monthly')}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    background: planBillingCycle === 'monthly' ? '#582be8' : 'transparent',
+                    color: planBillingCycle === 'monthly' ? '#ffffff' : '#64748b',
+                  }}
+                >
+                  {t('pricing.monthly')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlanBillingCycle('yearly')}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    background: planBillingCycle === 'yearly' ? '#582be8' : 'transparent',
+                    color: planBillingCycle === 'yearly' ? '#ffffff' : '#64748b',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <span>{t('pricing.yearly')}</span>
+                  <span style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 800,
+                    padding: '2px 6px',
+                    borderRadius: '999px',
+                    background: planBillingCycle === 'yearly' ? 'rgba(255,255,255,0.2)' : '#eaf8f1',
+                    color: planBillingCycle === 'yearly' ? '#ffffff' : '#0a8453',
+                  }}>
+                    {t('pricing.savePercent')}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {planSwitchNotice && (
+              <div style={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <span>{t('dashSettings.plan.orderHardwareBtn')}</span>
-              <ChevronRight size={16} />
-            </button>
+                gap: '8px',
+                background: '#f0fdf4',
+                border: '1.5px solid #bbf7d0',
+                color: '#15803d',
+                padding: '10px 14px',
+                borderRadius: '12px',
+                fontSize: '0.84rem',
+                fontWeight: 600,
+              }}>
+                <CheckCircle2 size={16} />
+                <span>{planSwitchNotice}</span>
+              </div>
+            )}
+
+            <div className="dash-cards-grid-3">
+              {availablePlans.map((plan) => {
+                const isActive = plan.id === currentPlanId;
+                const priceDisplay = planBillingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice;
+                const periodDisplay = planBillingCycle === 'monthly' ? plan.periodMonthly : plan.periodYearly;
+
+                return (
+                  <div
+                    key={plan.id}
+                    style={{
+                      background: isActive ? 'linear-gradient(180deg, #ffffff 0%, #faf8ff 100%)' : '#ffffff',
+                      border: isActive ? '2px solid #582be8' : '1.5px solid #ede9fe',
+                      borderRadius: '20px',
+                      padding: '22px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '14px',
+                      boxShadow: isActive ? '0 10px 28px rgba(88, 43, 232, 0.1)' : '0 4px 16px rgba(20, 13, 58, 0.03)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <h4 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#140d3a' }}>
+                        {plan.name}
+                      </h4>
+                      {isActive ? (
+                        <span style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 800,
+                          padding: '3px 9px',
+                          borderRadius: '999px',
+                          background: '#eaf8f1',
+                          color: '#0a8453',
+                          textTransform: 'uppercase',
+                        }}>
+                          {isArabic ? 'نشط' : 'Active'}
+                        </span>
+                      ) : plan.recommended ? (
+                        <span style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 800,
+                          padding: '3px 9px',
+                          borderRadius: '999px',
+                          background: '#f4f0ff',
+                          color: '#582be8',
+                        }}>
+                          {t('pricingDetails.bestValue')}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b', lineHeight: 1.45, minHeight: '36px' }}>
+                      {plan.desc}
+                    </p>
+
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', paddingBottom: '12px', borderBottom: '1px solid #f1eefb' }}>
+                      <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a' }}>
+                        {priceDisplay}
+                      </span>
+                      <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>
+                        {periodDisplay}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', flex: 1 }}>
+                      {Array.isArray(plan.features) && plan.features.map((feat, idx) => (
+                        <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.8rem', color: '#334155', lineHeight: 1.4 }}>
+                          <Check size={15} style={{ color: '#0ea76b', flexShrink: 0, marginTop: '2px' }} />
+                          <span dangerouslySetInnerHTML={{ __html: feat }} />
+                        </div>
+                      ))}
+                    </div>
+
+                    <div style={{ paddingTop: '8px' }}>
+                      {isActive ? (
+                        <button
+                          type="button"
+                          disabled
+                          style={{
+                            width: '100%',
+                            padding: '10px 14px',
+                            borderRadius: '12px',
+                            background: '#eaf8f1',
+                            border: '1.5px solid #b9eed5',
+                            color: '#0a8453',
+                            fontSize: '0.84rem',
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            cursor: 'default',
+                          }}
+                        >
+                          <CheckCircle2 size={15} />
+                          <span>{isArabic ? 'الباقة الحالية' : 'Current Plan'}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleSwitchPlan(plan.id)}
+                          className="btn-primary"
+                          style={{
+                            width: '100%',
+                            padding: '10px 14px',
+                            borderRadius: '12px',
+                            fontSize: '0.84rem',
+                            fontWeight: 700,
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <span>{isArabic ? `التبديل إلى ${plan.name}` : `Switch to ${plan.name}`}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

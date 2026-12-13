@@ -32,7 +32,6 @@ import { useChildren } from '../../../hooks/useChildren';
 import '@styles/pages/tags.scss';
 
 type LayoutMode = 'grid' | 'table';
-type SortOption = 'recent' | 'scans-desc' | 'id-asc' | 'type-asc';
 
 interface TagsPageProps {
   onBackToLanding?: () => void;
@@ -168,7 +167,6 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
   const [searchQuery, setSearchQuery] = useState('');
   const [childFilter, setChildFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('recent');
 
   // Modals state
   const [selectedInspectTag, setSelectedInspectTag] = useState<TagWithChild | null>(null);
@@ -254,20 +252,8 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
         }
 
         return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'scans-desc') {
-          return b.scans - a.scans;
-        }
-        if (sortBy === 'id-asc') {
-          return a.id.localeCompare(b.id);
-        }
-        if (sortBy === 'type-asc') {
-          return a.type.localeCompare(b.type);
-        }
-        return 0;
       });
-  }, [allTagsWithChild, childFilter, statusFilter, searchQuery, sortBy]);
+  }, [allTagsWithChild, childFilter, statusFilter, searchQuery]);
 
   // Overall metric statistics
   const totalTagsCount = allTagsWithChild.length;
@@ -278,7 +264,6 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
     setSearchQuery('');
     setChildFilter('all');
     setStatusFilter('all');
-    setSortBy('recent');
   };
 
   return (
@@ -769,7 +754,7 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
           </div>
         </div>
 
-        {/* Right Side: Status Filter, Sort By & Layout Switcher */}
+        {/* Right Side: Status Filter & Layout Switcher */}
         <div className="dash-tags-controls-right">
           <div className="tags-select-wrapper">
             <select 
@@ -782,20 +767,6 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
               <option value="active">{t('dashTags.controls.activeOnly')}</option>
               <option value="pending">{t('dashTags.controls.pendingOnly')}</option>
               <option value="inactive">{t('dashTags.controls.inactiveOnly')}</option>
-            </select>
-          </div>
-
-          <div className="tags-select-wrapper">
-            <select 
-              className="tags-filter-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              aria-label={t('dashTags.controls.sortTags')}
-            >
-              <option value="recent">{t('dashTags.controls.sortRecent')}</option>
-              <option value="scans-desc">{t('dashTags.controls.sortScans')}</option>
-              <option value="id-asc">{t('dashTags.controls.sortId')}</option>
-              <option value="type-asc">{t('dashTags.controls.sortType')}</option>
             </select>
           </div>
 
