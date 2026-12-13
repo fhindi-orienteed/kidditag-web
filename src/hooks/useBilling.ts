@@ -13,9 +13,8 @@ export interface BillingStatus {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   hasActiveSubscription: boolean;
-  hasPaddleCustomer: boolean;
-  paddleEnv: 'sandbox' | 'production';
-  paddleConfigured: boolean;
+  hasStripeCustomer: boolean;
+  stripeConfigured: boolean;
   prices: {
     family: { monthly: string; yearly: string };
     advance: { monthly: string; yearly: string };
@@ -57,8 +56,8 @@ export function useBilling() {
     }
     return data as {
       requiresCheckout?: boolean;
-      priceId?: string;
-      accountId?: number;
+      checkoutUrl?: string;
+      sessionId?: string;
       plan?: PlanId;
       billingCycle?: BillingCycle;
       cancelAtPeriodEnd?: boolean;
@@ -75,7 +74,7 @@ export function useBilling() {
     const res = await api.post('/billing/portal-session');
     const data = res.data?.data || res.data;
     if (data?.url) {
-      window.open(data.url, '_blank', 'noopener,noreferrer');
+      window.location.href = data.url;
     }
     return data;
   }, []);

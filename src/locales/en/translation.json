@@ -415,7 +415,7 @@
     "s1Title": "1. Information We Collect",
     "s1Intro": "We collect only the minimal data necessary to reunite lost children with authorized caregivers and communicate critical medical directives:",
     "s1List": [
-      "<strong>Caregiver Account Data:</strong> Name, verified email address, and billing information (securely processed via our Merchant of Record, Paddle.com).",
+      "<strong>Caregiver Account Data:</strong> Name, verified email address, and billing information (securely processed via PCI-compliant Stripe).",
       "<strong>Child Profile Data:</strong> First name or nickname, age, optional blood type, and emergency contact phone numbers provided by parents.",
       "<strong>Critical Safety & Allergy Directives:</strong> Voluntary instructions you enter (such as EpiPen location, asthma notes, or sensory sensitivities).",
       "<strong>What We Do NOT Collect:</strong> Social Security numbers, government IDs, or passive background GPS coordinates from children."

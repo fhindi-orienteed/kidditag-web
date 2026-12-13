@@ -76,8 +76,8 @@ export default function TermsPage() {
             <p>{t('terms.s5Body')}</p>
             <p>
               {isArabic
-                ? 'تتم معالجة المدفوعات والفواتير والاسترداد عبر شريكنا Paddle.com بصفته التاجر المسجل (Merchant of Record). لمزيد من التفاصيل حول الاسترداد خلال 14 يوماً وإلغاء الاشتراك، يرجى مراجعة '
-                : 'Our online order process is conducted by our online reseller Paddle.com (Merchant of Record). For full details on our 14-day refund guarantee and cancellations, please review our '}
+                ? 'تتم معالجة المدفوعات والفواتير والاسترداد بأمان عبر Stripe. لمزيد من التفاصيل حول الاسترداد خلال 14 يوماً وإلغاء الاشتراك، يرجى مراجعة '
+                : 'Online payments, invoicing, and refunds are securely processed via Stripe. For full details on our 14-day refund guarantee and cancellations, please review our '}
               <Link to={`/${activeLang}/refund-policy`} style={{ color: 'var(--brand-purple)', fontWeight: 700 }}>
                 {t('footer.refundPolicy')}
               </Link>

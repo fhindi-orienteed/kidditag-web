@@ -36,7 +36,6 @@ import { useChildren } from '../../../hooks/useChildren';
 import { useTags } from '../../../hooks/useTags';
 import { useContacts } from '../../../hooks/useContacts';
 import { useBilling } from '../../../hooks/useBilling';
-import { openPaddleCheckout } from '../../../services/paddle';
 import api from '../../../services/api';
 
 type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'plan' | 'payment';
@@ -90,13 +89,37 @@ export default function SettingsPage() {
   const [twoFAError, setTwoFAError] = useState<string | null>(null);
   const [copiedSecret, setCopiedSecret] = useState(false);
 
-  // Plan Selection State (synced with backend Paddle billing status)
+  // Plan Selection State (synced with backend Stripe billing status)
   const [currentPlanId, setCurrentPlanId] = useState<'free' | 'family' | 'advance'>('free');
   const [planBillingCycle, setPlanBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [planSwitchNotice, setPlanSwitchNotice] = useState<string | null>(null);
   const [planSwitchError, setPlanSwitchError] = useState<string | null>(null);
   const [switchingPlanId, setSwitchingPlanId] = useState<string | null>(null);
   const [openingPortal, setOpeningPortal] = useState(false);
+
+  // Handle return from Stripe Checkout / Billing Portal query params
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab') as SettingsTab | null;
+    const checkoutParam = params.get('checkout');
+    if (tabParam && ['profile', 'security', 'alerts', 'privacy', 'plan', 'payment'].includes(tabParam)) {
+      setActiveTab(tabParam);
+    }
+    if (checkoutParam === 'success') {
+      setPlanSwitchNotice(
+        isArabic
+          ? 'تمت عملية الدفع عبر Stripe بنجاح! تم تحديث باقتك.'
+          : 'Stripe payment succeeded! Your subscription is now active.'
+      );
+      fetchBilling();
+      window.history.replaceState({}, '', window.location.pathname);
+    } else if (checkoutParam === 'canceled') {
+      setPlanSwitchError(
+        isArabic ? 'تم إلغاء عملية الدفع.' : 'Checkout was canceled. No charge was made.'
+      );
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, [fetchBilling, isArabic]);
 
   useEffect(() => {
     if (billing) {
@@ -165,25 +188,8 @@ export default function SettingsPage() {
 
       const res = await switchBillingPlan(planId, planBillingCycle);
 
-      if (res?.requiresCheckout && res.priceId) {
-        await openPaddleCheckout({
-          priceId: res.priceId,
-          email: email || user?.email || undefined,
-          accountId: res.accountId || billing?.accountId || user?.accountId || '',
-          userId: user?.id,
-          env: billing?.paddleEnv,
-          locale: isArabic ? 'ar' : 'en',
-          onCompleted: () => {
-            setPlanSwitchNotice(
-              isArabic
-                ? `تمت عملية الدفع بنجاح! جاري تفعيل باقة ${target?.name || planId}...`
-                : `Payment completed! Activating ${target?.name || planId} plan...`
-            );
-            setTimeout(() => {
-              fetchBilling();
-            }, 2500);
-          },
-        });
+      if (res?.requiresCheckout && res.checkoutUrl) {
+        window.location.href = res.checkoutUrl;
         return;
       }
 
@@ -208,13 +214,13 @@ export default function SettingsPage() {
     }
   };
 
-  const handleOpenPaddlePortal = async () => {
+  const handleOpenStripePortal = async () => {
     try {
       setOpeningPortal(true);
       setPaymentNotice(null);
       await openCustomerPortal();
     } catch (err: any) {
-      alert(err.message || (isArabic ? 'تعذر فتح بوابة الدفع.' : 'Could not open Paddle billing portal.'));
+      alert(err.message || (isArabic ? 'تعذر فتح بوابة الدفع.' : 'Could not open Stripe billing portal.'));
     } finally {
       setOpeningPortal(false);
     }
@@ -1995,21 +2001,21 @@ export default function SettingsPage() {
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                {billing?.hasPaddleCustomer && (
+                {billing?.hasStripeCustomer && (
                   <button
                     type="button"
                     className="btn-primary"
-                    onClick={handleOpenPaddlePortal}
+                    onClick={handleOpenStripePortal}
                     disabled={openingPortal}
                     style={{ padding: '9px 16px', fontSize: '0.84rem' }}
                   >
                     {openingPortal ? <Loader2 size={15} className="spin" /> : <ExternalLink size={15} />}
-                    <span>{isArabic ? 'إدارة البطاقات والفواتير (Paddle)' : 'Manage Cards & Invoices (Paddle)'}</span>
+                    <span>{isArabic ? 'إدارة البطاقات والفواتير (Stripe)' : 'Manage Cards & Invoices (Stripe)'}</span>
                   </button>
                 )}
                 <button
                   type="button"
-                  className={billing?.hasPaddleCustomer ? 'btn-secondary' : 'btn-primary'}
+                  className={billing?.hasStripeCustomer ? 'btn-secondary' : 'btn-primary'}
                   onClick={() => {
                     setCardError(null);
                     setShowAddCardModal(true);
