@@ -73,10 +73,18 @@ export interface ChildProfile {
 export interface User {
   id?: number | string;
   userName: string;
-  email?: string;
-  name?: string;
+  email?: string | null;
+  name?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
   role?: string;
-  phoneNumber?: string;
+  phoneNumber?: string | null;
+  mobileNumber?: string | null;
+  street?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
   isTwoFactorEnabled?: boolean;
   accountId?: number;
   account_id?: number;

@@ -40,14 +40,23 @@ import api from '../../../services/api';
 type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'plan';
 
 export default function SettingsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
   const { user, updateUser, displayName, initials } = useAuth();
   const { children } = useChildren();
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
 
   // Profile Form State
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [street, setStreet] = useState('');
+  const [city, setCity] = useState('');
+  const [stateRegion, setStateRegion] = useState('');
+  const [postalCode, setPostalCode] = useState('');
+  const [country, setCountry] = useState('');
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileSuccess, setProfileSuccess] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -98,11 +107,39 @@ export default function SettingsPage() {
         };
   });
 
+  // Fetch latest profile from API on mount
+  useEffect(() => {
+    let active = true;
+    api.get('/users/me')
+      .then((res) => {
+        if (!active) return;
+        const fresh = res.data?.data || res.data;
+        if (fresh) {
+          updateUser(fresh);
+        }
+      })
+      .catch(() => {
+        // Fallback to cached user in AuthContext
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Sync profile fields from user
   useEffect(() => {
     if (user) {
-      setName(user.name || '');
+      const nameParts = (user.name || '').trim().split(/\s+/);
+      setFirstName(user.firstName ?? nameParts[0] ?? '');
+      setLastName(user.lastName ?? nameParts.slice(1).join(' ') ?? '');
+      setEmail(user.email || '');
+      setMobileNumber(user.mobileNumber || '');
       setPhoneNumber(user.phoneNumber || '');
+      setStreet(user.street || '');
+      setCity(user.city || '');
+      setStateRegion(user.state || '');
+      setPostalCode(user.postalCode || '');
+      setCountry(user.country || '');
       setIs2FAEnabled(Boolean(user.isTwoFactorEnabled));
     }
   }, [user]);
@@ -124,9 +161,22 @@ export default function SettingsPage() {
       setProfileError(null);
       setProfileSuccess(false);
 
+      const trimmedFirst = firstName.trim();
+      const trimmedLast = lastName.trim();
+      const combinedName = [trimmedFirst, trimmedLast].filter(Boolean).join(' ');
+
       const res = await api.put('/users/me', {
-        name: name.trim() || undefined,
-        phoneNumber: phoneNumber.trim() || undefined
+        firstName: trimmedFirst,
+        lastName: trimmedLast,
+        name: combinedName || undefined,
+        email: email.trim() || undefined,
+        mobileNumber: mobileNumber.trim(),
+        phoneNumber: phoneNumber.trim(),
+        street: street.trim(),
+        city: city.trim(),
+        state: stateRegion.trim(),
+        postalCode: postalCode.trim(),
+        country: country.trim(),
       });
 
       const updatedData = res.data?.data || res.data;
@@ -370,95 +420,289 @@ export default function SettingsPage() {
               </div>
             )}
 
-            <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  {t('dashSettings.profile.fullNameLabel')}
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <User size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder={t('dashSettings.profile.fullNamePlaceholder')}
-                    style={{
-                      width: '100%',
-                      padding: '11px 14px 11px 40px',
-                      borderRadius: '12px',
-                      border: '1.5px solid #e2e8f0',
-                      background: '#fcfbfe',
-                      fontSize: '0.92rem',
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                      transition: 'all 0.15s ease'
-                    }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
-                  />
+            <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              {/* First Name & Last Name */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '7px' }}>
+                    {isArabic ? 'الاسم الأول' : 'First Name'}
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <User size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                    <input
+                      type="text"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder={isArabic ? 'مثال: فتحي' : 'e.g. Fathi'}
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px 11px 40px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.92rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                    />
+                  </div>
                 </div>
-                <span style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                  {t('dashSettings.profile.fullNameHint')}
-                </span>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '7px' }}>
+                    {isArabic ? 'اسم العائلة' : 'Last Name'}
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <User size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                    <input
+                      type="text"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder={isArabic ? 'مثال: هندي' : 'e.g. Hindi'}
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px 11px 40px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.92rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  {t('dashSettings.profile.phoneLabel')}
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <PhoneCall size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-                  <input
-                    type="tel"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder={t('dashSettings.profile.phonePlaceholder')}
-                    style={{
-                      width: '100%',
-                      padding: '11px 14px 11px 40px',
-                      borderRadius: '12px',
-                      border: '1.5px solid #e2e8f0',
-                      background: '#fcfbfe',
-                      fontSize: '0.92rem',
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                      transition: 'all 0.15s ease'
-                    }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
-                  />
+              {/* Mobile & Phone */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '7px' }}>
+                    {isArabic ? 'رقم الجوال' : 'Mobile Number'}
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <Smartphone size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                    <input
+                      type="tel"
+                      value={mobileNumber}
+                      onChange={(e) => setMobileNumber(e.target.value)}
+                      placeholder={isArabic ? 'مثال: +34 600 000 000' : 'e.g. +34 600 000 000'}
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px 11px 40px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.92rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                    />
+                  </div>
                 </div>
-                <span style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                  {t('dashSettings.profile.phoneHint')}
-                </span>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '7px' }}>
+                    {isArabic ? 'رقم الهاتف' : 'Phone Number'}
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <PhoneCall size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                    <input
+                      type="tel"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      placeholder={t('dashSettings.profile.phonePlaceholder')}
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px 11px 40px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.92rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                    />
+                  </div>
+                </div>
               </div>
 
+              {/* Email */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginBottom: '7px' }}>
                   {t('dashSettings.profile.emailLabel')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <Mail size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
                   <input
                     type="email"
-                    value={user?.email || user?.userName || ''}
-                    disabled
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
                     style={{
                       width: '100%',
                       padding: '11px 14px 11px 40px',
                       borderRadius: '12px',
                       border: '1.5px solid #e2e8f0',
-                      background: '#f8fafc',
-                      color: '#64748b',
+                      background: '#fcfbfe',
                       fontSize: '0.92rem',
+                      outline: 'none',
                       boxSizing: 'border-box',
-                      cursor: 'not-allowed'
+                      transition: 'all 0.15s ease'
                     }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
                   />
                 </div>
-                <span style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                  {t('dashSettings.profile.emailHint')}
-                </span>
+              </div>
+
+              {/* Address Section */}
+              <div style={{ borderTop: '1px solid #ede9fe', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#140d3a', fontWeight: 700, fontSize: '0.9rem' }}>
+                  <MapPin size={16} style={{ color: '#582be8' }} />
+                  <span>{isArabic ? 'العنوان' : 'Address'}</span>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                    {isArabic ? 'الشارع' : 'Street Address'}
+                  </label>
+                  <input
+                    type="text"
+                    value={street}
+                    onChange={(e) => setStreet(e.target.value)}
+                    placeholder={isArabic ? 'مثال: شارع الملك فهد، مبنى 12' : 'e.g. 123 Maple Street, Apt 4B'}
+                    style={{
+                      width: '100%',
+                      padding: '11px 14px',
+                      borderRadius: '12px',
+                      border: '1.5px solid #e2e8f0',
+                      background: '#fcfbfe',
+                      fontSize: '0.9rem',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                      transition: 'all 0.15s ease'
+                    }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                      {isArabic ? 'المدينة' : 'City'}
+                    </label>
+                    <input
+                      type="text"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder={isArabic ? 'مثال: الرياض' : 'e.g. A Coruña'}
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.9rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                      {isArabic ? 'المنطقة / الولاية' : 'State / Province'}
+                    </label>
+                    <input
+                      type="text"
+                      value={stateRegion}
+                      onChange={(e) => setStateRegion(e.target.value)}
+                      placeholder={isArabic ? 'مثال: غاليسيا' : 'e.g. Galicia'}
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.9rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                      {isArabic ? 'الرمز البريدي' : 'Postal / ZIP Code'}
+                    </label>
+                    <input
+                      type="text"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                      placeholder="e.g. 15008"
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.9rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                      {isArabic ? 'الدولة' : 'Country'}
+                    </label>
+                    <input
+                      type="text"
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      placeholder={isArabic ? 'مثال: إسبانيا' : 'e.g. Spain'}
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.9rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#582be8'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(88, 43, 232, 0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                    />
+                  </div>
+                </div>
               </div>
 
               <div style={{ paddingTop: '10px', display: 'flex', justifyContent: 'flex-end' }}>

@@ -16,9 +16,17 @@ export interface User {
     id: number;
     accountId: number;
     name: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
     userName: string;
     email: string | null;
     phoneNumber?: string | null;
+    mobileNumber?: string | null;
+    street?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
     role: string;
     isVerified: boolean;
     isTwoFactorEnabled?: boolean;

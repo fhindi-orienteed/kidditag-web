@@ -53,7 +53,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Compute clean display name
   const displayName = useMemo(() => {
     if (!user) return 'Sarah Sinclair';
-    // Prefer stored name, fallback to email prefix
+    const fullFromParts = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+    if (fullFromParts) return fullFromParts;
     if (user.name) return user.name;
     const raw = user.userName || user.email || 'User';
     const cleaned = raw.includes('@') ? raw.split('@')[0] : raw;
