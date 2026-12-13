@@ -28,12 +28,15 @@ import {
   Wallet,
   Plus,
   Trash2,
-  X
+  X,
+  ExternalLink
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { useChildren } from '../../../hooks/useChildren';
 import { useTags } from '../../../hooks/useTags';
 import { useContacts } from '../../../hooks/useContacts';
+import { useBilling } from '../../../hooks/useBilling';
+import { openPaddleCheckout } from '../../../services/paddle';
 import api from '../../../services/api';
 
 type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'plan' | 'payment';
@@ -54,6 +57,12 @@ export default function SettingsPage() {
   const { children } = useChildren();
   const { tags } = useTags();
   const { contacts } = useContacts();
+  const {
+    billing,
+    fetchBilling,
+    switchPlan: switchBillingPlan,
+    openCustomerPortal,
+  } = useBilling();
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
 
   // Profile Form State
@@ -81,14 +90,20 @@ export default function SettingsPage() {
   const [twoFAError, setTwoFAError] = useState<string | null>(null);
   const [copiedSecret, setCopiedSecret] = useState(false);
 
-  // Plan Selection State
-  const [currentPlanId, setCurrentPlanId] = useState<'free' | 'family' | 'advance'>(() => {
-    const saved = localStorage.getItem('kidditag_active_plan');
-    if (saved === 'free' || saved === 'family' || saved === 'advance') return saved;
-    return 'family';
-  });
+  // Plan Selection State (synced with backend Paddle billing status)
+  const [currentPlanId, setCurrentPlanId] = useState<'free' | 'family' | 'advance'>('free');
   const [planBillingCycle, setPlanBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [planSwitchNotice, setPlanSwitchNotice] = useState<string | null>(null);
+  const [planSwitchError, setPlanSwitchError] = useState<string | null>(null);
+  const [switchingPlanId, setSwitchingPlanId] = useState<string | null>(null);
+  const [openingPortal, setOpeningPortal] = useState(false);
+
+  useEffect(() => {
+    if (billing) {
+      setCurrentPlanId(billing.plan || 'free');
+      setPlanBillingCycle(billing.billingCycle || 'yearly');
+    }
+  }, [billing]);
 
   const availablePlans = [
     {
@@ -132,16 +147,77 @@ export default function SettingsPage() {
 
   const activePlanObj = availablePlans.find((p) => p.id === currentPlanId) || availablePlans[1];
 
-  const handleSwitchPlan = (planId: 'free' | 'family' | 'advance') => {
-    setCurrentPlanId(planId);
-    localStorage.setItem('kidditag_active_plan', planId);
+  const handleSwitchPlan = async (planId: 'free' | 'family' | 'advance') => {
     const target = availablePlans.find((p) => p.id === planId);
-    setPlanSwitchNotice(
-      isArabic
-        ? `تم التبديل إلى باقة ${target?.name || planId} بنجاح.`
-        : `Switched to ${target?.name || planId} plan successfully.`
-    );
-    setTimeout(() => setPlanSwitchNotice(null), 3500);
+    if (planId === 'free' && billing?.hasActiveSubscription) {
+      const confirmed = window.confirm(
+        isArabic
+          ? 'هل أنت متأكد من إلغاء اشتراكك المدفوع والعودة إلى الباقة المجانية في نهاية فترة الفوترة؟'
+          : 'Cancel your paid subscription and switch to Free at the end of your current billing period?'
+      );
+      if (!confirmed) return;
+    }
+
+    try {
+      setSwitchingPlanId(planId);
+      setPlanSwitchError(null);
+      setPlanSwitchNotice(null);
+
+      const res = await switchBillingPlan(planId, planBillingCycle);
+
+      if (res?.requiresCheckout && res.priceId) {
+        await openPaddleCheckout({
+          priceId: res.priceId,
+          email: email || user?.email || undefined,
+          accountId: res.accountId || billing?.accountId || user?.accountId || '',
+          userId: user?.id,
+          env: billing?.paddleEnv,
+          locale: isArabic ? 'ar' : 'en',
+          onCompleted: () => {
+            setPlanSwitchNotice(
+              isArabic
+                ? `تمت عملية الدفع بنجاح! جاري تفعيل باقة ${target?.name || planId}...`
+                : `Payment completed! Activating ${target?.name || planId} plan...`
+            );
+            setTimeout(() => {
+              fetchBilling();
+            }, 2500);
+          },
+        });
+        return;
+      }
+
+      if (planId === 'free' && res?.cancelAtPeriodEnd) {
+        setPlanSwitchNotice(
+          isArabic
+            ? 'تم جدولة إلغاء اشتراكك في نهاية فترة الفوترة الحالية.'
+            : 'Subscription scheduled to cancel at the end of your current billing period.'
+        );
+      } else {
+        setPlanSwitchNotice(
+          isArabic
+            ? `تم التبديل إلى باقة ${target?.name || planId} بنجاح.`
+            : `Switched to ${target?.name || planId} plan successfully.`
+        );
+      }
+      setTimeout(() => setPlanSwitchNotice(null), 4500);
+    } catch (err: any) {
+      setPlanSwitchError(err.message || (isArabic ? 'تعذر تحديث الباقة.' : 'Failed to switch plan.'));
+    } finally {
+      setSwitchingPlanId(null);
+    }
+  };
+
+  const handleOpenPaddlePortal = async () => {
+    try {
+      setOpeningPortal(true);
+      setPaymentNotice(null);
+      await openCustomerPortal();
+    } catch (err: any) {
+      alert(err.message || (isArabic ? 'تعذر فتح بوابة الدفع.' : 'Could not open Paddle billing portal.'));
+    } finally {
+      setOpeningPortal(false);
+    }
   };
 
   // Payment Methods State
@@ -1747,6 +1823,24 @@ export default function SettingsPage() {
               </div>
             )}
 
+            {planSwitchError && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                background: '#fef2f2',
+                border: '1.5px solid #fecaca',
+                color: '#b91c1c',
+                padding: '10px 14px',
+                borderRadius: '12px',
+                fontSize: '0.84rem',
+                fontWeight: 600,
+              }}>
+                <AlertTriangle size={16} />
+                <span>{planSwitchError}</span>
+              </div>
+            )}
+
             <div className="dash-cards-grid-3">
               {availablePlans.map((plan) => {
                 const isActive = plan.id === currentPlanId;
@@ -1847,6 +1941,7 @@ export default function SettingsPage() {
                         <button
                           type="button"
                           onClick={() => handleSwitchPlan(plan.id)}
+                          disabled={switchingPlanId !== null}
                           className="btn-primary"
                           style={{
                             width: '100%',
@@ -1857,6 +1952,7 @@ export default function SettingsPage() {
                             justifyContent: 'center',
                           }}
                         >
+                          {switchingPlanId === plan.id && <Loader2 size={14} className="spin" />}
                           <span>{isArabic ? `التبديل إلى ${plan.name}` : `Switch to ${plan.name}`}</span>
                         </button>
                       )}
@@ -1898,18 +1994,32 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  setCardError(null);
-                  setShowAddCardModal(true);
-                }}
-                style={{ padding: '9px 16px', fontSize: '0.84rem' }}
-              >
-                <Plus size={15} />
-                <span>{isArabic ? 'إضافة بطاقة' : 'Add Card'}</span>
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                {billing?.hasPaddleCustomer && (
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={handleOpenPaddlePortal}
+                    disabled={openingPortal}
+                    style={{ padding: '9px 16px', fontSize: '0.84rem' }}
+                  >
+                    {openingPortal ? <Loader2 size={15} className="spin" /> : <ExternalLink size={15} />}
+                    <span>{isArabic ? 'إدارة البطاقات والفواتير (Paddle)' : 'Manage Cards & Invoices (Paddle)'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={billing?.hasPaddleCustomer ? 'btn-secondary' : 'btn-primary'}
+                  onClick={() => {
+                    setCardError(null);
+                    setShowAddCardModal(true);
+                  }}
+                  style={{ padding: '9px 16px', fontSize: '0.84rem' }}
+                >
+                  <Plus size={15} />
+                  <span>{isArabic ? 'إضافة بطاقة' : 'Add Card'}</span>
+                </button>
+              </div>
             </div>
 
             {paymentNotice && (

@@ -37,41 +37,41 @@
   "howItWorks": {
     "pill": "SIMPLE AND POWERFUL SAFETY",
     "title": "How KiddieTag works",
-    "desc": "Attach durable, waterproof smart tags to your child's backpack, clothing, shoes, or wristband. Anyone can scan without needing an app or exposing your personal contact information.",
+    "desc": "Create a digital child safety profile in minutes, generate a downloadable QR code or printable ID badge, and get instant alerts whenever it is scanned — no app required for the finder.",
     "step1": {
       "step": "STEP 01",
-      "title": "Get & customize tag",
-      "desc": "Order pre-printed silicone wristbands, waterproof stickers, or stainless tags. Customize child's medical info, emergency contacts & allergy alerts. 100% free forever.",
-      "link": "Order now for $12 one-time"
+      "title": "Create digital profile & QR",
+      "desc": "Set up your child's emergency contacts, allergies, and medical notes in your cloud dashboard. Instantly generate a unique digital QR code and printable safety ID badge.",
+      "link": "Start free online"
     },
     "step2": {
       "step": "STEP 02",
-      "title": "Attach to clothes & gear",
-      "desc": "Attach durable silicone band, iron-on label, or keychain tag onto backpacks, jackets, coats, or water bottles. Waterproof, scratch-resistant, built for rough & tumble play.",
-      "link": "See 100% kid-proof materials"
+      "title": "Download, print or save",
+      "desc": "Download your high-resolution QR code or printable safety card as PNG/PDF. Print it at home for backpacks, lanyards, or jackets, or save it directly to a phone lock screen.",
+      "link": "See printable ID badges"
     },
     "step3": {
       "step": "STEP 03",
       "title": "Get reunited instantly",
-      "desc": "When someone scans the tag, they can immediately contact you with 1-click without revealing your phone number, or view crucial medical notes & send GPS ping of the scan location.",
-      "link": "Read how SMS alerts work"
+      "desc": "When someone scans the QR code, they can immediately contact you with 1-click without revealing your phone number, view crucial medical notes, and share live GPS location.",
+      "link": "Read how instant alerts work"
     }
   },
   "faq": {
     "title": "Frequently Asked Questions",
-    "desc": "Everything you need to know about tag security, scanning, and privacy.",
+    "desc": "Everything you need to know about digital QR safety profiles, scanning, and privacy.",
     "q1": "Does the person who finds my child need to download an app?",
     "a1": "No! Any smartphone with a standard camera can scan the QR code instantly. It opens a lightweight, fast-loading web page with the emergency info and direct tap-to-call buttons. No apps, downloads, or logins required.",
     "q2": "What happens if our phone number or allergy info changes?",
-    "a2": "You can update your child's profile anytime from your online dashboard. Because the physical tag points to your dynamic cloud profile, changes update immediately in real-time without needing to re-order or re-print tags.",
+    "a2": "You can update your child's profile anytime from your online dashboard. Because every QR code links to your dynamic cloud profile, changes take effect immediately in real time without needing to regenerate or reprint your QR code.",
     "q3": "How is our family's address & personal data kept safe?",
     "a3": "You have complete control over what is displayed. We never display home addresses or private identifiers. You can also enable our safe-call proxy routing so your personal cell phone number remains hidden from finders.",
-    "q4": "Can I get KiddieTag packs for my school, team, or daycare?",
-    "a4": "Yes! We provide custom bulk packs for schools, field trips, daycares, sports leagues, and summer camps. Our educator packs include group management portals, classroom rosters, and special bulk discounts."
+    "q4": "Can schools, camps, or daycares use KiddieTag for groups?",
+    "a4": "Yes! Our Advance software plan is built for schools, field trips, daycares, sports leagues, and summer camps. It includes unlimited digital child profiles, multi-admin caregiver access, centralized live GPS alerts, and bulk printable PDF badges."
   },
   "pricing": {
     "title": "Pricing",
-    "desc": "One-time tag purchase, or optional Family Care membership for auto SMS pings and family management. Always affordable.",
+    "desc": "100% digital cloud software subscription — start free or upgrade anytime for unlimited families, live GPS alerts, and printable safety badges.",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "savePercent": "SAVE 20%",
@@ -79,7 +79,7 @@
     "mostPopular": "Most Popular",
     "perMonth": "/ month",
     "perYear": "/ year",
-    "foreverWithTag": "/ forever with tag",
+    "foreverWithTag": "/ free forever",
     "explorer": {
       "name": "Free",
       "desc": "Ideal for single use and trying KiddieTag"
@@ -90,17 +90,17 @@
     },
     "school": {
       "name": "School / Group",
-      "desc": "Bulk plans for schools, daycares, and teams"
+      "desc": "Software plans for schools, daycares, and teams"
     }
   },
   "footer": {
-    "desc": "Smart QR safety badges and wristbands that keep children safe, give parents immediate peace of mind, and protect privacy worldwide.",
-    "emailPlaceholder": "Enter email for 15% off",
+    "desc": "Digital QR child safety platform that keeps children safe, gives parents immediate peace of mind, and protects family privacy worldwide.",
+    "emailPlaceholder": "Enter email for updates",
     "subscribed": "✓ Subscribed! Welcome to the KiddieTag family.",
-    "productsTitle": "Products & Tags",
+    "productsTitle": "Platform Features",
     "useCasesTitle": "Use Cases",
     "supportTitle": "24/7 Parent Support",
-    "supportDesc": "Emergency helpdesk is standing by around the clock for lost tag assistance and account verification.",
+    "supportDesc": "Our digital support desk is standing by around the clock for account setup, QR profile help, and emergency guidance.",
     "hotline": "📞 Hotline: 1-800-KID-SAFE",
     "liveChat": "💬 Live Agent Chat Available",
     "copyright": "© 2026 KiddieTag Technologies Inc. All rights reserved.",
@@ -111,11 +111,11 @@
     "childSafeguard": "Child Safeguard Protocol",
     "supportCenter": "Support Center",
     "products": {
-      "wristband": "Silicone Wristband Tags",
-      "backpack": "Backpack & Gear Badges",
-      "ironOn": "Iron-On Clothing Labels",
-      "medical": "Medical Alert Smart Badges",
-      "bulk": "Bulk Packs for Schools"
+      "wristband": "Digital QR Safety Profiles",
+      "backpack": "Printable Safety ID Cards",
+      "ironOn": "Live GPS Scan Alerts",
+      "medical": "Medical & Allergy Directives",
+      "bulk": "School & Camp Dashboards"
     },
     "useCases": {
       "school": "School & Field Trips",
@@ -245,20 +245,20 @@
     "case1Desc": "Never lose sight of young students during zoo trips, museum visits, or bus transit. Teachers and chaperones can identify lost kids instantly.",
     "case1Link": "Backpack & Bag Tags",
     "case2Title": "Theme Parks & Waterparks",
-    "case2Desc": "100% waterproof silicone bands won't peel, tear, or wash off in pools or rides. Parents get alerted immediately while in line.",
-    "case2Link": "Waterproof Bands",
+    "case2Desc": "Download and print laminated QR safety cards for lanyards or park passes. Parents receive an instant GPS alert the moment a QR code is scanned.",
+    "case2Link": "Printable Park Passes",
     "case3Title": "Sports Camps & Resorts",
     "case3Desc": "Crucial for allergic children at day camp, ski schools, gymnastics, or large events. Keeps coaches & counselors aware of health needs.",
-    "case3Link": "Camp & Event Tags",
+    "case3Link": "Camp Safety Profiles",
     "case4Title": "Airports & Crowded Places",
     "case4Desc": "High-risk crowded terminals, train stations, busy markets, and festivals. Instant phone connect brings relief in seconds.",
-    "case4Link": "Travel Safety Tags"
+    "case4Link": "Travel Safety Cards"
   },
   "testimonials": {
     "pill": "PARENT REVIEWS",
     "title": "What caring parents say",
     "ratingText": "<strong>4.9 / 5.0</strong> (over 3,420+ verified reviews)",
-    "rev1Quote": "“My 4-year-old wandered off in Disney World for 4 minutes. A kind family scanned his KiddieTag and called me instantly. Best peace of mind I ever spent.”",
+    "rev1Quote": "“My 4-year-old wandered off in Disney World for 4 minutes. A kind family scanned his KiddieTag QR card and called me instantly. Best peace of mind I ever spent.”",
     "rev1Author": "Laura M.",
     "rev1Loc": "Orlando, FL",
     "rev1Tag": "Verified Parent of 2",
@@ -266,7 +266,7 @@
     "rev2Author": "David R.",
     "rev2Loc": "Denver, CO",
     "rev2Tag": "Verified School Parent",
-    "rev3Quote": "“The scan alerted me with the exact GPS pin on Google Maps within seconds of a staff member scanning his wristband at the airport. Worth every single penny!”",
+    "rev3Quote": "“The scan alerted me with the exact GPS pin on Google Maps within seconds of a staff member scanning his printed QR badge at the airport. Worth every single penny!”",
     "rev3Author": "Priya S.",
     "rev3Loc": "Chicago, IL",
     "rev3Tag": "Verified Frequent Traveler"
@@ -304,10 +304,10 @@
     ]
   },
   "cta": {
-    "pill": "30-Day Money-Back Guarantee • Fast Free Shipping",
+    "pill": "100% Digital SaaS • 14-Day Money-Back Guarantee",
     "title": "Give your little explorer safety that travels with them.",
-    "subtitle": "Join thousands of caregivers who have chosen safety at theme parks, playgrounds, on school buses, and family vacations.",
-    "orderBtn": "Order a KiddieTag Now",
+    "subtitle": "Join thousands of caregivers who use KiddieTag digital QR profiles and live GPS alerts at theme parks, schools, and family vacations.",
+    "orderBtn": "Get Started Free",
     "dashboardBtn": "Explore Dashboard"
   },
   "privacyRibbon": {
@@ -415,13 +415,13 @@
     "s1Title": "1. Information We Collect",
     "s1Intro": "We collect only the minimal data necessary to reunite lost children with authorized caregivers and communicate critical medical directives:",
     "s1List": [
-      "<strong>Caregiver Account Data:</strong> Name, verified email address, and billing information (processed via PCI-compliant Stripe).",
+      "<strong>Caregiver Account Data:</strong> Name, verified email address, and billing information (securely processed via our Merchant of Record, Paddle.com).",
       "<strong>Child Profile Data:</strong> First name or nickname, age, optional blood type, and emergency contact phone numbers provided by parents.",
       "<strong>Critical Safety & Allergy Directives:</strong> Voluntary instructions you enter (such as EpiPen location, asthma notes, or sensory sensitivities).",
-      "<strong>What We Do NOT Collect:</strong> Home addresses, Social Security numbers, government IDs, or passive background GPS coordinates from children."
+      "<strong>What We Do NOT Collect:</strong> Social Security numbers, government IDs, or passive background GPS coordinates from children."
     ],
     "s2Title": "2. How Finder Scans & Location Coordinates Work",
-    "s2Intro": "KiddieTag physical tags use passive QR and NFC technology. The physical tags do not emit radiation or store on-tag batteries:",
+    "s2Intro": "KiddieTag digital QR profiles work with any smartphone camera — no app, battery, or tracking chip required:",
     "s2List": [
       "When a Good Samaritan scans a tag, their mobile web browser requests permission to share their approximate GPS coordinates.",
       "If granted, this location is dispatched directly to the caregiver via priority SMS alert and pinned on your dashboard map.",
@@ -441,25 +441,25 @@
     "backToHome": "Back to Home",
     "pill": "LEGAL AGREEMENT & SERVICE POLICIES",
     "title": "Terms of Service",
-    "subtitle": "Please read these terms carefully before purchasing physical KiddieTag products or activating your caregiver account. By using KiddieTag, you agree to be bound by these policies.",
-    "lastUpdated": "Last Updated: October 1, 2026",
-    "appliesTo": "Applies to all Web & Mobile Services",
+    "subtitle": "Please read these terms carefully before subscribing to KiddieTag software plans or activating your caregiver account. By using KiddieTag, you agree to be bound by these policies.",
+    "lastUpdated": "Last Updated: December 2026",
+    "appliesTo": "Applies to all Web & Digital SaaS Services",
     "noticeTitle": "Emergency Medical & 911 Notice",
     "noticeBody": "KiddieTag provides rapid communication facilitation between lost children finders and caregivers. <strong>KiddieTag is not a substitute for municipal emergency services.</strong> In life-threatening emergencies, finders and caregivers should always dial 911 immediately.",
-    "s1Title": "1. Service Overview",
-    "s1Body": "KiddieTag Technologies Inc. (\"KiddieTag\", \"we\", \"us\") manufactures passive QR & NFC identification wristbands, badges, and labels, alongside hosting dynamic cloud emergency caregiver profiles.",
+    "s1Title": "1. Digital Service Overview",
+    "s1Body": "KiddieTag Technologies Inc. (\"KiddieTag\", \"we\", \"us\") provides a 100% digital cloud software platform (SaaS) for creating child emergency profiles, generating downloadable QR codes and printable safety ID badges, and delivering live GPS scan notifications. KiddieTag does not sell or ship physical goods.",
     "s2Title": "2. Caregiver Responsibilities",
-    "s2Intro": "By registering a physical tag, you represent and warrant that:",
+    "s2Intro": "By creating a digital child safety profile and QR tag, you represent and warrant that:",
     "s2List": [
-      "You are the parent, legal guardian, or authorized educator/caregiver of the child linked to the tag.",
+      "You are the parent, legal guardian, or authorized educator/caregiver of the child linked to the profile.",
       "Emergency contact numbers entered into the portal are accurate, active, and monitored.",
       "Medical allergies, medications, and protocol notes entered are truthful and up to date."
     ],
-    "s3Title": "3. Lifetime Hosting & Family Care Memberships",
-    "s3Body1": "<strong>Free Lifetime Hosting:</strong> All physical tags purchased include lifetime web profile hosting, allowing anyone scanning the QR code to view designated emergency numbers without an app.",
-    "s3Body2": "<strong>Family Care Membership:</strong> Optional premium subscriptions ($1.99/mo or $19.99/yr) add automated SMS dispatcher pings, Google Maps GPS coordinate relay, safe phone number masking proxy, and free replacement tags. You may cancel at any time with no penalties.",
-    "s4Title": "4. Physical Tag Warranty & 30-Day Guarantee",
-    "s4Body": "All silicone wristbands and stainless badges come with a 30-day money-back guarantee. If a tag is damaged due to normal playground rough-and-tumble wear within the first year, active Family Care members receive a free replacement tag upon request.",
+    "s3Title": "3. Free Tier & Paid Software Subscriptions",
+    "s3Body1": "<strong>Free Plan:</strong> Includes 1 child safety profile and 1 digital QR code with hosted emergency profile access, allowing anyone scanning the QR code to view designated emergency contacts without an app.",
+    "s3Body2": "<strong>Family & Advance Subscriptions:</strong> Optional paid software subscriptions (starting at $1.99/mo or $19.99/yr) unlock additional child profiles, automated SMS/WhatsApp alerts, live GPS scan maps, safe phone masking, and printable ID badge generation. You may cancel at any time with no penalties.",
+    "s4Title": "4. Digital Delivery & 14-Day Refund Guarantee",
+    "s4Body": "All KiddieTag features are delivered digitally and immediately upon account creation or subscription upgrade. All new paid subscriptions are backed by a 14-day money-back guarantee.",
     "s5Title": "5. Limitation of Liability",
     "s5Body": "While KiddieTag provides high-availability cloud servers (99.98% uptime) and encrypted telecommunication proxies, KiddieTag cannot guarantee third-party mobile carrier cellular reception, finder GPS device accuracy, or smartphone battery conditions during emergency incidents.",
     "s6Title": "6. Questions Regarding Terms",
@@ -469,7 +469,7 @@
   "contact": {
     "pill": "24/7 DEDICATED CAREGIVER SUPPORT",
     "title": "We're here for you & your child",
-    "subtitle": "Need help activating a tag, updating emergency phone numbers, or organizing safety wristbands for your school or summer camp? Reach out to our emergency support desk.",
+    "subtitle": "Need help setting up your digital QR safety profiles, updating emergency contacts, or configuring an Advance plan for your school or camp? Reach out to our support desk.",
     "formTitle": "Send our team a message",
     "formDesc": "Fill out the form below and an agent will reply within 15–30 minutes during daytime hours.",
     "successTitle": "Message Received!",
