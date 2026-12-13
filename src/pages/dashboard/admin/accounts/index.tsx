@@ -9,6 +9,7 @@ import {
   Clock,
   AlertCircle,
   Users,
+  Baby,
   Tag as TagIcon,
   Calendar,
   ChevronRight
@@ -17,7 +18,8 @@ import '@styles/pages/accounts.scss';
 import { useAccounts } from '@/hooks/useAccounts';
 
 export default function AdminAccountsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
   const navigate = useNavigate();
   const {
     accounts,
@@ -141,6 +143,7 @@ export default function AdminAccountsPage() {
                   <th>{t('dashAdmin.accounts.headers.status')}</th>
                   <th>{t('dashAdmin.accounts.headers.primaryCaregivers')}</th>
                   <th>{t('dashAdmin.accounts.headers.users')}</th>
+                  <th>{isArabic ? 'الأطفال' : 'Children'}</th>
                   <th>{t('dashAdmin.accounts.headers.tags')}</th>
                   <th>{t('dashAdmin.accounts.headers.registeredDate')}</th>
                   <th style={{ textAlign: 'right' }}>{t('dashAdmin.accounts.headers.actions')}</th>
@@ -201,6 +204,12 @@ export default function AdminAccountsPage() {
                       <span className="count-pill">
                         <Users size={12} style={{ display: 'inline', marginRight: 4 }} />
                         {acc._count?.users ?? acc.users?.length ?? 0}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="count-pill">
+                        <Baby size={12} style={{ display: 'inline', marginRight: 4 }} />
+                        {acc._count?.children ?? 0}
                       </span>
                     </td>
                     <td>
