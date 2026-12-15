@@ -13,6 +13,7 @@ import {
   UserCheck,
   UserX,
   Trash2,
+  Pencil,
   AlertCircle,
   X,
 } from 'lucide-react';
@@ -44,8 +45,9 @@ export default function AccountUsersTab() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Add User Modal state
+  // Add / Edit User Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<AccountUserItem | null>(null);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -85,7 +87,41 @@ export default function AccountUsersTab() {
     setTimeout(() => setNotice(null), 4500);
   };
 
-  const handleInviteUser = async (e: React.FormEvent) => {
+  const openAddModal = () => {
+    setEditingUser(null);
+    setFirstName('');
+    setLastName('');
+    setEmail('');
+    setPhoneNumber('');
+    setMobileNumber('');
+    setRole('account_user');
+    setFormError(null);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (target: AccountUserItem) => {
+    const fallbackParts = (target.name || '').trim().split(/\s+/);
+    const derivedFirst = target.firstName ?? (fallbackParts[0] || '');
+    const derivedLast = target.lastName ?? (fallbackParts.length > 1 ? fallbackParts.slice(1).join(' ') : '');
+
+    setEditingUser(target);
+    setFirstName(derivedFirst);
+    setLastName(derivedLast);
+    setEmail(target.email || '');
+    setPhoneNumber(target.phoneNumber || '');
+    setMobileNumber(target.mobileNumber || '');
+    setRole(target.role === 'account_owner' ? 'account_owner' : 'account_user');
+    setFormError(null);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingUser(null);
+    setFormError(null);
+  };
+
+  const handleSubmitModal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firstName.trim() || !lastName.trim()) {
       setFormError(
@@ -102,54 +138,54 @@ export default function AccountUsersTab() {
       setSubmitting(true);
       setFormError(null);
 
-      await api.post('/account/users', {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: email.trim(),
-        phoneNumber: phoneNumber.trim() || undefined,
-        mobileNumber: mobileNumber.trim() || undefined,
-        role,
-      });
+      if (editingUser) {
+        const isEditingSelf = Number(currentUser?.id) === editingUser.id;
+        const isEditingPlatformAdmin = editingUser.role === 'admin';
 
-      setFirstName('');
-      setLastName('');
-      setEmail('');
-      setPhoneNumber('');
-      setMobileNumber('');
-      setRole('account_user');
-      setIsModalOpen(false);
+        await api.put(`/account/users/${editingUser.id}`, {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: email.trim(),
+          phoneNumber: phoneNumber.trim(),
+          mobileNumber: mobileNumber.trim(),
+          ...(!isEditingSelf && !isEditingPlatformAdmin ? { role } : {}),
+        });
 
-      showNotice(
-        isArabic
-          ? 'تمت إضافة المستخدم وإرسال رسالة الترحيب برابط تفعيل الحساب.'
-          : 'User added and welcome activation email sent.'
-      );
+        closeModal();
+        showNotice(isArabic ? 'تم تحديث بيانات المستخدم بنجاح.' : 'User updated successfully.');
+      } else {
+        await api.post('/account/users', {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: email.trim(),
+          phoneNumber: phoneNumber.trim() || undefined,
+          mobileNumber: mobileNumber.trim() || undefined,
+          role,
+        });
+
+        closeModal();
+        showNotice(
+          isArabic
+            ? 'تمت إضافة المستخدم وإرسال رسالة الترحيب برابط تفعيل الحساب.'
+            : 'User added and welcome activation email sent.'
+        );
+      }
+
       await fetchUsers();
     } catch (err: any) {
       setFormError(
         err?.response?.data?.message ||
           err?.message ||
-          (isArabic ? 'فشل إضافة المستخدم.' : 'Failed to add user.')
+          (editingUser
+            ? isArabic
+              ? 'فشل تحديث بيانات المستخدم.'
+              : 'Failed to update user.'
+            : isArabic
+              ? 'فشل إضافة المستخدم.'
+              : 'Failed to add user.')
       );
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleRoleChange = async (target: AccountUserItem, nextRole: string) => {
-    try {
-      setBusyUserId(target.id);
-      setError(null);
-      await api.patch(`/account/users/${target.id}/role`, { role: nextRole });
-      showNotice(isArabic ? 'تم تحديث صلاحية المستخدم.' : 'User role updated.');
-      await fetchUsers();
-    } catch (err: any) {
-      setError(
-        err?.response?.data?.message ||
-          (isArabic ? 'فشل تحديث الصلاحية.' : 'Failed to update user role.')
-      );
-    } finally {
-      setBusyUserId(null);
     }
   };
 
@@ -222,6 +258,16 @@ export default function AccountUsersTab() {
     return display.slice(0, 2).toUpperCase();
   };
 
+  const getRoleBadgeStyle = (roleValue: string): React.CSSProperties => {
+    if (roleValue === 'admin') {
+      return { background: '#ede9fe', color: '#6d28d9' };
+    }
+    if (roleValue === 'account_owner') {
+      return { background: '#dbeafe', color: '#1d4ed8' };
+    }
+    return { background: '#f1f5f9', color: '#475569' };
+  };
+
   const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '10px 13px',
@@ -232,6 +278,10 @@ export default function AccountUsersTab() {
     outline: 'none',
     boxSizing: 'border-box',
   };
+
+  const canEditRoleInModal =
+    !editingUser ||
+    (Number(currentUser?.id) !== editingUser.id && editingUser.role !== 'admin');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -275,23 +325,9 @@ export default function AccountUsersTab() {
               <Users size={20} />
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#140d3a' }}>
-                  {isArabic ? 'أعضاء الحساب والصلاحيات' : 'Account Members & Roles'}
-                </h3>
-                <span
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: 700,
-                    padding: '2px 9px',
-                    borderRadius: '999px',
-                    background: '#f4f0ff',
-                    color: '#582be8',
-                  }}
-                >
-                  {users.length}
-                </span>
-              </div>
+              <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#140d3a' }}>
+                {isArabic ? 'أعضاء الحساب والصلاحيات' : 'Account Members & Roles'}
+              </h3>
               <p style={{ margin: '3px 0 0', fontSize: '0.84rem', color: '#64748b' }}>
                 {isArabic
                   ? 'أضف مستخدمين جدد لإدارة الأطفال والبطاقات وجهات الاتصال داخل حسابك.'
@@ -325,10 +361,7 @@ export default function AccountUsersTab() {
 
             <button
               type="button"
-              onClick={() => {
-                setFormError(null);
-                setIsModalOpen(true);
-              }}
+              onClick={openAddModal}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -457,6 +490,7 @@ export default function AccountUsersTab() {
                     `${u.firstName || ''} ${u.lastName || ''}`.trim() ||
                     u.email ||
                     u.userName;
+                  const canEditRow = isSelf || !isPlatformAdmin;
 
                   return (
                     <tr
@@ -474,16 +508,7 @@ export default function AccountUsersTab() {
                               width: '36px',
                               height: '36px',
                               borderRadius: '10px',
-                              background: isPlatformAdmin
-                                ? '#ede9fe'
-                                : u.role === 'account_owner'
-                                  ? '#dbeafe'
-                                  : '#f1f5f9',
-                              color: isPlatformAdmin
-                                ? '#6d28d9'
-                                : u.role === 'account_owner'
-                                  ? '#1d4ed8'
-                                  : '#475569',
+                              ...getRoleBadgeStyle(u.role),
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -549,45 +574,23 @@ export default function AccountUsersTab() {
                         )}
                       </td>
 
-                      {/* Role */}
+                      {/* Role Badge */}
                       <td style={{ padding: '14px 12px' }}>
-                        {isSelf || isPlatformAdmin ? (
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              padding: '4px 10px',
-                              borderRadius: '8px',
-                              fontSize: '0.76rem',
-                              fontWeight: 700,
-                              background: isPlatformAdmin ? '#ede9fe' : '#dbeafe',
-                              color: isPlatformAdmin ? '#6d28d9' : '#1d4ed8',
-                            }}
-                          >
-                            {isPlatformAdmin && <Shield size={12} />}
-                            {t(`dashAdmin.roles.${u.role}`, { defaultValue: u.role })}
-                          </span>
-                        ) : (
-                          <select
-                            value={u.role === 'account_owner' ? 'account_owner' : 'account_user'}
-                            disabled={isBusy}
-                            onChange={(e) => handleRoleChange(u, e.target.value)}
-                            style={{
-                              padding: '5px 10px',
-                              borderRadius: '8px',
-                              border: '1.5px solid #e2e8f0',
-                              background: '#ffffff',
-                              fontSize: '0.8rem',
-                              fontWeight: 600,
-                              color: '#1e293b',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <option value="account_user">{t('dashAdmin.roles.account_user')}</option>
-                            <option value="account_owner">{t('dashAdmin.roles.account_owner')}</option>
-                          </select>
-                        )}
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            padding: '4px 10px',
+                            borderRadius: '8px',
+                            fontSize: '0.76rem',
+                            fontWeight: 700,
+                            ...getRoleBadgeStyle(u.role),
+                          }}
+                        >
+                          {isPlatformAdmin && <Shield size={12} />}
+                          {t(`dashAdmin.roles.${u.role}`, { defaultValue: u.role })}
+                        </span>
                       </td>
 
                       {/* Status */}
@@ -653,61 +656,84 @@ export default function AccountUsersTab() {
                           textAlign: isArabic ? 'left' : 'right',
                         }}
                       >
-                        {isSelf || isPlatformAdmin ? (
-                          <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>—</span>
-                        ) : (
-                          <div style={{ display: 'inline-flex', gap: '8px' }}>
+                        <div style={{ display: 'inline-flex', gap: '8px' }}>
+                          {canEditRow && (
                             <button
                               type="button"
                               disabled={isBusy}
-                              onClick={() => handleToggleStatus(u)}
-                              title={
-                                isDisabled
-                                  ? isArabic
-                                    ? 'إعادة تفعيل المستخدم'
-                                    : 'Re-enable User'
-                                  : isArabic
-                                    ? 'تعطيل المستخدم'
-                                    : 'Disable User'
-                              }
+                              onClick={() => openEditModal(u)}
+                              title={isArabic ? 'تعديل المستخدم' : 'Edit User'}
                               style={{
                                 width: '32px',
                                 height: '32px',
                                 borderRadius: '8px',
                                 border: '1px solid #e2e8f0',
                                 background: '#ffffff',
-                                color: isDisabled ? '#059669' : '#d97706',
+                                color: '#582be8',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 cursor: isBusy ? 'not-allowed' : 'pointer',
                               }}
                             >
-                              {isDisabled ? <UserCheck size={15} /> : <UserX size={15} />}
+                              <Pencil size={14} />
                             </button>
+                          )}
 
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => handleDeleteUser(u)}
-                              title={isArabic ? 'حذف المستخدم' : 'Remove User'}
-                              style={{
-                                width: '32px',
-                                height: '32px',
-                                borderRadius: '8px',
-                                border: '1px solid #fee2e2',
-                                background: '#fff5f5',
-                                color: '#dc2626',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                cursor: isBusy ? 'not-allowed' : 'pointer',
-                              }}
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
-                        )}
+                          {!isSelf && !isPlatformAdmin && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleToggleStatus(u)}
+                                title={
+                                  isDisabled
+                                    ? isArabic
+                                      ? 'إعادة تفعيل المستخدم'
+                                      : 'Re-enable User'
+                                    : isArabic
+                                      ? 'تعطيل المستخدم'
+                                      : 'Disable User'
+                                }
+                                style={{
+                                  width: '32px',
+                                  height: '32px',
+                                  borderRadius: '8px',
+                                  border: '1px solid #e2e8f0',
+                                  background: '#ffffff',
+                                  color: isDisabled ? '#059669' : '#d97706',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  cursor: isBusy ? 'not-allowed' : 'pointer',
+                                }}
+                              >
+                                {isDisabled ? <UserCheck size={15} /> : <UserX size={15} />}
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleDeleteUser(u)}
+                                title={isArabic ? 'حذف المستخدم' : 'Remove User'}
+                                style={{
+                                  width: '32px',
+                                  height: '32px',
+                                  borderRadius: '8px',
+                                  border: '1px solid #fee2e2',
+                                  background: '#fff5f5',
+                                  color: '#dc2626',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  cursor: isBusy ? 'not-allowed' : 'pointer',
+                                }}
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -718,9 +744,9 @@ export default function AccountUsersTab() {
         )}
       </div>
 
-      {/* Add User Modal */}
+      {/* Add / Edit User Modal */}
       {isModalOpen && (
-        <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
+        <div className="modal-overlay" onClick={closeModal}>
           <div
             className="modal-card"
             onClick={(e) => e.stopPropagation()}
@@ -742,11 +768,17 @@ export default function AccountUsersTab() {
               }}
             >
               <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: '#140d3a' }}>
-                {isArabic ? 'إضافة مستخدم جديد للحساب' : 'Add User to Account'}
+                {editingUser
+                  ? isArabic
+                    ? 'تعديل بيانات المستخدم'
+                    : 'Edit User'
+                  : isArabic
+                    ? 'إضافة مستخدم جديد للحساب'
+                    : 'Add User to Account'}
               </h3>
               <button
                 type="button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeModal}
                 style={{
                   background: 'none',
                   border: 'none',
@@ -760,7 +792,7 @@ export default function AccountUsersTab() {
               </button>
             </div>
 
-            <form onSubmit={handleInviteUser}>
+            <form onSubmit={handleSubmitModal}>
               <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {formError && (
                   <div
@@ -851,37 +883,41 @@ export default function AccountUsersTab() {
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
-                    {t('dashAdmin.details.roleLabel')}
-                  </label>
-                  <select
-                    style={inputStyle}
-                    value={role}
-                    onChange={(e) => setRole(e.target.value as 'account_user' | 'account_owner')}
-                  >
-                    <option value="account_user">{t('dashAdmin.roles.account_user')}</option>
-                    <option value="account_owner">{t('dashAdmin.roles.account_owner')}</option>
-                  </select>
-                </div>
+                {canEditRoleInModal && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                      {t('dashAdmin.details.roleLabel')}
+                    </label>
+                    <select
+                      style={inputStyle}
+                      value={role}
+                      onChange={(e) => setRole(e.target.value as 'account_user' | 'account_owner')}
+                    >
+                      <option value="account_user">{t('dashAdmin.roles.account_user')}</option>
+                      <option value="account_owner">{t('dashAdmin.roles.account_owner')}</option>
+                    </select>
+                  </div>
+                )}
 
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '10px',
-                    background: '#f5f3ff',
-                    border: '1px solid #ddd6fe',
-                    borderRadius: '10px',
-                    padding: '10px 12px',
-                    fontSize: '0.82rem',
-                    color: '#4c1d95',
-                    lineHeight: 1.45,
-                  }}
-                >
-                  <Mail size={16} style={{ flexShrink: 0, marginTop: 2, color: '#6366f1' }} />
-                  <span>{t('dashAdmin.details.activationEmailHint')}</span>
-                </div>
+                {!editingUser && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '10px',
+                      background: '#f5f3ff',
+                      border: '1px solid #ddd6fe',
+                      borderRadius: '10px',
+                      padding: '10px 12px',
+                      fontSize: '0.82rem',
+                      color: '#4c1d95',
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    <Mail size={16} style={{ flexShrink: 0, marginTop: 2, color: '#6366f1' }} />
+                    <span>{t('dashAdmin.details.activationEmailHint')}</span>
+                  </div>
+                )}
               </div>
 
               <div
@@ -895,7 +931,7 @@ export default function AccountUsersTab() {
               >
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={closeModal}
                   disabled={submitting}
                   style={{
                     padding: '10px 18px',
@@ -931,8 +967,16 @@ export default function AccountUsersTab() {
                   {submitting && <RefreshCw size={14} className="animate-spin" />}
                   <span>
                     {submitting
-                      ? t('dashAdmin.details.adding')
-                      : t('dashAdmin.details.createUserBtn')}
+                      ? editingUser
+                        ? isArabic
+                          ? 'جارٍ الحفظ...'
+                          : 'Saving...'
+                        : t('dashAdmin.details.adding')
+                      : editingUser
+                        ? isArabic
+                          ? 'حفظ التغييرات'
+                          : 'Save Changes'
+                        : t('dashAdmin.details.createUserBtn')}
                   </span>
                 </button>
               </div>
