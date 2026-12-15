@@ -363,18 +363,12 @@ export default function PublicTagProfilePage() {
   return (
     <div className="public-tag-page pure-emergency-view">
       <div className="mobile-app-shell">
-        {/* Clean Top Brand Header (Logo + Verified + Share + Language Dropdown) */}
+        {/* Clean Top Brand Header (Logo + Share + Language Dropdown) */}
         <header className="scan-topbar">
           <Link to="/" className="scan-brand-link" aria-label="KiddieTag Home">
-            <Logo variant="primary" height={28} />
+            <Logo variant="primary" height={35} />
           </Link>
           <div className="scan-topbar-actions">
-            {data && (
-              <span className="topbar-verified-pill">
-                <Check size={12} strokeWidth={3} />
-                <span>{t('scanPage.verifiedShort')}</span>
-              </span>
-            )}
             {data && (
               <button
                 type="button"
@@ -432,7 +426,7 @@ export default function PublicTagProfilePage() {
             {/* 1. Deep Navy Reassurance Banner */}
             <section className="scan-thanks-banner">
               <div className="thanks-heart-icon" aria-hidden="true">
-                <Heart size={18} />
+                <Heart size={20} />
               </div>
               <div className="thanks-text-col">
                 <h2 className="thanks-title">

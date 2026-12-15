@@ -171,34 +171,45 @@ export default function AdminAccountsPage() {
                       </span>
                     </td>
                     <td>
-                      {acc.users && acc.users.length > 0 ? (
-                        acc.users.map((u) => (
-                          <div key={u.id} className="account-user-item">
-                            <span className="account-user-name">
-                              {u.name || u.userName}
-                              {u.role === 'admin' && (
-                                <span
-                                  style={{
-                                    marginLeft: 6,
-                                    fontSize: '0.7rem',
-                                    background: '#ede9fe',
-                                    color: '#6d28d9',
-                                    padding: '1px 5px',
-                                    borderRadius: 4
-                                  }}
-                                >
-                                  {t('dashAdmin.roles.admin')}
-                                </span>
-                              )}
-                            </span>
-                            <span className="account-user-email">
-                              {u.email || u.userName}
-                            </span>
-                          </div>
-                        ))
-                      ) : (
-                        <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>{t('dashAdmin.accounts.noUsersLinked')}</span>
-                      )}
+                      {(() => {
+                        const allUsers = acc.users || [];
+                        const owners = allUsers.filter(
+                          (u) => u.role === 'account_owner' || u.role === 'admin'
+                        );
+                        const displayedUsers =
+                          owners.length > 0 ? owners : allUsers.slice(0, 1);
+
+                        return displayedUsers.length > 0 ? (
+                          displayedUsers.map((u) => (
+                            <div key={u.id} className="account-user-item">
+                              <span className="account-user-name">
+                                {u.name || u.userName}
+                                {(u.role === 'admin' || u.role === 'account_owner') && (
+                                  <span
+                                    style={{
+                                      marginLeft: 6,
+                                      fontSize: '0.7rem',
+                                      background: u.role === 'admin' ? '#ede9fe' : '#dbeafe',
+                                      color: u.role === 'admin' ? '#6d28d9' : '#1d4ed8',
+                                      padding: '1px 5px',
+                                      borderRadius: 4
+                                    }}
+                                  >
+                                    {t(`dashAdmin.roles.${u.role}`)}
+                                  </span>
+                                )}
+                              </span>
+                              <span className="account-user-email">
+                                {u.email || u.userName}
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>
+                            {t('dashAdmin.accounts.noUsersLinked')}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td>
                       <span className="count-pill">

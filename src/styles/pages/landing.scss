@@ -324,12 +324,21 @@
 }
 
 .hero-headline {
-  font-size: 3.2rem;
-  line-height: 1.15;
+  font-size: clamp(1.95rem, 2.75vw, 2.55rem);
+  line-height: 1.18;
   color: #ffffff;
   margin-bottom: 20px;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
+}
+
+.hero-headline-line {
+  display: block;
+}
+
+.hero-headline .highlight-green {
+  color: #3fc68c;
+  position: relative;
 }
 
 .hero-headline .highlight-purple {
