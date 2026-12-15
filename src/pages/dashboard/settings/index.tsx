@@ -58,6 +58,7 @@ export default function SettingsPage() {
     fetchBilling,
     fetchPaymentMethods,
     switchPlan: switchBillingPlan,
+    verifyCheckout,
     openCustomerPortal,
     startAddCardSession,
     setDefaultPaymentMethod,
@@ -96,6 +97,7 @@ export default function SettingsPage() {
   const [twoFACode, setTwoFACode] = useState('');
   const [twoFALoading, setTwoFALoading] = useState(false);
   const [twoFAError, setTwoFAError] = useState<string | null>(null);
+  const [twoFASuccess, setTwoFASuccess] = useState(false);
   const [copiedSecret, setCopiedSecret] = useState(false);
 
   // Plan Selection State (synced with backend Stripe billing status)
@@ -126,13 +128,15 @@ export default function SettingsPage() {
     }
 
     if (checkoutParam === 'success') {
+      const sessionId = searchParams.get('session_id');
       setPlanSwitchNotice(
         isArabic
           ? 'تمت عملية الدفع عبر Stripe بنجاح! تم تحديث باقتك.'
           : 'Stripe payment succeeded! Your subscription is now active.'
       );
-      fetchBilling();
-      fetchPaymentMethods();
+      verifyCheckout(sessionId).then(() => {
+        fetchPaymentMethods();
+      });
       setSearchParams({ tab: 'plan' }, { replace: true });
     } else if (checkoutParam === 'canceled') {
       setPlanSwitchError(
@@ -154,7 +158,7 @@ export default function SettingsPage() {
       );
       setSearchParams({ tab: 'payment' }, { replace: true });
     }
-  }, [searchParams, activeTab, fetchBilling, fetchPaymentMethods, isArabic, setSearchParams]);
+  }, [searchParams, activeTab, fetchBilling, fetchPaymentMethods, verifyCheckout, isArabic, setSearchParams]);
 
   useEffect(() => {
     if (billing) {
@@ -423,13 +427,15 @@ export default function SettingsPage() {
     try {
       setTwoFALoading(true);
       setTwoFAError(null);
+      setTwoFASuccess(false);
+      setTwoFACode('');
       const res = await api.post('/auth/2fa/generate');
       const payload = res.data?.data || res.data;
       setQrCodeUrl(payload.qrCodeUrl);
       setSecretCode(payload.secret);
       setShow2FAModal(true);
     } catch (err: any) {
-      alert(err.response?.data?.message || t('dashSettings.errors.init2FAFailed'));
+      setTwoFAError(err.response?.data?.message || t('dashSettings.errors.init2FAFailed'));
     } finally {
       setTwoFALoading(false);
     }
@@ -448,14 +454,20 @@ export default function SettingsPage() {
       await api.post('/auth/2fa/verify-setup', { code: twoFACode.trim() });
       setIs2FAEnabled(true);
       updateUser({ isTwoFactorEnabled: true });
-      setShow2FAModal(false);
       setTwoFACode('');
-      alert(t('dashSettings.twoFA.enabledAlert'));
+      setTwoFASuccess(true);
     } catch (err: any) {
       setTwoFAError(err.response?.data?.message || t('dashSettings.errors.invalid2FACode'));
     } finally {
       setTwoFALoading(false);
     }
+  };
+
+  const handleClose2FAModal = () => {
+    setShow2FAModal(false);
+    setTwoFASuccess(false);
+    setTwoFAError(null);
+    setTwoFACode('');
   };
 
   // Disable 2FA
@@ -1240,116 +1252,206 @@ export default function SettingsPage() {
               </div>
             )}
 
-            <form onSubmit={handleChangePassword} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '18px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  {t('dashSettings.security.currentPasswordLabel')}
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <input
-                    type={showOldPassword ? 'text' : 'password'}
-                    value={oldPassword}
-                    onChange={(e) => setOldPassword(e.target.value)}
-                    required
-                    placeholder={t('dashSettings.security.currentPasswordPlaceholder')}
-                    style={{
-                      width: '100%',
-                      padding: '10px 38px 10px 14px',
-                      borderRadius: '12px',
-                      border: '1.5px solid #e2e8f0',
-                      background: '#fcfbfe',
-                      fontSize: '0.9rem',
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowOldPassword(!showOldPassword)}
-                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
-                  >
-                    {showOldPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
+            <form
+              onSubmit={handleChangePassword}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                gap: '28px',
+                alignItems: 'start',
+              }}
+            >
+              {/* Left Column: 3 Stacked Password Fields + Submit Button */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '7px' }}>
+                    {t('dashSettings.security.currentPasswordLabel')}
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type={showOldPassword ? 'text' : 'password'}
+                      value={oldPassword}
+                      onChange={(e) => setOldPassword(e.target.value)}
+                      required
+                      placeholder={t('dashSettings.security.currentPasswordPlaceholder')}
+                      style={{
+                        width: '100%',
+                        padding: '10px 38px 10px 14px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.9rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowOldPassword(!showOldPassword)}
+                      style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                    >
+                      {showOldPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  {t('dashSettings.security.newPasswordLabel')}
-                </label>
-                <div style={{ position: 'relative' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '7px' }}>
+                    {t('dashSettings.security.newPasswordLabel')}
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type={showNewPassword ? 'text' : 'password'}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      required
+                      placeholder={t('dashSettings.security.newPasswordPlaceholder')}
+                      style={{
+                        width: '100%',
+                        padding: '10px 38px 10px 14px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#fcfbfe',
+                        fontSize: '0.9rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                      style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                    >
+                      {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '7px' }}>
+                    {t('dashSettings.security.confirmPasswordLabel')}
+                  </label>
                   <input
                     type={showNewPassword ? 'text' : 'password'}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
                     required
-                    placeholder={t('dashSettings.security.newPasswordPlaceholder')}
+                    placeholder={t('dashSettings.security.confirmPasswordPlaceholder')}
                     style={{
                       width: '100%',
-                      padding: '10px 38px 10px 14px',
+                      padding: '10px 14px',
                       borderRadius: '12px',
                       border: '1.5px solid #e2e8f0',
                       background: '#fcfbfe',
                       fontSize: '0.9rem',
                       outline: 'none',
-                      boxSizing: 'border-box'
+                      boxSizing: 'border-box',
                     }}
                   />
+                </div>
+
+                <div style={{ paddingTop: '4px' }}>
                   <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                    type="submit"
+                    disabled={passwordLoading}
+                    style={{
+                      width: '100%',
+                      padding: '11px 22px',
+                      borderRadius: '12px',
+                      background: '#1e1b4b',
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.9rem',
+                      cursor: passwordLoading ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      boxShadow: '0 4px 12px rgba(30, 27, 75, 0.25)',
+                    }}
                   >
-                    {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    {passwordLoading && <Loader2 size={15} className="animate-spin" />}
+                    <span>{t('dashSettings.security.updatePasswordBtn')}</span>
                   </button>
                 </div>
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px' }}>
-                  {t('dashSettings.security.confirmPasswordLabel')}
-                </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  placeholder={t('dashSettings.security.confirmPasswordPlaceholder')}
-                  style={{
-                    width: '100%',
-                    padding: '10px 14px',
-                    borderRadius: '12px',
-                    border: '1.5px solid #e2e8f0',
-                    background: '#fcfbfe',
-                    fontSize: '0.9rem',
-                    outline: 'none',
-                    boxSizing: 'border-box'
-                  }}
-                />
-              </div>
+              {/* Right Column: Live Password Requirements Checklist */}
+              <div
+                style={{
+                  background: '#f8f7ff',
+                  border: '1.5px solid #ede9fe',
+                  borderRadius: '16px',
+                  padding: '20px 22px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <Shield size={16} color="#582be8" />
+                  <h3 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800, color: '#140d3a' }}>
+                    {isArabic ? 'متطلبات كلمة المرور' : 'Password Requirements'}
+                  </h3>
+                </div>
+                <p style={{ margin: '0 0 14px', fontSize: '0.8rem', color: '#64748b', lineHeight: 1.45 }}>
+                  {isArabic
+                    ? 'لأفضل حماية لحسابك، يُنصح باستيفاء المعايير التالية:'
+                    : 'Follow these guidelines to keep your caregiver account secure:'}
+                </p>
 
-              <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', paddingTop: '6px' }}>
-                <button
-                  type="submit"
-                  disabled={passwordLoading}
-                  style={{
-                    padding: '10px 22px',
-                    borderRadius: '12px',
-                    background: '#1e1b4b',
-                    color: '#ffffff',
-                    border: 'none',
-                    fontWeight: 700,
-                    fontSize: '0.88rem',
-                    cursor: passwordLoading ? 'not-allowed' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    boxShadow: '0 4px 12px rgba(30, 27, 75, 0.25)'
-                  }}
-                >
-                  {passwordLoading && <Loader2 size={15} className="animate-spin" />}
-                  <span>{t('dashSettings.security.updatePasswordBtn')}</span>
-                </button>
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {[
+                    {
+                      met: newPassword.length >= 6,
+                      label: isArabic ? '6 أحرف على الأقل (مطلوب)' : 'At least 6 characters long (required)',
+                    },
+                    {
+                      met: /[A-Z]/.test(newPassword) && /[a-z]/.test(newPassword),
+                      label: isArabic ? 'أحرف كبيرة وصغيرة (A-Z, a-z)' : 'Mix of uppercase & lowercase letters',
+                    },
+                    {
+                      met: /\d/.test(newPassword),
+                      label: isArabic ? 'رقم واحد على الأقل (0-9)' : 'At least one number (0–9)',
+                    },
+                    {
+                      met: /[!@#$%^&*(),.?":{}|<>_\-+=]/.test(newPassword),
+                      label: isArabic ? 'رمز خاص واحد على الأقل (!@#$%)' : 'At least one special character (!@#$%)',
+                    },
+                    {
+                      met: newPassword.length > 0 && newPassword === confirmPassword,
+                      label: isArabic ? 'تطابق كلمة المرور الجديدة وتأكيدها' : 'New password and confirmation match',
+                    },
+                  ].map((req, idx) => (
+                    <li
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '9px',
+                        fontSize: '0.82rem',
+                        fontWeight: req.met ? 600 : 500,
+                        color: req.met ? '#15803d' : '#475569',
+                        transition: 'color 0.15s ease',
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: '18px',
+                          height: '18px',
+                          borderRadius: '999px',
+                          background: req.met ? '#dcfce7' : '#ede9fe',
+                          color: req.met ? '#16a34a' : '#8b5cf6',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Check size={11} strokeWidth={3} />
+                      </span>
+                      <span>{req.label}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </form>
           </div>
@@ -2277,7 +2379,7 @@ export default function SettingsPage() {
 
       {/* ── 2FA QR SETUP MODAL ───────────────────────────────────────────── */}
       {show2FAModal && (
-        <div className="modal-overlay" onClick={() => setShow2FAModal(false)}>
+        <div className="modal-overlay" onClick={handleClose2FAModal}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{
             maxWidth: '440px',
             borderRadius: '24px',
@@ -2285,7 +2387,51 @@ export default function SettingsPage() {
             border: '1.5px solid #ede9fe',
             boxShadow: '0 20px 40px rgba(20, 13, 58, 0.12)'
           }}>
-            
+            {twoFASuccess ? (
+              <div style={{ textAlign: 'center', padding: '12px 4px 4px' }}>
+                <div style={{
+                  width: '64px',
+                  height: '64px',
+                  borderRadius: '20px',
+                  background: 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+                  color: '#059669',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 16px',
+                  boxShadow: '0 6px 18px rgba(5, 150, 105, 0.16)'
+                }}>
+                  <CheckCircle2 size={34} />
+                </div>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#140d3a', margin: '0 0 8px' }}>
+                  {t('dashSettings.twoFA.enabledAlert')}
+                </h2>
+                <p style={{ fontSize: '0.88rem', color: '#64748b', lineHeight: 1.5, margin: '0 0 24px' }}>
+                  {isArabic
+                    ? 'حسابك محمي الآن بالمصادقة الثنائية في كل مرة تسجّل فيها الدخول.'
+                    : 'Your account is now protected with two-factor authentication every time you sign in.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleClose2FAModal}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    borderRadius: '12px',
+                    background: 'linear-gradient(135deg, #582be8 0%, #4b22ce 100%)',
+                    border: 'none',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    fontSize: '0.92rem',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 14px rgba(88, 43, 232, 0.3)'
+                  }}
+                >
+                  {isArabic ? 'تم' : 'Done'}
+                </button>
+              </div>
+            ) : (
+              <>
             <div style={{ textAlign: 'center', marginBottom: '18px' }}>
               <div style={{
                 width: '56px',
@@ -2406,7 +2552,7 @@ export default function SettingsPage() {
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button
                   type="button"
-                  onClick={() => setShow2FAModal(false)}
+                  onClick={handleClose2FAModal}
                   style={{
                     flex: 1,
                     padding: '11px',
@@ -2446,6 +2592,8 @@ export default function SettingsPage() {
                 </button>
               </div>
             </form>
+              </>
+            )}
           </div>
         </div>
       )}

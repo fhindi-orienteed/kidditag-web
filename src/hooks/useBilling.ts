@@ -94,6 +94,25 @@ export function useBilling() {
     };
   }, [fetchBilling]);
 
+  const verifyCheckout = useCallback(async (sessionId?: string | null) => {
+    try {
+      setLoading(true);
+      const res = await api.post('/billing/verify-checkout', {
+        sessionId: sessionId || undefined,
+      });
+      const data = res.data?.data || res.data || null;
+      if (data) {
+        setBilling(data);
+      }
+      return data as BillingStatus | null;
+    } catch {
+      await fetchBilling();
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchBilling]);
+
   const cancelSubscription = useCallback(async () => {
     const res = await api.post('/billing/cancel');
     await fetchBilling();
@@ -137,6 +156,7 @@ export function useBilling() {
     fetchBilling,
     fetchPaymentMethods,
     switchPlan,
+    verifyCheckout,
     cancelSubscription,
     openCustomerPortal,
     startAddCardSession,
