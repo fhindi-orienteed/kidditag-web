@@ -1360,7 +1360,9 @@
     },
     "roles": {
       "admin": "Admin",
-      "user": "User"
+      "account_owner": "Account Owner",
+      "account_user": "Account User",
+      "user": "Account User"
     },
     "accounts": {
       "title": "Registered Accounts",

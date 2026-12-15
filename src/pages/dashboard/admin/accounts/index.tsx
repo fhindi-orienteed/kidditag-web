@@ -176,18 +176,18 @@ export default function AdminAccountsPage() {
                           <div key={u.id} className="account-user-item">
                             <span className="account-user-name">
                               {u.name || u.userName}
-                              {u.role === 'admin' && (
+                              {(u.role === 'admin' || u.role === 'account_owner') && (
                                 <span
                                   style={{
                                     marginLeft: 6,
                                     fontSize: '0.7rem',
-                                    background: '#ede9fe',
-                                    color: '#6d28d9',
+                                    background: u.role === 'admin' ? '#ede9fe' : '#dbeafe',
+                                    color: u.role === 'admin' ? '#6d28d9' : '#1d4ed8',
                                     padding: '1px 5px',
                                     borderRadius: 4
                                   }}
                                 >
-                                  {t('dashAdmin.roles.admin')}
+                                  {t(`dashAdmin.roles.${u.role}`)}
                                 </span>
                               )}
                             </span>

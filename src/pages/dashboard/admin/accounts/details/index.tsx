@@ -80,7 +80,7 @@ export default function AdminAccountDetailsPage() {
   const [newUserEmail, setNewUserEmail] = useState('');
   const [newUserPhone, setNewUserPhone] = useState('');
   const [newUserMobile, setNewUserMobile] = useState('');
-  const [newUserRole, setNewUserRole] = useState('user');
+  const [newUserRole, setNewUserRole] = useState('account_user');
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -135,7 +135,7 @@ export default function AdminAccountDetailsPage() {
       setNewUserEmail('');
       setNewUserPhone('');
       setNewUserMobile('');
-      setNewUserRole('user');
+      setNewUserRole('account_user');
       setIsModalOpen(false);
 
       // Refresh list
@@ -337,9 +337,18 @@ export default function AdminAccountDetailsPage() {
                                 borderRadius: 6,
                                 fontSize: '0.75rem',
                                 fontWeight: 600,
-                                background: u.role === 'admin' ? '#ede9fe' : '#f1f5f9',
-                                color: u.role === 'admin' ? '#6d28d9' : '#475569',
-                                textTransform: 'capitalize'
+                                background:
+                                  u.role === 'admin'
+                                    ? '#ede9fe'
+                                    : u.role === 'account_owner'
+                                    ? '#dbeafe'
+                                    : '#f1f5f9',
+                                color:
+                                  u.role === 'admin'
+                                    ? '#6d28d9'
+                                    : u.role === 'account_owner'
+                                    ? '#1d4ed8'
+                                    : '#475569',
                               }}
                             >
                               {u.role === 'admin' && <Shield size={11} style={{ marginRight: 4 }} />}
@@ -508,7 +517,8 @@ export default function AdminAccountDetailsPage() {
                     value={newUserRole}
                     onChange={(e) => setNewUserRole(e.target.value)}
                   >
-                    <option value="user">{t('dashAdmin.details.roleUserOption')}</option>
+                    <option value="account_user">{t('dashAdmin.roles.account_user')}</option>
+                    <option value="account_owner">{t('dashAdmin.roles.account_owner')}</option>
                     <option value="admin">{t('dashAdmin.roles.admin')}</option>
                   </select>
                 </div>
