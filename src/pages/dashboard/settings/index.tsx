@@ -58,6 +58,7 @@ export default function SettingsPage() {
     fetchBilling,
     fetchPaymentMethods,
     switchPlan: switchBillingPlan,
+    verifyCheckout,
     openCustomerPortal,
     startAddCardSession,
     setDefaultPaymentMethod,
@@ -126,13 +127,15 @@ export default function SettingsPage() {
     }
 
     if (checkoutParam === 'success') {
+      const sessionId = searchParams.get('session_id');
       setPlanSwitchNotice(
         isArabic
           ? 'تمت عملية الدفع عبر Stripe بنجاح! تم تحديث باقتك.'
           : 'Stripe payment succeeded! Your subscription is now active.'
       );
-      fetchBilling();
-      fetchPaymentMethods();
+      verifyCheckout(sessionId).then(() => {
+        fetchPaymentMethods();
+      });
       setSearchParams({ tab: 'plan' }, { replace: true });
     } else if (checkoutParam === 'canceled') {
       setPlanSwitchError(
@@ -154,7 +157,7 @@ export default function SettingsPage() {
       );
       setSearchParams({ tab: 'payment' }, { replace: true });
     }
-  }, [searchParams, activeTab, fetchBilling, fetchPaymentMethods, isArabic, setSearchParams]);
+  }, [searchParams, activeTab, fetchBilling, fetchPaymentMethods, verifyCheckout, isArabic, setSearchParams]);
 
   useEffect(() => {
     if (billing) {
