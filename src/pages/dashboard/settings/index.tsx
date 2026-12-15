@@ -37,10 +37,11 @@ import { useTags } from '../../../hooks/useTags';
 import { useContacts } from '../../../hooks/useContacts';
 import { useBilling } from '../../../hooks/useBilling';
 import api from '../../../services/api';
+import AccountUsersTab from './AccountUsersTab';
 
-type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'plan' | 'payment';
+type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'users' | 'plan' | 'payment';
 
-const VALID_SETTINGS_TABS: SettingsTab[] = ['profile', 'security', 'alerts', 'privacy', 'plan', 'payment'];
+const VALID_SETTINGS_TABS: SettingsTab[] = ['profile', 'security', 'alerts', 'privacy', 'users', 'plan', 'payment'];
 
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
@@ -515,6 +516,9 @@ export default function SettingsPage() {
     setTimeout(() => setCopiedSecret(false), 2500);
   };
 
+  const canManageUsers =
+    user?.role === 'admin' || user?.role === 'account_owner' || user?.role === 'user';
+
   const settingsTabs: Array<{
     id: SettingsTab;
     label: string;
@@ -551,6 +555,18 @@ export default function SettingsPage() {
         : 'Configure phone masking and privacy controls shown when a tag is scanned.',
       icon: Lock,
     },
+    ...(canManageUsers
+      ? [
+          {
+            id: 'users' as SettingsTab,
+            label: isArabic ? 'المستخدمون والصلاحيات' : 'Users & Access',
+            subtitle: isArabic
+              ? 'إضافة وإدارة مستخدمي الحساب وصلاحيات الوصول الخاصة بهم.'
+              : 'Invite and manage users in your account and control their access roles.',
+            icon: Users,
+          },
+        ]
+      : []),
     {
       id: 'plan',
       label: t('dashSettings.tabs.plan'),
@@ -2253,6 +2269,9 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+
+      {/* ── TAB: USERS & ACCESS (Account Owner / Admin) ──────────────────── */}
+      {activeTab === 'users' && canManageUsers && <AccountUsersTab />}
         </div>
       </div>
 
