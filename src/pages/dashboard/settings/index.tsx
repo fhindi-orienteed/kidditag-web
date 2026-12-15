@@ -97,6 +97,7 @@ export default function SettingsPage() {
   const [twoFACode, setTwoFACode] = useState('');
   const [twoFALoading, setTwoFALoading] = useState(false);
   const [twoFAError, setTwoFAError] = useState<string | null>(null);
+  const [twoFASuccess, setTwoFASuccess] = useState(false);
   const [copiedSecret, setCopiedSecret] = useState(false);
 
   // Plan Selection State (synced with backend Stripe billing status)
@@ -426,13 +427,15 @@ export default function SettingsPage() {
     try {
       setTwoFALoading(true);
       setTwoFAError(null);
+      setTwoFASuccess(false);
+      setTwoFACode('');
       const res = await api.post('/auth/2fa/generate');
       const payload = res.data?.data || res.data;
       setQrCodeUrl(payload.qrCodeUrl);
       setSecretCode(payload.secret);
       setShow2FAModal(true);
     } catch (err: any) {
-      alert(err.response?.data?.message || t('dashSettings.errors.init2FAFailed'));
+      setTwoFAError(err.response?.data?.message || t('dashSettings.errors.init2FAFailed'));
     } finally {
       setTwoFALoading(false);
     }
@@ -451,14 +454,20 @@ export default function SettingsPage() {
       await api.post('/auth/2fa/verify-setup', { code: twoFACode.trim() });
       setIs2FAEnabled(true);
       updateUser({ isTwoFactorEnabled: true });
-      setShow2FAModal(false);
       setTwoFACode('');
-      alert(t('dashSettings.twoFA.enabledAlert'));
+      setTwoFASuccess(true);
     } catch (err: any) {
       setTwoFAError(err.response?.data?.message || t('dashSettings.errors.invalid2FACode'));
     } finally {
       setTwoFALoading(false);
     }
+  };
+
+  const handleClose2FAModal = () => {
+    setShow2FAModal(false);
+    setTwoFASuccess(false);
+    setTwoFAError(null);
+    setTwoFACode('');
   };
 
   // Disable 2FA
@@ -2280,7 +2289,7 @@ export default function SettingsPage() {
 
       {/* ── 2FA QR SETUP MODAL ───────────────────────────────────────────── */}
       {show2FAModal && (
-        <div className="modal-overlay" onClick={() => setShow2FAModal(false)}>
+        <div className="modal-overlay" onClick={handleClose2FAModal}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{
             maxWidth: '440px',
             borderRadius: '24px',
@@ -2288,7 +2297,51 @@ export default function SettingsPage() {
             border: '1.5px solid #ede9fe',
             boxShadow: '0 20px 40px rgba(20, 13, 58, 0.12)'
           }}>
-            
+            {twoFASuccess ? (
+              <div style={{ textAlign: 'center', padding: '12px 4px 4px' }}>
+                <div style={{
+                  width: '64px',
+                  height: '64px',
+                  borderRadius: '20px',
+                  background: 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+                  color: '#059669',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 16px',
+                  boxShadow: '0 6px 18px rgba(5, 150, 105, 0.16)'
+                }}>
+                  <CheckCircle2 size={34} />
+                </div>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#140d3a', margin: '0 0 8px' }}>
+                  {t('dashSettings.twoFA.enabledAlert')}
+                </h2>
+                <p style={{ fontSize: '0.88rem', color: '#64748b', lineHeight: 1.5, margin: '0 0 24px' }}>
+                  {isArabic
+                    ? 'حسابك محمي الآن بالمصادقة الثنائية في كل مرة تسجّل فيها الدخول.'
+                    : 'Your account is now protected with two-factor authentication every time you sign in.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleClose2FAModal}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    borderRadius: '12px',
+                    background: 'linear-gradient(135deg, #582be8 0%, #4b22ce 100%)',
+                    border: 'none',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    fontSize: '0.92rem',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 14px rgba(88, 43, 232, 0.3)'
+                  }}
+                >
+                  {isArabic ? 'تم' : 'Done'}
+                </button>
+              </div>
+            ) : (
+              <>
             <div style={{ textAlign: 'center', marginBottom: '18px' }}>
               <div style={{
                 width: '56px',
@@ -2409,7 +2462,7 @@ export default function SettingsPage() {
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button
                   type="button"
-                  onClick={() => setShow2FAModal(false)}
+                  onClick={handleClose2FAModal}
                   style={{
                     flex: 1,
                     padding: '11px',
@@ -2449,6 +2502,8 @@ export default function SettingsPage() {
                 </button>
               </div>
             </form>
+              </>
+            )}
           </div>
         </div>
       )}
