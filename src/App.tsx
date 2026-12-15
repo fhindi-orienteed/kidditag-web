@@ -14,6 +14,7 @@ import AuthLayout from "./layout/AuthLayout";
 import LoginPage from "./pages/auth/login";
 import RegisterPage from "./pages/auth/register";
 import VerifyEmailPage from "./pages/auth/verify-email";
+import ActivateAccountPage from "./pages/auth/activate-account";
 import ForgotPasswordPage from "./pages/auth/forgot-password";
 import ResetPasswordPage from "./pages/auth/reset-password";
 import DashboardLayout from "./layout/DashboardLayout";
@@ -101,6 +102,7 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
+        <Route path="activate-account" element={<ActivateAccountPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
       </Route>
@@ -110,6 +112,7 @@ export default function App() {
       <Route path={`${prefix}/register`} element={<Navigate to={`${prefix}/auth/register`} replace />} />
       <Route element={<AuthLayout onOpenActivation={handleOpenActivation} />}>
         <Route path={`${prefix}/verify-email`} element={<VerifyEmailPage />} />
+        <Route path={`${prefix}/activate-account`} element={<ActivateAccountPage />} />
       </Route>
 
       {/* Parent Dashboard with Common DashboardLayout */}

@@ -16,7 +16,8 @@ import {
   UserX,
   Users,
   X,
-  AlertCircle
+  AlertCircle,
+  Mail
 } from 'lucide-react';
 import api from '../../../../../services/api';
 import '@styles/pages/account-details.scss';
@@ -24,8 +25,12 @@ import '@styles/pages/account-details.scss';
 interface UserItem {
   id: number;
   name: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
   userName: string;
   email: string | null;
+  phoneNumber?: string | null;
+  mobileNumber?: string | null;
   role: string;
   status: string;
   isVerified: boolean;
@@ -70,9 +75,11 @@ export default function AdminAccountDetailsPage() {
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newUserName, setNewUserName] = useState('');
+  const [newUserFirstName, setNewUserFirstName] = useState('');
+  const [newUserLastName, setNewUserLastName] = useState('');
   const [newUserEmail, setNewUserEmail] = useState('');
-  const [newUserPassword, setNewUserPassword] = useState('');
+  const [newUserPhone, setNewUserPhone] = useState('');
+  const [newUserMobile, setNewUserMobile] = useState('');
   const [newUserRole, setNewUserRole] = useState('user');
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -100,6 +107,10 @@ export default function AdminAccountDetailsPage() {
   // Handle Add New User
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!newUserFirstName.trim() || !newUserLastName.trim()) {
+      setFormError(t('dashAdmin.details.errNameRequired'));
+      return;
+    }
     if (!newUserEmail.trim()) {
       setFormError(t('dashAdmin.details.errEmailRequired'));
       return;
@@ -110,16 +121,20 @@ export default function AdminAccountDetailsPage() {
       setFormError(null);
 
       await api.post(`/admin/accounts/${id}/users`, {
-        name: newUserName.trim() || undefined,
+        firstName: newUserFirstName.trim(),
+        lastName: newUserLastName.trim(),
         email: newUserEmail.trim(),
-        password: newUserPassword.trim() || undefined,
+        phoneNumber: newUserPhone.trim() || undefined,
+        mobileNumber: newUserMobile.trim() || undefined,
         role: newUserRole,
       });
 
       // Reset and close
-      setNewUserName('');
+      setNewUserFirstName('');
+      setNewUserLastName('');
       setNewUserEmail('');
-      setNewUserPassword('');
+      setNewUserPhone('');
+      setNewUserMobile('');
       setNewUserRole('user');
       setIsModalOpen(false);
 
@@ -332,9 +347,23 @@ export default function AdminAccountDetailsPage() {
                             </span>
                           </td>
                           <td>
-                            <span className={`user-status-pill ${isDisabled ? 'disabled' : 'active'}`}>
-                              {isDisabled ? <UserX size={12} /> : <UserCheck size={12} />}
-                              {isDisabled ? t('dashAdmin.status.disabled') : t('dashAdmin.status.active')}
+                            <span
+                              className={`user-status-pill ${
+                                isDisabled ? 'disabled' : u.status === 'pending' ? 'pending' : 'active'
+                              }`}
+                            >
+                              {isDisabled ? (
+                                <UserX size={12} />
+                              ) : u.status === 'pending' ? (
+                                <Clock size={12} />
+                              ) : (
+                                <UserCheck size={12} />
+                              )}
+                              {isDisabled
+                                ? t('dashAdmin.status.disabled')
+                                : u.status === 'pending'
+                                ? t('dashAdmin.status.pending')
+                                : t('dashAdmin.status.active')}
                             </span>
                           </td>
                           <td>
@@ -410,15 +439,30 @@ export default function AdminAccountDetailsPage() {
                   </div>
                 )}
 
-                <div className="modal-field">
-                  <label>{t('dashAdmin.details.fullNameLabel')}</label>
-                  <input
-                    type="text"
-                    className="modal-input"
-                    placeholder={t('dashAdmin.details.fullNamePlaceholder')}
-                    value={newUserName}
-                    onChange={(e) => setNewUserName(e.target.value)}
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div className="modal-field">
+                    <label>{t('dashAdmin.details.firstNameLabel')}</label>
+                    <input
+                      type="text"
+                      className="modal-input"
+                      placeholder={t('dashAdmin.details.firstNamePlaceholder')}
+                      required
+                      value={newUserFirstName}
+                      onChange={(e) => setNewUserFirstName(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="modal-field">
+                    <label>{t('dashAdmin.details.lastNameLabel')}</label>
+                    <input
+                      type="text"
+                      className="modal-input"
+                      placeholder={t('dashAdmin.details.lastNamePlaceholder')}
+                      required
+                      value={newUserLastName}
+                      onChange={(e) => setNewUserLastName(e.target.value)}
+                    />
+                  </div>
                 </div>
 
                 <div className="modal-field">
@@ -433,15 +477,28 @@ export default function AdminAccountDetailsPage() {
                   />
                 </div>
 
-                <div className="modal-field">
-                  <label>{t('dashAdmin.details.passwordLabel')}</label>
-                  <input
-                    type="password"
-                    className="modal-input"
-                    placeholder={t('dashAdmin.details.passwordPlaceholder')}
-                    value={newUserPassword}
-                    onChange={(e) => setNewUserPassword(e.target.value)}
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div className="modal-field">
+                    <label>{t('dashAdmin.details.phoneLabel')}</label>
+                    <input
+                      type="tel"
+                      className="modal-input"
+                      placeholder={t('dashAdmin.details.phonePlaceholder')}
+                      value={newUserPhone}
+                      onChange={(e) => setNewUserPhone(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="modal-field">
+                    <label>{t('dashAdmin.details.mobileLabel')}</label>
+                    <input
+                      type="tel"
+                      className="modal-input"
+                      placeholder={t('dashAdmin.details.mobilePlaceholder')}
+                      value={newUserMobile}
+                      onChange={(e) => setNewUserMobile(e.target.value)}
+                    />
+                  </div>
                 </div>
 
                 <div className="modal-field">
@@ -454,6 +511,24 @@ export default function AdminAccountDetailsPage() {
                     <option value="user">{t('dashAdmin.details.roleUserOption')}</option>
                     <option value="admin">{t('dashAdmin.roles.admin')}</option>
                   </select>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 10,
+                    background: '#f5f3ff',
+                    border: '1px solid #ddd6fe',
+                    borderRadius: 10,
+                    padding: '10px 12px',
+                    fontSize: '0.82rem',
+                    color: '#4c1d95',
+                    lineHeight: 1.45,
+                  }}
+                >
+                  <Mail size={16} style={{ flexShrink: 0, marginTop: 2, color: '#6366f1' }} />
+                  <span>{t('dashAdmin.details.activationEmailHint')}</span>
                 </div>
               </div>
 
