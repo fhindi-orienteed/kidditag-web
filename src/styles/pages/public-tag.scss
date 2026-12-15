@@ -128,22 +128,22 @@
   border-radius: 18px;
   padding: 15px 16px;
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 12px;
   box-shadow: 0 10px 24px rgba(22, 12, 69, 0.18);
 }
 
 .thanks-heart-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
+  min-width: 42px;
+  aspect-ratio: 1;
+  align-self: stretch;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.1);
   color: #d8c4ff;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-top: 1px;
 }
 
 .thanks-text-col {

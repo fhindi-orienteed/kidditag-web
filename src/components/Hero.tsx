@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import heroVisualImg from '../assets/hero-visual.png';
+import { getLanguageOption } from '../utils/i18nRouting';
 
 interface HeroProps {
   onOpenActivation?: (code?: string) => void;
@@ -15,13 +16,17 @@ interface HeroProps {
 
 export default function Hero(_props: HeroProps) {
   const [emailInput, setEmailInput] = useState('');
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const activeLang = getLanguageOption(i18n.resolvedLanguage || i18n.language).code;
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmed = emailInput.trim();
-    navigate('/auth/register', trimmed ? { state: { email: trimmed } } : undefined);
+    const registerUrl = trimmed
+      ? `/${activeLang}/auth/register?email=${encodeURIComponent(trimmed)}`
+      : `/${activeLang}/auth/register`;
+    navigate(registerUrl, trimmed ? { state: { email: trimmed } } : undefined);
   };
 
   return (
@@ -44,8 +49,8 @@ export default function Hero(_props: HeroProps) {
             </div>
 
             <h1 className="hero-headline">
-              {t('hero.headline1')}{' '}
-              <span className="highlight-purple">{t('hero.headline2')}</span>
+              <span className="hero-headline-line">{t('hero.headline1')}</span>
+              <span className="hero-headline-line highlight-green">{t('hero.headline2')}</span>
             </h1>
 
             <p className="hero-subtitle">{t('hero.subtitle')}</p>

@@ -1225,7 +1225,7 @@
     "verifiedSafeTag": "Verified KiddieTag Shield",
     "verifiedShort": "Verified",
     "thankYouTitle": "Thank you for helping {{name}}.",
-    "thankYouBody": "Please stay with them and tap a button below. Their parents get an alert right away.",
+    "thankYouBody": "Stay with them & tap below to alert their parents.",
     "yearsOldFull": "{{age}} years old",
     "callChildParent": "Call {{name}}'s parent",
     "sendMyLocationShort": "Send my location",
