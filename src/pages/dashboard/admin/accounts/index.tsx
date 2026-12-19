@@ -41,7 +41,6 @@ export default function AdminAccountsPage() {
           <h1>
             <Building2 size={26} color="#6366f1" />
             {t('dashAdmin.accounts.title')}
-            <span className="admin-title-badge">{t('dashAdmin.accounts.adminBadge')}</span>
           </h1>
           <p className="admin-subtitle">
             {t('dashAdmin.accounts.subtitle')}

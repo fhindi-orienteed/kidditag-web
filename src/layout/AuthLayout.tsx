@@ -1,5 +1,4 @@
 import { Outlet, Link, Navigate, useLocation } from "react-router-dom";
-import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import LoginPageDetails from "../pages/auth/details";
 import type { AuthContextType } from "../pages/auth/context";
@@ -55,13 +54,6 @@ export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
 
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <LanguageToggle />
-                  <div
-                    className="section-pill purple"
-                    style={{ marginBottom: 0 }}
-                  >
-                    <Sparkles size={13} />
-                    <span>{t("auth.portalBadge")}</span>
-                  </div>
                 </div>
               </div>
 

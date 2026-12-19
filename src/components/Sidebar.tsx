@@ -1,5 +1,6 @@
 import {
   Building2,
+  CreditCard,
   ExternalLink,
   Info,
   LayoutDashboard,
@@ -20,6 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import { useChildren } from '../hooks/useChildren';
 import { useTags } from '../hooks/useTags';
 import { useContacts } from '../hooks/useContacts';
+import { useBilling } from '../hooks/useBilling';
 import { getAppBaseUrl } from '../utils/tagUrl';
 import { buildLocalizedPath, getLanguageOption } from '../utils/i18nRouting';
 
@@ -31,7 +33,17 @@ export default function Sidebar() {
   const { children } = useChildren();
   const { tags } = useTags();
   const { contacts } = useContacts();
+  const { billing } = useBilling();
   const { t, i18n } = useTranslation();
+
+  const activePlanKey = billing?.plan || 'free';
+  const activeSubStatusKey = billing?.subscriptionStatus || 'active';
+  const planLabel = t(`dashboard.planNames.${activePlanKey}`, {
+    defaultValue: t('dashboard.planNames.free'),
+  });
+  const planStatusLabel = t(`dashboard.planStatuses.${activeSubStatusKey}`, {
+    defaultValue: t('dashboard.planStatuses.active'),
+  });
   const currentLang = getLanguageOption(i18n.language).code;
   const appBaseUrl = getAppBaseUrl();
   const privacyUrl = `${appBaseUrl}${buildLocalizedPath('/privacy', currentLang)}`;
@@ -55,7 +67,8 @@ export default function Sidebar() {
 
   const adminNavItems = user?.role === 'admin'
     ? [
-        { id: 'admin-accounts', path: '/dashboard/admin/accounts', label: t('dashboard.nav.allAccounts'), icon: Building2, badge: t('dashboard.nav.adminBadge') }
+        { id: 'admin-accounts', path: '/dashboard/admin/accounts', label: t('dashboard.nav.allAccounts'), icon: Building2, badge: t('dashboard.nav.adminBadge') },
+        { id: 'admin-subscriptions', path: '/dashboard/admin/subscriptions', label: t('dashboard.nav.subscriptions'), icon: CreditCard, badge: t('dashboard.nav.adminBadge') }
       ]
     : [];
 
@@ -125,7 +138,9 @@ export default function Sidebar() {
           <div className="dash-user-avatar">{initials}</div>
           <div className="dash-user-info">
             <div className="dash-user-name">{displayName}</div>
-            <div className="dash-user-plan">{t('dashboard.planStatus')}</div>
+            <div className="dash-user-plan">
+              {planLabel} • {planStatusLabel}
+            </div>
           </div>
         </div>
       </div>
@@ -141,20 +156,6 @@ export default function Sidebar() {
             <hr className="dash-nav-divider" />
           </>
         )}
-
-        <button
-          className="dash-nav-btn dash-nav-btn-danger"
-          onClick={() => {
-            logout();
-            setMobileSidebarOpen(false);
-            navigate('/auth/login');
-          }}
-        >
-          <div className="dash-nav-btn-left">
-            <LogOut size={19} className="dash-nav-icon" />
-            <span className="dash-nav-label">{t('dashboard.signOut')}</span>
-          </div>
-        </button>
 
         <a
           href={privacyUrl}
@@ -183,6 +184,20 @@ export default function Sidebar() {
           </div>
           <ExternalLink size={14} className="dash-nav-external-icon" />
         </a>
+
+        <button
+          className="dash-nav-btn dash-nav-btn-danger"
+          onClick={() => {
+            logout();
+            setMobileSidebarOpen(false);
+            navigate('/auth/login');
+          }}
+        >
+          <div className="dash-nav-btn-left">
+            <LogOut size={19} className="dash-nav-icon" />
+            <span className="dash-nav-label">{t('dashboard.signOut')}</span>
+          </div>
+        </button>
       </nav>
     </aside>
   );

@@ -54,7 +54,11 @@ api.interceptors.response.use(
     }
 
     const message = error.response?.data?.message || error.message || 'Network request failed';
-    return Promise.reject(new Error(message));
+    const enrichedError: any = new Error(message);
+    enrichedError.status = status;
+    enrichedError.code = error.response?.data?.code;
+    enrichedError.response = error.response;
+    return Promise.reject(enrichedError);
   }
 );
 

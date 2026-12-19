@@ -326,6 +326,7 @@
       "medical": "الحالات الطبية والحساسية",
       "settings": "الإعدادات",
       "allAccounts": "جميع الحسابات",
+      "subscriptions": "الاشتراكات",
       "liveBadge": "مباشر",
       "adminBadge": "مشرف"
     },
@@ -339,7 +340,18 @@
       "settings": "إعدادات الأمان والخصوصية"
     },
     "activateNewTag": "تفعيل بطاقة جديدة ⚡",
-    "planStatus": "رعاية العائلة • نشط",
+    "planStatus": "الباقة المجانية • نشط",
+    "planNames": {
+      "free": "الباقة المجانية",
+      "family": "باقة العائلة",
+      "advance": "الباقة المتقدمة"
+    },
+    "planStatuses": {
+      "active": "نشط",
+      "trialing": "تجريبي",
+      "past_due": "متأخر الدفع",
+      "canceled": "ملغي"
+    },
     "backToSite": "العودة للموقع",
     "signOut": "تسجيل الخروج",
     "searchPlaceholder": "ابحث عن بطاقة أو جهة اتصال...",
@@ -507,6 +519,9 @@
       "subtitle": "انضم إلى آلاف الآباء ومقدمي الرعاية الذين يحمون أطفالهم مع KiddieTag.",
       "errPasswordMismatch": "كلمتا المرور غير متطابقتين.",
       "errPasswordLength": "يجب ألا تقل كلمة المرور عن 6 أحرف.",
+      "emailExistsInline": "يوجد حساب مرتبط بالبريد {{email}} بالفعل. <signin>سجّل الدخول</signin> بدلاً من ذلك أو <reset>أعد تعيين كلمة المرور</reset> إذا نسيتها.",
+      "emailPendingInline": "يوجد حساب مرتبط بالبريد {{email}} ولكن لم يتم تفعيله بعد. راجع بريدك أو <resend>أعد إرسال رابط التفعيل</resend>.",
+      "resendSuccess": "تم إرسال رابط التفعيل بنجاح! يرجى مراجعة بريدك.",
       "successMsg": "تم إنشاء الحساب بنجاح! يرجى التحقق من بريدك الإلكتروني لتفعيل الحساب.",
       "errFailed": "فشل إنشاء الحساب. يرجى المحاولة مرة أخرى.",
       "checkInboxTitle": "تحقق من صندوق الوارد!",
@@ -514,6 +529,10 @@
       "goToLogin": "الانتقال لتسجيل الدخول",
       "nameLabel": "الاسم الكامل",
       "namePlaceholder": "مثال: سارة أحمد",
+      "firstNameLabel": "الاسم الأول",
+      "firstNamePlaceholder": "مثال: سارة",
+      "lastNameLabel": "اسم العائلة",
+      "lastNamePlaceholder": "مثال: أحمد",
       "emailLabel": "البريد الإلكتروني",
       "emailPlaceholder": "name@example.com",
       "passwordLabel": "كلمة المرور",
@@ -1408,11 +1427,11 @@
       "assignedTagsLabel": "البطاقات المرتبطة",
       "createdAtLabel": "تاريخ الإنشاء",
       "tenantStatusLabel": "حالة الحساب",
-      "usersSectionTitle": "مقدمو الرعاية والمستخدمون بالحساب",
+      "usersSectionTitle": "المستخدمون",
       "addNewUserBtn": "إضافة مستخدم جديد",
       "headers": {
         "userId": "رقم المستخدم",
-        "caregiverName": "اسم مقدم الرعاية",
+        "caregiverName": "الاسم",
         "email": "البريد الإلكتروني",
         "role": "الصلاحية",
         "accountStatus": "حالة الحساب",
@@ -1442,6 +1461,73 @@
       "cancel": "إلغاء",
       "adding": "جارٍ الإضافة...",
       "createUserBtn": "إنشاء المستخدم"
+    },
+    "subscriptions": {
+      "title": "إدارة الاشتراكات",
+      "adminBadge": "بوابة الإدارة",
+      "subtitle": "إدارة خطط الاشتراك وحالات الفوترة ومزامنة Stripe لجميع الحسابات المسجلة.",
+      "refresh": "تحديث",
+      "stats": {
+        "totalAccounts": "إجمالي الحسابات",
+        "paidPlans": "مدفوعة ({{family}} عائلة · {{advance}} متقدم)",
+        "freePlan": "الباقة المجانية",
+        "pastDueCanceling": "متأخر / قيد الإلغاء"
+      },
+      "filters": {
+        "searchPlaceholder": "ابحث باسم الحساب، البريد الإلكتروني، أو معرف Stripe...",
+        "allPlans": "كل الباقات",
+        "allStatuses": "كل الحالات",
+        "showingCount": "عرض {{filtered}} من {{total}}"
+      },
+      "plans": {
+        "free": "مجاني",
+        "family": "العائلة",
+        "advance": "المتقدم"
+      },
+      "cycles": {
+        "monthly": "شهري",
+        "yearly": "سنوي"
+      },
+      "statuses": {
+        "active": "نشط",
+        "trialing": "تجريبي",
+        "past_due": "متأخر الدفع",
+        "canceled": "ملغي",
+        "cancelsAtPeriodEnd": "يُلغى بنهاية الفترة"
+      },
+      "headers": {
+        "account": "الحساب",
+        "plan": "الباقة",
+        "billingCycle": "دورة الفوترة",
+        "status": "الحالة",
+        "periodEnd": "تاريخ التجديد",
+        "stripe": "Stripe",
+        "actions": "الإجراءات"
+      },
+      "stripeLinked": "مرتبط",
+      "stripeManual": "يدوي",
+      "editTitle": "تعديل الاشتراك",
+      "syncTitle": "مزامنة من Stripe",
+      "accountBtn": "الحساب",
+      "unnamedAccount": "حساب بدون اسم",
+      "loading": "جارٍ تحميل الاشتراكات...",
+      "empty": "لا توجد اشتراكات مطابقة.",
+      "errLoad": "فشل تحميل بيانات الاشتراكات.",
+      "errUpdate": "فشل تحديث الاشتراك.",
+      "errSync": "فشلت المزامنة مع Stripe.",
+      "updatedNotice": "تم تحديث اشتراك الحساب #{{id}} بنجاح.",
+      "syncedNotice": "تمت مزامنة اشتراك الحساب #{{id}} من Stripe.",
+      "modal": {
+        "title": "تعديل اشتراك الحساب",
+        "planLabel": "الباقة",
+        "billingCycleLabel": "دورة الفوترة",
+        "statusLabel": "حالة الاشتراك",
+        "periodEndLabel": "تاريخ انتهاء الفترة",
+        "cancelAtPeriodEnd": "إلغاء الاشتراك في نهاية الفترة الحالية",
+        "cancel": "إلغاء",
+        "saving": "جارٍ الحفظ...",
+        "saveChanges": "حفظ التغييرات"
+      }
     }
   }
 }

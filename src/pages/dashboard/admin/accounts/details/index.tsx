@@ -323,7 +323,7 @@ export default function AdminAccountDetailsPage() {
                             <span className="account-id-badge">#{u.id}</span>
                           </td>
                           <td className="account-name-cell">
-                            {u.name || u.userName}
+                            {[u.firstName, u.lastName].filter(Boolean).join(' ').trim() || u.name || u.userName}
                           </td>
                           <td style={{ color: '#475569' }}>
                             {u.email || u.userName}
