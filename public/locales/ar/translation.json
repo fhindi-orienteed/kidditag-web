@@ -1516,7 +1516,17 @@
       "unassigned": "غير مرتبط",
       "tagActive": "نشطة",
       "tagInactive": "غير نشطة",
-      "neverScanned": "لم تُمسح بعد"
+      "neverScanned": "لم تُمسح بعد",
+      "subscriptionHistoryTitle": "سجل الاشتراكات",
+      "currentLabel": "الحالي",
+      "historyHeaders": {
+        "plan": "الباقة",
+        "cycle": "دورة الفوترة",
+        "status": "الحالة",
+        "started": "تاريخ البدء",
+        "ended": "تاريخ الانتهاء",
+        "reason": "سبب التغيير"
+      }
     },
     "subscriptions": {
       "title": "إدارة الاشتراكات",
@@ -1549,6 +1559,7 @@
         "trialing": "تجريبي",
         "past_due": "متأخر الدفع",
         "canceled": "ملغي",
+        "superseded": "مستبدل",
         "cancelsAtPeriodEnd": "يُلغى بنهاية الفترة"
       },
       "headers": {

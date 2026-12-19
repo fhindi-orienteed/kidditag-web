@@ -1515,7 +1515,17 @@
       "unassigned": "Unassigned",
       "tagActive": "Active",
       "tagInactive": "Inactive",
-      "neverScanned": "Never"
+      "neverScanned": "Never",
+      "subscriptionHistoryTitle": "Subscription History",
+      "currentLabel": "Current",
+      "historyHeaders": {
+        "plan": "Plan",
+        "cycle": "Billing Cycle",
+        "status": "Status",
+        "started": "Started",
+        "ended": "Ended",
+        "reason": "Change Reason"
+      }
     },
     "subscriptions": {
       "title": "Subscriptions",
@@ -1548,6 +1558,7 @@
         "trialing": "Trialing",
         "past_due": "Past Due",
         "canceled": "Canceled",
+        "superseded": "Superseded",
         "cancelsAtPeriodEnd": "Cancels at period end"
       },
       "headers": {

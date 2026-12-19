@@ -90,6 +90,18 @@ interface TagItem {
   };
 }
 
+interface SubscriptionHistoryItem {
+  id: number;
+  plan: PlanId;
+  billingCycle: BillingCycle;
+  status: string;
+  isCurrent: boolean;
+  startedAt: string;
+  endedAt?: string | null;
+  currentPeriodEnd?: string | null;
+  changeReason?: string | null;
+}
+
 interface AccountDetails {
   id: number;
   name: string | null;
@@ -101,6 +113,7 @@ interface AccountDetails {
   stripeSubscriptionId?: string | null;
   currentPeriodEnd?: string | null;
   cancelAtPeriodEnd?: boolean;
+  subscriptionHistory?: SubscriptionHistoryItem[];
   createdAt: string;
   updatedAt: string;
   users: UserItem[];
@@ -728,6 +741,73 @@ export default function AdminAccountDetailsPage() {
               {renderUsageRow(t('dashAdmin.details.usageContacts'), contactsCount, planLimits.contacts)}
             </div>
           </div>
+
+          {/* Subscription History Table */}
+          {account.subscriptionHistory && account.subscriptionHistory.length > 0 && (
+            <div className="admin-table-card" style={{ marginBottom: 28 }}>
+              <div style={{ padding: '14px 20px', borderBottom: '1px solid #f1f5f9', fontWeight: 700, fontSize: '0.9rem', color: '#0f172a' }}>
+                {t('dashAdmin.details.subscriptionHistoryTitle')}
+              </div>
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>{t('dashAdmin.details.historyHeaders.plan')}</th>
+                      <th>{t('dashAdmin.details.historyHeaders.cycle')}</th>
+                      <th>{t('dashAdmin.details.historyHeaders.status')}</th>
+                      <th>{t('dashAdmin.details.historyHeaders.started')}</th>
+                      <th>{t('dashAdmin.details.historyHeaders.ended')}</th>
+                      <th>{t('dashAdmin.details.historyHeaders.reason')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {account.subscriptionHistory.map((h) => {
+                      const hp = (h.plan || 'free') as PlanId;
+                      return (
+                        <tr key={h.id} style={{ opacity: h.isCurrent ? 1 : 0.72 }}>
+                          <td>
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 5,
+                                padding: '3px 9px',
+                                borderRadius: 999,
+                                fontSize: '0.75rem',
+                                fontWeight: 700,
+                                background: planBadgeColors[hp]?.bg || '#f1f5f9',
+                                color: planBadgeColors[hp]?.color || '#475569',
+                              }}
+                            >
+                              {t(`dashAdmin.subscriptions.plans.${hp}`, { defaultValue: hp })}
+                              {h.isCurrent && ` (${t('dashAdmin.details.currentLabel')})`}
+                            </span>
+                          </td>
+                          <td style={{ color: '#475569', fontSize: '0.84rem' }}>
+                            {hp === 'free'
+                              ? '—'
+                              : t(`dashAdmin.subscriptions.cycles.${h.billingCycle}`, {
+                                  defaultValue: h.billingCycle,
+                                })}
+                          </td>
+                          <td>
+                            <span className={`status-badge ${h.status?.toLowerCase()}`}>
+                              {t(`dashAdmin.subscriptions.statuses.${h.status}`, { defaultValue: h.status })}
+                            </span>
+                          </td>
+                          <td style={{ color: '#64748b', fontSize: '0.84rem' }}>{formatDate(h.startedAt)}</td>
+                          <td style={{ color: '#64748b', fontSize: '0.84rem' }}>{formatDate(h.endedAt)}</td>
+                          <td style={{ color: '#64748b', fontSize: '0.8rem', textTransform: 'capitalize' }}>
+                            {(h.changeReason || '—').replace(/_/g, ' ')}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
           {/* ── 3. USERS TABLE SECTION ── */}
           <div className="section-header-row">
