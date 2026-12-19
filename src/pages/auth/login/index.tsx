@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Mail,
@@ -16,10 +16,16 @@ import OtpInput from "../../../components/OtpInput";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const initialEmail =
+    ((location.state as { email?: string } | null)?.email ||
+      searchParams.get("email") ||
+      "").trim();
   const { login } = useAuth();
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === "ar";
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);

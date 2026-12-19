@@ -23,7 +23,8 @@ export default function RegisterPage() {
       searchParams.get("email") ||
       "").trim();
 
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState(initialEmail);
 
   useEffect(() => {
@@ -36,12 +37,33 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [emailConflict, setEmailConflict] = useState<
+    null | "EMAIL_ALREADY_EXISTS" | "EMAIL_PENDING_VERIFICATION"
+  >(null);
+  const [resendingVerification, setResendingVerification] = useState(false);
+  const [resendSuccessMsg, setResendSuccessMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleResendVerification = async () => {
+    if (!email.trim() || resendingVerification) return;
+    try {
+      setResendingVerification(true);
+      setResendSuccessMsg("");
+      await api.post("/auth/resend-verification", { email: email.trim() });
+      setResendSuccessMsg(t("authExtra.register.resendSuccess"));
+    } catch (err: any) {
+      setErrorMsg(err.message || t("authExtra.register.errFailed"));
+    } finally {
+      setResendingVerification(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg("");
+    setEmailConflict(null);
+    setResendSuccessMsg("");
     setSuccessMsg("");
 
     if (password !== confirmPassword) {
@@ -57,9 +79,12 @@ export default function RegisterPage() {
     setIsLoading(true);
 
     try {
+      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
       await api.post("/auth/register", {
         userName: email,
-        name: name,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        name: fullName,
         email: email,
         password: password,
       });
@@ -69,6 +94,25 @@ export default function RegisterPage() {
       setSuccessMsg(t("authExtra.register.successMsg"));
     } catch (err: any) {
       setIsLoading(false);
+      const code = err?.code || err?.response?.data?.code;
+      const status = err?.status || err?.response?.status;
+      const msgLower = String(err?.message || "").toLowerCase();
+
+      if (code === "EMAIL_PENDING_VERIFICATION") {
+        setEmailConflict("EMAIL_PENDING_VERIFICATION");
+        return;
+      }
+      if (
+        code === "EMAIL_ALREADY_EXISTS" ||
+        status === 409 ||
+        msgLower.includes("already taken") ||
+        msgLower.includes("already exists") ||
+        msgLower.includes("already registered")
+      ) {
+        setEmailConflict("EMAIL_ALREADY_EXISTS");
+        return;
+      }
+
       setErrorMsg(err.message || t("authExtra.register.errFailed"));
     }
   };
@@ -81,6 +125,135 @@ export default function RegisterPage() {
           {t("authExtra.register.subtitle")}
         </p>
       </div>
+
+      {emailConflict && (
+        <div
+          style={{
+            background: emailConflict === "EMAIL_PENDING_VERIFICATION" ? "#fffbeb" : "#f5f3ff",
+            border: `1.5px solid ${emailConflict === "EMAIL_PENDING_VERIFICATION" ? "#fde68a" : "#ddd6fe"}`,
+            borderRadius: "14px",
+            padding: "14px 16px",
+            marginBottom: "18px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
+            <AlertCircle
+              size={18}
+              style={{
+                color: emailConflict === "EMAIL_PENDING_VERIFICATION" ? "#d97706" : "#582be8",
+                flexShrink: 0,
+                marginTop: 2,
+              }}
+            />
+            <div style={{ flex: 1 }}>
+              <div
+                style={{
+                  fontSize: "0.9rem",
+                  fontWeight: 700,
+                  color: "#140d3a",
+                  marginBottom: "4px",
+                }}
+              >
+                {emailConflict === "EMAIL_PENDING_VERIFICATION"
+                  ? t("authExtra.register.emailPendingTitle")
+                  : t("authExtra.register.emailExistsTitle")}
+              </div>
+              <p
+                style={{
+                  margin: "0 0 12px",
+                  fontSize: "0.82rem",
+                  color: "#475569",
+                  lineHeight: 1.45,
+                }}
+              >
+                {emailConflict === "EMAIL_PENDING_VERIFICATION"
+                  ? t("authExtra.register.emailPendingDesc", { email })
+                  : t("authExtra.register.emailExistsDesc", { email })}
+              </p>
+
+              {resendSuccessMsg && (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    fontSize: "0.8rem",
+                    fontWeight: 600,
+                    color: "#059669",
+                    marginBottom: "10px",
+                  }}
+                >
+                  <CheckCircle2 size={14} />
+                  <span>{resendSuccessMsg}</span>
+                </div>
+              )}
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+                {emailConflict === "EMAIL_PENDING_VERIFICATION" ? (
+                  <button
+                    type="button"
+                    onClick={handleResendVerification}
+                    disabled={resendingVerification}
+                    style={{
+                      padding: "7px 13px",
+                      borderRadius: "9px",
+                      border: "none",
+                      background: "#d97706",
+                      color: "#ffffff",
+                      fontSize: "0.8rem",
+                      fontWeight: 700,
+                      cursor: resendingVerification ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    {resendingVerification
+                      ? t("authExtra.register.resending")
+                      : t("authExtra.register.resendVerificationBtn")}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate("/auth/login", { state: { email: email.trim() } })
+                    }
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      padding: "7px 13px",
+                      borderRadius: "9px",
+                      border: "none",
+                      background: "#582be8",
+                      color: "#ffffff",
+                      fontSize: "0.8rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span>{t("authExtra.register.signInWithEmailBtn")}</span>
+                    <ArrowRight size={14} />
+                  </button>
+                )}
+
+                <Link
+                  to="/auth/forgot-password"
+                  style={{
+                    padding: "7px 12px",
+                    borderRadius: "9px",
+                    border: "1px solid #cbd5e1",
+                    background: "#ffffff",
+                    color: "#334155",
+                    fontSize: "0.8rem",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                  }}
+                >
+                  {t("authExtra.register.resetPasswordLink")}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {errorMsg && (
         <div className="login-error-alert">
@@ -144,18 +317,35 @@ export default function RegisterPage() {
         <>
           {/* Register Form */}
           <form onSubmit={handleSubmit} className="login-form">
-            <div className="form-group">
-              <label htmlFor="reg-name">{t("authExtra.register.nameLabel")}</label>
-              <div className="input-with-icon">
-                <User size={18} className="input-icon" />
-                <input
-                  id="reg-name"
-                  type="text"
-                  placeholder={t("authExtra.register.namePlaceholder")}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div className="form-group">
+                <label htmlFor="reg-first-name">{t("authExtra.register.firstNameLabel")}</label>
+                <div className="input-with-icon">
+                  <User size={18} className="input-icon" />
+                  <input
+                    id="reg-first-name"
+                    type="text"
+                    placeholder={t("authExtra.register.firstNamePlaceholder")}
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="reg-last-name">{t("authExtra.register.lastNameLabel")}</label>
+                <div className="input-with-icon">
+                  <User size={18} className="input-icon" />
+                  <input
+                    id="reg-last-name"
+                    type="text"
+                    placeholder={t("authExtra.register.lastNamePlaceholder")}
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    required
+                  />
+                </div>
               </div>
             </div>
 
@@ -168,7 +358,18 @@ export default function RegisterPage() {
                   type="email"
                   placeholder={t("authExtra.register.emailPlaceholder")}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailConflict) setEmailConflict(null);
+                  }}
+                  style={
+                    emailConflict
+                      ? {
+                          borderColor: "#ef4444",
+                          boxShadow: "0 0 0 3px rgba(239, 68, 68, 0.1)",
+                        }
+                      : undefined
+                  }
                   required
                 />
               </div>
