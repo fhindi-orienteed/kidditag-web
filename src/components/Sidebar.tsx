@@ -57,7 +57,7 @@ export default function Sidebar() {
   const adminNavItems = user?.role === 'admin'
     ? [
         { id: 'admin-accounts', path: '/dashboard/admin/accounts', label: t('dashboard.nav.allAccounts'), icon: Building2, badge: t('dashboard.nav.adminBadge') },
-        { id: 'admin-subscriptions', path: '/dashboard/admin/subscriptions', label: i18n.language === 'ar' ? 'الاشتراكات' : 'Subscriptions', icon: CreditCard, badge: t('dashboard.nav.adminBadge') }
+        { id: 'admin-subscriptions', path: '/dashboard/admin/subscriptions', label: t('dashboard.nav.subscriptions'), icon: CreditCard, badge: t('dashboard.nav.adminBadge') }
       ]
     : [];
 

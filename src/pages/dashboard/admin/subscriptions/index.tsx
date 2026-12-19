@@ -67,7 +67,7 @@ interface SubscriptionSummary {
 }
 
 export default function AdminSubscriptionsPage() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
   const navigate = useNavigate();
 
@@ -116,13 +116,13 @@ export default function AdminSubscriptionsPage() {
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
-        err?.message ||
-        (isArabic ? 'فشل تحميل بيانات الاشتراكات.' : 'Failed to load subscriptions.')
+          err?.message ||
+          t('dashAdmin.subscriptions.errLoad')
       );
     } finally {
       setLoading(false);
     }
-  }, [isArabic]);
+  }, [t]);
 
   useEffect(() => {
     fetchSubscriptions();
@@ -162,22 +162,24 @@ export default function AdminSubscriptionsPage() {
         plan: editPlan,
         billingCycle: editCycle,
         subscriptionStatus: editStatus,
-        currentPeriodEnd: editPlan === 'free' ? null : editPeriodEnd ? new Date(editPeriodEnd).toISOString() : null,
+        currentPeriodEnd:
+          editPlan === 'free'
+            ? null
+            : editPeriodEnd
+              ? new Date(editPeriodEnd).toISOString()
+              : null,
         cancelAtPeriodEnd: editPlan === 'free' ? false : editCancelAtEnd,
       });
 
+      const updatedId = editingItem.id;
       closeEditModal();
-      showNotice(
-        isArabic
-          ? `تم تحديث اشتراك الحساب #${editingItem.id} بنجاح.`
-          : `Subscription updated for Account #${editingItem.id}.`
-      );
+      showNotice(t('dashAdmin.subscriptions.updatedNotice', { id: updatedId }));
       await fetchSubscriptions();
     } catch (err: any) {
       setModalError(
         err?.response?.data?.message ||
-        err?.message ||
-        (isArabic ? 'فشل تحديث الاشتراك.' : 'Failed to update subscription.')
+          err?.message ||
+          t('dashAdmin.subscriptions.errUpdate')
       );
     } finally {
       setSaving(false);
@@ -189,17 +191,13 @@ export default function AdminSubscriptionsPage() {
       setSyncingId(item.id);
       setError(null);
       await api.post(`/admin/subscriptions/${item.id}/sync`);
-      showNotice(
-        isArabic
-          ? `تمت مزامنة اشتراك الحساب #${item.id} من Stripe.`
-          : `Synced Account #${item.id} from Stripe.`
-      );
+      showNotice(t('dashAdmin.subscriptions.syncedNotice', { id: item.id }));
       await fetchSubscriptions();
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
-        err?.message ||
-        (isArabic ? 'فشلت المزامنة مع Stripe.' : 'Failed to sync from Stripe.')
+          err?.message ||
+          t('dashAdmin.subscriptions.errSync')
       );
     } finally {
       setSyncingId(null);
@@ -238,22 +236,10 @@ export default function AdminSubscriptionsPage() {
   };
 
   const renderPlanBadge = (plan: PlanId) => {
-    const map: Record<PlanId, { bg: string; color: string; label: string }> = {
-      free: {
-        bg: '#f1f5f9',
-        color: '#475569',
-        label: isArabic ? 'مجاني' : 'Free',
-      },
-      family: {
-        bg: '#ede9fe',
-        color: '#582be8',
-        label: isArabic ? 'العائلة' : 'Family',
-      },
-      advance: {
-        bg: '#fef3c7',
-        color: '#b45309',
-        label: isArabic ? 'المتقدم' : 'Advance',
-      },
+    const map: Record<PlanId, { bg: string; color: string }> = {
+      free: { bg: '#f1f5f9', color: '#475569' },
+      family: { bg: '#ede9fe', color: '#582be8' },
+      advance: { bg: '#fef3c7', color: '#b45309' },
     };
     const cfg = map[plan] || map.free;
     return (
@@ -271,37 +257,17 @@ export default function AdminSubscriptionsPage() {
         }}
       >
         {plan !== 'free' && <Sparkles size={11} />}
-        {cfg.label}
+        {t(`dashAdmin.subscriptions.plans.${plan}`, { defaultValue: plan })}
       </span>
     );
   };
 
   const renderStatusBadge = (status: SubStatus, cancelAtPeriodEnd: boolean) => {
-    const map: Record<SubStatus, { bg: string; color: string; icon: React.ReactNode; label: string }> = {
-      active: {
-        bg: '#ecfdf5',
-        color: '#059669',
-        icon: <CheckCircle2 size={12} />,
-        label: isArabic ? 'نشط' : 'Active',
-      },
-      trialing: {
-        bg: '#eff6ff',
-        color: '#2563eb',
-        icon: <Clock size={12} />,
-        label: isArabic ? 'تجريبي' : 'Trialing',
-      },
-      past_due: {
-        bg: '#fffbeb',
-        color: '#d97706',
-        icon: <AlertTriangle size={12} />,
-        label: isArabic ? 'متأخر الدفع' : 'Past Due',
-      },
-      canceled: {
-        bg: '#fef2f2',
-        color: '#dc2626',
-        icon: <XCircle size={12} />,
-        label: isArabic ? 'ملغي' : 'Canceled',
-      },
+    const map: Record<SubStatus, { bg: string; color: string; icon: React.ReactNode }> = {
+      active: { bg: '#ecfdf5', color: '#059669', icon: <CheckCircle2 size={12} /> },
+      trialing: { bg: '#eff6ff', color: '#2563eb', icon: <Clock size={12} /> },
+      past_due: { bg: '#fffbeb', color: '#d97706', icon: <AlertTriangle size={12} /> },
+      canceled: { bg: '#fef2f2', color: '#dc2626', icon: <XCircle size={12} /> },
     };
     const cfg = map[status] || map.active;
 
@@ -321,11 +287,11 @@ export default function AdminSubscriptionsPage() {
           }}
         >
           {cfg.icon}
-          {cfg.label}
+          {t(`dashAdmin.subscriptions.statuses.${status}`, { defaultValue: status })}
         </span>
         {cancelAtPeriodEnd && (
           <span style={{ fontSize: '0.7rem', color: '#d97706', fontWeight: 600 }}>
-            {isArabic ? 'يُلغى بنهاية الفترة' : 'Cancels at period end'}
+            {t('dashAdmin.subscriptions.statuses.cancelsAtPeriodEnd')}
           </span>
         )}
       </div>
@@ -350,13 +316,10 @@ export default function AdminSubscriptionsPage() {
         <div className="admin-title-group">
           <h1>
             <CreditCard size={26} color="#6366f1" />
-            {isArabic ? 'إدارة الاشتراكات' : 'Subscriptions'}
+            {t('dashAdmin.subscriptions.title')}
+            <span className="admin-badge">{t('dashAdmin.subscriptions.adminBadge')}</span>
           </h1>
-          <p>
-            {isArabic
-              ? 'إدارة خطط الاشتراك وحالات الفوترة ومزامنة Stripe لجميع الحسابات المسجلة.'
-              : 'Manage subscription tiers, billing cycles, and Stripe sync across all registered accounts.'}
-          </p>
+          <p>{t('dashAdmin.subscriptions.subtitle')}</p>
         </div>
 
         <button
@@ -365,7 +328,7 @@ export default function AdminSubscriptionsPage() {
           disabled={loading}
         >
           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-          <span>{isArabic ? 'تحديث' : 'Refresh'}</span>
+          <span>{t('dashAdmin.subscriptions.refresh')}</span>
         </button>
       </div>
 
@@ -377,7 +340,7 @@ export default function AdminSubscriptionsPage() {
           </div>
           <div>
             <div className="admin-stat-value">{summary.totalAccounts}</div>
-            <div className="admin-stat-label">{isArabic ? 'إجمالي الحسابات' : 'Total Accounts'}</div>
+            <div className="admin-stat-label">{t('dashAdmin.subscriptions.stats.totalAccounts')}</div>
           </div>
         </div>
 
@@ -388,9 +351,10 @@ export default function AdminSubscriptionsPage() {
           <div>
             <div className="admin-stat-value">{summary.paidCount}</div>
             <div className="admin-stat-label">
-              {isArabic
-                ? `مدفوعة (${summary.familyCount} عائلة · ${summary.advanceCount} متقدم)`
-                : `Paid Plans (${summary.familyCount} Family · ${summary.advanceCount} Advance)`}
+              {t('dashAdmin.subscriptions.stats.paidPlans', {
+                family: summary.familyCount,
+                advance: summary.advanceCount,
+              })}
             </div>
           </div>
         </div>
@@ -401,7 +365,7 @@ export default function AdminSubscriptionsPage() {
           </div>
           <div>
             <div className="admin-stat-value">{summary.freeCount}</div>
-            <div className="admin-stat-label">{isArabic ? 'الباقة المجانية' : 'Free Plan'}</div>
+            <div className="admin-stat-label">{t('dashAdmin.subscriptions.stats.freePlan')}</div>
           </div>
         </div>
 
@@ -411,9 +375,7 @@ export default function AdminSubscriptionsPage() {
           </div>
           <div>
             <div className="admin-stat-value">{summary.pastDueCount + summary.cancelingCount}</div>
-            <div className="admin-stat-label">
-              {isArabic ? 'متأخر / قيد الإلغاء' : 'Past Due / Canceling'}
-            </div>
+            <div className="admin-stat-label">{t('dashAdmin.subscriptions.stats.pastDueCanceling')}</div>
           </div>
         </div>
       </div>
@@ -454,11 +416,7 @@ export default function AdminSubscriptionsPage() {
           <input
             type="text"
             className="admin-search-input"
-            placeholder={
-              isArabic
-                ? 'ابحث باسم الحساب، البريد الإلكتروني، أو معرف Stripe...'
-                : 'Search by account name, owner email, ID, or Stripe ID...'
-            }
+            placeholder={t('dashAdmin.subscriptions.filters.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -478,10 +436,10 @@ export default function AdminSubscriptionsPage() {
               color: '#334155',
             }}
           >
-            <option value="all">{isArabic ? 'كل الباقات' : 'All Plans'}</option>
-            <option value="free">{isArabic ? 'مجاني' : 'Free'}</option>
-            <option value="family">{isArabic ? 'العائلة' : 'Family'}</option>
-            <option value="advance">{isArabic ? 'المتقدم' : 'Advance'}</option>
+            <option value="all">{t('dashAdmin.subscriptions.filters.allPlans')}</option>
+            <option value="free">{t('dashAdmin.subscriptions.plans.free')}</option>
+            <option value="family">{t('dashAdmin.subscriptions.plans.family')}</option>
+            <option value="advance">{t('dashAdmin.subscriptions.plans.advance')}</option>
           </select>
 
           <select
@@ -497,17 +455,18 @@ export default function AdminSubscriptionsPage() {
               color: '#334155',
             }}
           >
-            <option value="all">{isArabic ? 'كل الحالات' : 'All Statuses'}</option>
-            <option value="active">{isArabic ? 'نشط' : 'Active'}</option>
-            <option value="trialing">{isArabic ? 'تجريبي' : 'Trialing'}</option>
-            <option value="past_due">{isArabic ? 'متأخر الدفع' : 'Past Due'}</option>
-            <option value="canceled">{isArabic ? 'ملغي' : 'Canceled'}</option>
+            <option value="all">{t('dashAdmin.subscriptions.filters.allStatuses')}</option>
+            <option value="active">{t('dashAdmin.subscriptions.statuses.active')}</option>
+            <option value="trialing">{t('dashAdmin.subscriptions.statuses.trialing')}</option>
+            <option value="past_due">{t('dashAdmin.subscriptions.statuses.past_due')}</option>
+            <option value="canceled">{t('dashAdmin.subscriptions.statuses.canceled')}</option>
           </select>
 
           <div style={{ fontSize: '0.84rem', color: '#64748b' }}>
-            {isArabic
-              ? `عرض ${filteredItems.length} من ${items.length}`
-              : `Showing ${filteredItems.length} of ${items.length}`}
+            {t('dashAdmin.subscriptions.filters.showingCount', {
+              filtered: filteredItems.length,
+              total: items.length,
+            })}
           </div>
         </div>
       </div>
@@ -517,25 +476,25 @@ export default function AdminSubscriptionsPage() {
         {loading ? (
           <div className="admin-state-box">
             <RefreshCw size={32} className="animate-spin" color="#6366f1" />
-            <p>{isArabic ? 'جارٍ تحميل الاشتراكات...' : 'Loading subscriptions...'}</p>
+            <p>{t('dashAdmin.subscriptions.loading')}</p>
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="admin-state-box">
             <CreditCard size={36} color="#94a3b8" />
-            <p>{isArabic ? 'لا توجد اشتراكات مطابقة.' : 'No matching subscriptions found.'}</p>
+            <p>{t('dashAdmin.subscriptions.empty')}</p>
           </div>
         ) : (
           <div className="admin-table-wrapper">
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>{isArabic ? 'الحساب' : 'Account'}</th>
-                  <th>{isArabic ? 'الباقة' : 'Plan'}</th>
-                  <th>{isArabic ? 'دورة الفوترة' : 'Billing Cycle'}</th>
-                  <th>{isArabic ? 'الحالة' : 'Status'}</th>
-                  <th>{isArabic ? 'تاريخ التجديد' : 'Period End'}</th>
-                  <th>Stripe</th>
-                  <th style={{ textAlign: 'right' }}>{isArabic ? 'الإجراءات' : 'Actions'}</th>
+                  <th>{t('dashAdmin.subscriptions.headers.account')}</th>
+                  <th>{t('dashAdmin.subscriptions.headers.plan')}</th>
+                  <th>{t('dashAdmin.subscriptions.headers.billingCycle')}</th>
+                  <th>{t('dashAdmin.subscriptions.headers.status')}</th>
+                  <th>{t('dashAdmin.subscriptions.headers.periodEnd')}</th>
+                  <th>{t('dashAdmin.subscriptions.headers.stripe')}</th>
+                  <th style={{ textAlign: 'right' }}>{t('dashAdmin.subscriptions.headers.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -550,7 +509,7 @@ export default function AdminSubscriptionsPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <span className="account-id-badge">#{item.id}</span>
                             <span style={{ fontWeight: 700, color: '#0f172a' }}>
-                              {item.name || (isArabic ? 'حساب بدون اسم' : 'Unnamed Account')}
+                              {item.name || t('dashAdmin.subscriptions.unnamedAccount')}
                             </span>
                           </div>
                           {item.owner && (
@@ -563,16 +522,12 @@ export default function AdminSubscriptionsPage() {
 
                       <td>{renderPlanBadge(item.plan)}</td>
 
-                      <td style={{ color: '#475569', fontSize: '0.84rem', textTransform: 'capitalize' }}>
+                      <td style={{ color: '#475569', fontSize: '0.84rem' }}>
                         {item.plan === 'free'
                           ? '—'
-                          : item.billingCycle === 'monthly'
-                            ? isArabic
-                              ? 'شهري'
-                              : 'Monthly'
-                            : isArabic
-                              ? 'سنوي'
-                              : 'Yearly'}
+                          : t(`dashAdmin.subscriptions.cycles.${item.billingCycle}`, {
+                              defaultValue: item.billingCycle,
+                            })}
                       </td>
 
                       <td>{renderStatusBadge(item.subscriptionStatus, item.cancelAtPeriodEnd)}</td>
@@ -600,11 +555,11 @@ export default function AdminSubscriptionsPage() {
                               color: '#4338ca',
                             }}
                           >
-                            {isArabic ? 'مرتبط' : 'Linked'}
+                            {t('dashAdmin.subscriptions.stripeLinked')}
                           </span>
                         ) : (
                           <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
-                            {isArabic ? 'يدوي' : 'Manual'}
+                            {t('dashAdmin.subscriptions.stripeManual')}
                           </span>
                         )}
                       </td>
@@ -614,7 +569,7 @@ export default function AdminSubscriptionsPage() {
                           <button
                             type="button"
                             onClick={() => openEditModal(item)}
-                            title={isArabic ? 'تعديل الاشتراك' : 'Edit Subscription'}
+                            title={t('dashAdmin.subscriptions.editTitle')}
                             style={{
                               width: '32px',
                               height: '32px',
@@ -636,7 +591,7 @@ export default function AdminSubscriptionsPage() {
                               type="button"
                               disabled={isSyncing}
                               onClick={() => handleSyncFromStripe(item)}
-                              title={isArabic ? 'مزامنة من Stripe' : 'Sync from Stripe'}
+                              title={t('dashAdmin.subscriptions.syncTitle')}
                               style={{
                                 width: '32px',
                                 height: '32px',
@@ -659,7 +614,7 @@ export default function AdminSubscriptionsPage() {
                             className="btn-manage"
                             onClick={() => navigate(`/dashboard/admin/accounts/${item.id}`)}
                           >
-                            <span>{isArabic ? 'الحساب' : 'Account'}</span>
+                            <span>{t('dashAdmin.subscriptions.accountBtn')}</span>
                             <ChevronRight size={14} />
                           </button>
                         </div>
@@ -697,10 +652,10 @@ export default function AdminSubscriptionsPage() {
             >
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#140d3a' }}>
-                  {isArabic ? 'تعديل اشتراك الحساب' : 'Manage Subscription'}
+                  {t('dashAdmin.subscriptions.modal.title')}
                 </h3>
                 <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: '#64748b' }}>
-                  #{editingItem.id} · {editingItem.name || 'Unnamed Account'}
+                  #{editingItem.id} · {editingItem.name || t('dashAdmin.subscriptions.unnamedAccount')}
                 </p>
               </div>
               <button
@@ -742,22 +697,22 @@ export default function AdminSubscriptionsPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
-                      {isArabic ? 'الباقة' : 'Plan Tier'}
+                      {t('dashAdmin.subscriptions.modal.planLabel')}
                     </label>
                     <select
                       style={inputStyle}
                       value={editPlan}
                       onChange={(e) => setEditPlan(e.target.value as PlanId)}
                     >
-                      <option value="free">{isArabic ? 'مجاني' : 'Free'}</option>
-                      <option value="family">{isArabic ? 'العائلة' : 'Family'}</option>
-                      <option value="advance">{isArabic ? 'المتقدم' : 'Advance'}</option>
+                      <option value="free">{t('dashAdmin.subscriptions.plans.free')}</option>
+                      <option value="family">{t('dashAdmin.subscriptions.plans.family')}</option>
+                      <option value="advance">{t('dashAdmin.subscriptions.plans.advance')}</option>
                     </select>
                   </div>
 
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
-                      {isArabic ? 'دورة الفوترة' : 'Billing Cycle'}
+                      {t('dashAdmin.subscriptions.modal.billingCycleLabel')}
                     </label>
                     <select
                       style={inputStyle}
@@ -765,8 +720,8 @@ export default function AdminSubscriptionsPage() {
                       disabled={editPlan === 'free'}
                       onChange={(e) => setEditCycle(e.target.value as BillingCycle)}
                     >
-                      <option value="monthly">{isArabic ? 'شهري' : 'Monthly'}</option>
-                      <option value="yearly">{isArabic ? 'سنوي' : 'Yearly'}</option>
+                      <option value="monthly">{t('dashAdmin.subscriptions.cycles.monthly')}</option>
+                      <option value="yearly">{t('dashAdmin.subscriptions.cycles.yearly')}</option>
                     </select>
                   </div>
                 </div>
@@ -774,23 +729,23 @@ export default function AdminSubscriptionsPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
-                      {isArabic ? 'حالة الاشتراك' : 'Status'}
+                      {t('dashAdmin.subscriptions.modal.statusLabel')}
                     </label>
                     <select
                       style={inputStyle}
                       value={editStatus}
                       onChange={(e) => setEditStatus(e.target.value as SubStatus)}
                     >
-                      <option value="active">{isArabic ? 'نشط' : 'Active'}</option>
-                      <option value="trialing">{isArabic ? 'تجريبي' : 'Trialing'}</option>
-                      <option value="past_due">{isArabic ? 'متأخر الدفع' : 'Past Due'}</option>
-                      <option value="canceled">{isArabic ? 'ملغي' : 'Canceled'}</option>
+                      <option value="active">{t('dashAdmin.subscriptions.statuses.active')}</option>
+                      <option value="trialing">{t('dashAdmin.subscriptions.statuses.trialing')}</option>
+                      <option value="past_due">{t('dashAdmin.subscriptions.statuses.past_due')}</option>
+                      <option value="canceled">{t('dashAdmin.subscriptions.statuses.canceled')}</option>
                     </select>
                   </div>
 
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
-                      {isArabic ? 'تاريخ انتهاء الفترة' : 'Period End Date'}
+                      {t('dashAdmin.subscriptions.modal.periodEndLabel')}
                     </label>
                     <input
                       type="date"
@@ -819,9 +774,7 @@ export default function AdminSubscriptionsPage() {
                       checked={editCancelAtEnd}
                       onChange={(e) => setEditCancelAtEnd(e.target.checked)}
                     />
-                    <span>
-                      {isArabic ? 'إلغاء الاشتراك في نهاية الفترة الحالية' : 'Cancel subscription at period end'}
-                    </span>
+                    <span>{t('dashAdmin.subscriptions.modal.cancelAtPeriodEnd')}</span>
                   </label>
                 )}
               </div>
@@ -850,7 +803,7 @@ export default function AdminSubscriptionsPage() {
                     cursor: 'pointer',
                   }}
                 >
-                  {isArabic ? 'إلغاء' : 'Cancel'}
+                  {t('dashAdmin.subscriptions.modal.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -872,12 +825,8 @@ export default function AdminSubscriptionsPage() {
                   {saving && <RefreshCw size={14} className="animate-spin" />}
                   <span>
                     {saving
-                      ? isArabic
-                        ? 'جارٍ الحفظ...'
-                        : 'Saving...'
-                      : isArabic
-                        ? 'حفظ التغييرات'
-                        : 'Save Changes'}
+                      ? t('dashAdmin.subscriptions.modal.saving')
+                      : t('dashAdmin.subscriptions.modal.saveChanges')}
                   </span>
                 </button>
               </div>

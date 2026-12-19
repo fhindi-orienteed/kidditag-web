@@ -326,6 +326,7 @@
       "medical": "Medical & Allergy",
       "settings": "Settings",
       "allAccounts": "All Accounts",
+      "subscriptions": "Subscriptions",
       "liveBadge": "Live",
       "adminBadge": "Admin"
     },
@@ -1441,6 +1442,73 @@
       "cancel": "Cancel",
       "adding": "Adding...",
       "createUserBtn": "Create User"
+    },
+    "subscriptions": {
+      "title": "Subscriptions",
+      "adminBadge": "Admin Portal",
+      "subtitle": "Manage subscription tiers, billing cycles, and Stripe sync across all registered accounts.",
+      "refresh": "Refresh",
+      "stats": {
+        "totalAccounts": "Total Accounts",
+        "paidPlans": "Paid Plans ({{family}} Family · {{advance}} Advance)",
+        "freePlan": "Free Plan",
+        "pastDueCanceling": "Past Due / Canceling"
+      },
+      "filters": {
+        "searchPlaceholder": "Search by account name, owner email, ID, or Stripe ID...",
+        "allPlans": "All Plans",
+        "allStatuses": "All Statuses",
+        "showingCount": "Showing {{filtered}} of {{total}}"
+      },
+      "plans": {
+        "free": "Free",
+        "family": "Family",
+        "advance": "Advance"
+      },
+      "cycles": {
+        "monthly": "Monthly",
+        "yearly": "Yearly"
+      },
+      "statuses": {
+        "active": "Active",
+        "trialing": "Trialing",
+        "past_due": "Past Due",
+        "canceled": "Canceled",
+        "cancelsAtPeriodEnd": "Cancels at period end"
+      },
+      "headers": {
+        "account": "Account",
+        "plan": "Plan",
+        "billingCycle": "Billing Cycle",
+        "status": "Status",
+        "periodEnd": "Period End",
+        "stripe": "Stripe",
+        "actions": "Actions"
+      },
+      "stripeLinked": "Linked",
+      "stripeManual": "Manual",
+      "editTitle": "Edit Subscription",
+      "syncTitle": "Sync from Stripe",
+      "accountBtn": "Account",
+      "unnamedAccount": "Unnamed Account",
+      "loading": "Loading subscriptions...",
+      "empty": "No matching subscriptions found.",
+      "errLoad": "Failed to load subscriptions.",
+      "errUpdate": "Failed to update subscription.",
+      "errSync": "Failed to sync from Stripe.",
+      "updatedNotice": "Subscription updated for Account #{{id}}.",
+      "syncedNotice": "Synced Account #{{id}} from Stripe.",
+      "modal": {
+        "title": "Manage Subscription",
+        "planLabel": "Plan Tier",
+        "billingCycleLabel": "Billing Cycle",
+        "statusLabel": "Status",
+        "periodEndLabel": "Period End Date",
+        "cancelAtPeriodEnd": "Cancel subscription at period end",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "saveChanges": "Save Changes"
+      }
     }
   }
 }

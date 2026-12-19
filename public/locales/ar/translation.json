@@ -326,6 +326,7 @@
       "medical": "الحالات الطبية والحساسية",
       "settings": "الإعدادات",
       "allAccounts": "جميع الحسابات",
+      "subscriptions": "الاشتراكات",
       "liveBadge": "مباشر",
       "adminBadge": "مشرف"
     },
@@ -1442,6 +1443,73 @@
       "cancel": "إلغاء",
       "adding": "جارٍ الإضافة...",
       "createUserBtn": "إنشاء المستخدم"
+    },
+    "subscriptions": {
+      "title": "إدارة الاشتراكات",
+      "adminBadge": "بوابة الإدارة",
+      "subtitle": "إدارة خطط الاشتراك وحالات الفوترة ومزامنة Stripe لجميع الحسابات المسجلة.",
+      "refresh": "تحديث",
+      "stats": {
+        "totalAccounts": "إجمالي الحسابات",
+        "paidPlans": "مدفوعة ({{family}} عائلة · {{advance}} متقدم)",
+        "freePlan": "الباقة المجانية",
+        "pastDueCanceling": "متأخر / قيد الإلغاء"
+      },
+      "filters": {
+        "searchPlaceholder": "ابحث باسم الحساب، البريد الإلكتروني، أو معرف Stripe...",
+        "allPlans": "كل الباقات",
+        "allStatuses": "كل الحالات",
+        "showingCount": "عرض {{filtered}} من {{total}}"
+      },
+      "plans": {
+        "free": "مجاني",
+        "family": "العائلة",
+        "advance": "المتقدم"
+      },
+      "cycles": {
+        "monthly": "شهري",
+        "yearly": "سنوي"
+      },
+      "statuses": {
+        "active": "نشط",
+        "trialing": "تجريبي",
+        "past_due": "متأخر الدفع",
+        "canceled": "ملغي",
+        "cancelsAtPeriodEnd": "يُلغى بنهاية الفترة"
+      },
+      "headers": {
+        "account": "الحساب",
+        "plan": "الباقة",
+        "billingCycle": "دورة الفوترة",
+        "status": "الحالة",
+        "periodEnd": "تاريخ التجديد",
+        "stripe": "Stripe",
+        "actions": "الإجراءات"
+      },
+      "stripeLinked": "مرتبط",
+      "stripeManual": "يدوي",
+      "editTitle": "تعديل الاشتراك",
+      "syncTitle": "مزامنة من Stripe",
+      "accountBtn": "الحساب",
+      "unnamedAccount": "حساب بدون اسم",
+      "loading": "جارٍ تحميل الاشتراكات...",
+      "empty": "لا توجد اشتراكات مطابقة.",
+      "errLoad": "فشل تحميل بيانات الاشتراكات.",
+      "errUpdate": "فشل تحديث الاشتراك.",
+      "errSync": "فشلت المزامنة مع Stripe.",
+      "updatedNotice": "تم تحديث اشتراك الحساب #{{id}} بنجاح.",
+      "syncedNotice": "تمت مزامنة اشتراك الحساب #{{id}} من Stripe.",
+      "modal": {
+        "title": "تعديل اشتراك الحساب",
+        "planLabel": "الباقة",
+        "billingCycleLabel": "دورة الفوترة",
+        "statusLabel": "حالة الاشتراك",
+        "periodEndLabel": "تاريخ انتهاء الفترة",
+        "cancelAtPeriodEnd": "إلغاء الاشتراك في نهاية الفترة الحالية",
+        "cancel": "إلغاء",
+        "saving": "جارٍ الحفظ...",
+        "saveChanges": "حفظ التغييرات"
+      }
     }
   }
 }
