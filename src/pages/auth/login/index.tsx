@@ -1,22 +1,24 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  ShieldCheck,
   Mail,
   Lock,
   Eye,
   EyeOff,
   ArrowRight,
   AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
 import api from "../../../services/api";
+import OtpInput from "../../../components/OtpInput";
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === "ar";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -25,27 +27,52 @@ export default function LoginPage() {
   const [tempToken, setTempToken] = useState("");
   const [is2FA, setIs2FA] = useState(false);
   const [twoFactorCode, setTwoFactorCode] = useState("");
+  const [twoFactorVerified, setTwoFactorVerified] = useState(false);
+  const redirectTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
+
+  const verify2FACode = async (code: string) => {
+    if (isLoading || twoFactorVerified || code.length < 6) return;
+    setErrorMsg("");
+    setIsLoading(true);
+    try {
+      const res = await api.post("/auth/2fa/verify-login", {
+        tempToken,
+        code,
+      });
+
+      setIsLoading(false);
+      const data = res.data;
+      setTwoFactorVerified(true);
+
+      redirectTimerRef.current = window.setTimeout(() => {
+        login(data.token, data.user);
+        navigate("/dashboard");
+      }, 1800);
+    } catch (err: any) {
+      setIsLoading(false);
+      setErrorMsg(err.message || "Invalid 2FA code. Please try again.");
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (is2FA) {
+      await verify2FACode(twoFactorCode);
+      return;
+    }
+
     setErrorMsg("");
     setIsLoading(true);
 
     try {
-      if (is2FA) {
-        // Verify 2FA code
-        const res = await api.post("/auth/2fa/verify-login", {
-          tempToken,
-          code: twoFactorCode,
-        });
-
-        setIsLoading(false);
-        const data = res.data;
-        login(data.token, data.user);
-        navigate("/dashboard");
-        return;
-      }
-
       // Standard Login
       const res = await api.post("/auth/login", {
         userName: email,
@@ -58,6 +85,7 @@ export default function LoginPage() {
       if (data.requires2FA) {
         setIs2FA(true);
         setTempToken(data.tempToken);
+        setTwoFactorCode("");
         setErrorMsg("");
         return;
       }
@@ -122,23 +150,67 @@ export default function LoginPage() {
       )}
 
       {/* Form */}
+      {twoFactorVerified ? (
+        <div
+          style={{
+            background: "#f0fdf4",
+            border: "1.5px solid #bbf7d0",
+            borderRadius: "16px",
+            padding: "28px 20px",
+            textAlign: "center",
+            margin: "12px 0 8px",
+          }}
+        >
+          <div
+            style={{
+              width: "60px",
+              height: "60px",
+              borderRadius: "18px",
+              background: "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)",
+              color: "#16a34a",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              margin: "0 auto 14px",
+              boxShadow: "0 6px 16px rgba(22, 163, 74, 0.16)",
+            }}
+          >
+            <CheckCircle2 size={34} />
+          </div>
+          <h3
+            style={{
+              margin: "0 0 6px",
+              fontSize: "1.12rem",
+              fontWeight: 800,
+              color: "#14532d",
+            }}
+          >
+            {isArabic ? "تم التحقق بنجاح!" : "Verified Successfully!"}
+          </h3>
+          <p
+            style={{
+              margin: 0,
+              fontSize: "0.88rem",
+              color: "#166534",
+            }}
+          >
+            {isArabic
+              ? "جارٍ توجيهك إلى لوحة التحكم..."
+              : "Redirecting you to your dashboard..."}
+          </p>
+        </div>
+      ) : (
       <form onSubmit={handleSubmit} className="login-form">
         {is2FA ? (
           <div className="form-group">
-            <label htmlFor="login-2fa">{t("auth.twoFaLabel")}</label>
-            <div className="input-with-icon">
-              <ShieldCheck size={18} className="input-icon" />
-              <input
-                id="login-2fa"
-                type="text"
-                maxLength={6}
-                placeholder="123456"
-                value={twoFactorCode}
-                onChange={(e) => setTwoFactorCode(e.target.value)}
-                required
-                autoFocus
-              />
-            </div>
+            <label>{t("auth.twoFaLabel")}</label>
+            <OtpInput
+              value={twoFactorCode}
+              onChange={setTwoFactorCode}
+              onComplete={verify2FACode}
+              disabled={isLoading}
+              autoFocus
+            />
           </div>
         ) : (
           <>
@@ -190,7 +262,7 @@ export default function LoginPage() {
         <button
           type="submit"
           className="btn-primary login-submit-btn"
-          disabled={isLoading}
+          disabled={isLoading || (is2FA && twoFactorCode.length < 6)}
         >
           {isLoading ? (
             <span>{is2FA ? t("auth.verifyingCode") : t("auth.signingIn")}</span>
@@ -202,6 +274,7 @@ export default function LoginPage() {
           )}
         </button>
       </form>
+      )}
 
       <div className="login-divider">
         <span>{t("auth.orContinueWith")}</span>

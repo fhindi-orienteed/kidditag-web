@@ -38,6 +38,7 @@ import { useContacts } from '../../../hooks/useContacts';
 import { useBilling } from '../../../hooks/useBilling';
 import api from '../../../services/api';
 import AccountUsersTab from './AccountUsersTab';
+import OtpInput from '../../../components/OtpInput';
 
 type SettingsTab = 'profile' | 'security' | 'alerts' | 'privacy' | 'users' | 'plan' | 'payment';
 
@@ -442,16 +443,16 @@ export default function SettingsPage() {
   };
 
   // Verify and activate 2FA
-  const handleVerify2FA = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!twoFACode || twoFACode.length < 6) {
+  const verify2FASetupCode = async (code: string) => {
+    if (twoFALoading) return;
+    if (!code || code.length < 6) {
       setTwoFAError(t('dashSettings.errors.invalid2FACodeLength'));
       return;
     }
     try {
       setTwoFALoading(true);
       setTwoFAError(null);
-      await api.post('/auth/2fa/verify-setup', { code: twoFACode.trim() });
+      await api.post('/auth/2fa/verify-setup', { code: code.trim() });
       setIs2FAEnabled(true);
       updateUser({ isTwoFactorEnabled: true });
       setTwoFACode('');
@@ -461,6 +462,11 @@ export default function SettingsPage() {
     } finally {
       setTwoFALoading(false);
     }
+  };
+
+  const handleVerify2FA = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await verify2FASetupCode(twoFACode);
   };
 
   const handleClose2FAModal = () => {
@@ -2522,30 +2528,15 @@ export default function SettingsPage() {
             {/* Verification Form */}
             <form onSubmit={handleVerify2FA}>
               <div style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px', textAlign: 'center' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '10px', textAlign: 'center' }}>
                   {t('dashSettings.twoFAModal.enterCodeLabel')}
                 </label>
-                <input
-                  type="text"
-                  maxLength={6}
+                <OtpInput
                   value={twoFACode}
-                  onChange={(e) => setTwoFACode(e.target.value.replace(/\D/g, ''))}
-                  placeholder="000000"
+                  onChange={setTwoFACode}
+                  onComplete={verify2FASetupCode}
+                  disabled={twoFALoading}
                   autoFocus
-                  style={{
-                    width: '100%',
-                    padding: '12px 14px',
-                    borderRadius: '14px',
-                    border: '2px solid #582be8',
-                    background: '#fcfbfe',
-                    fontSize: '1.4rem',
-                    fontWeight: 800,
-                    letterSpacing: '6px',
-                    textAlign: 'center',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                    boxShadow: '0 0 0 4px rgba(88, 43, 232, 0.1)'
-                  }}
                 />
               </div>
 
