@@ -1366,7 +1366,6 @@
     },
     "accounts": {
       "title": "Registered Accounts",
-      "adminBadge": "Admin Portal",
       "subtitle": "System-wide overview of all registered multi-tenant family accounts and their active caregivers.",
       "refreshTitle": "Refresh Accounts",
       "refresh": "Refresh",

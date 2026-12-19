@@ -1,5 +1,6 @@
 import {
   Building2,
+  CreditCard,
   ExternalLink,
   Info,
   LayoutDashboard,
@@ -55,7 +56,8 @@ export default function Sidebar() {
 
   const adminNavItems = user?.role === 'admin'
     ? [
-        { id: 'admin-accounts', path: '/dashboard/admin/accounts', label: t('dashboard.nav.allAccounts'), icon: Building2, badge: t('dashboard.nav.adminBadge') }
+        { id: 'admin-accounts', path: '/dashboard/admin/accounts', label: t('dashboard.nav.allAccounts'), icon: Building2, badge: t('dashboard.nav.adminBadge') },
+        { id: 'admin-subscriptions', path: '/dashboard/admin/subscriptions', label: i18n.language === 'ar' ? 'الاشتراكات' : 'Subscriptions', icon: CreditCard, badge: t('dashboard.nav.adminBadge') }
       ]
     : [];
 
@@ -142,20 +144,6 @@ export default function Sidebar() {
           </>
         )}
 
-        <button
-          className="dash-nav-btn dash-nav-btn-danger"
-          onClick={() => {
-            logout();
-            setMobileSidebarOpen(false);
-            navigate('/auth/login');
-          }}
-        >
-          <div className="dash-nav-btn-left">
-            <LogOut size={19} className="dash-nav-icon" />
-            <span className="dash-nav-label">{t('dashboard.signOut')}</span>
-          </div>
-        </button>
-
         <a
           href={privacyUrl}
           target="_blank"
@@ -183,6 +171,20 @@ export default function Sidebar() {
           </div>
           <ExternalLink size={14} className="dash-nav-external-icon" />
         </a>
+
+        <button
+          className="dash-nav-btn dash-nav-btn-danger"
+          onClick={() => {
+            logout();
+            setMobileSidebarOpen(false);
+            navigate('/auth/login');
+          }}
+        >
+          <div className="dash-nav-btn-left">
+            <LogOut size={19} className="dash-nav-icon" />
+            <span className="dash-nav-label">{t('dashboard.signOut')}</span>
+          </div>
+        </button>
       </nav>
     </aside>
   );

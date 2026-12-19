@@ -29,6 +29,7 @@ import DashboardSupportPage from "./pages/dashboard/support";
 import ActivationModal from "./components/ActivationModal";
 import AdminAccountsPage from "./pages/dashboard/admin/accounts";
 import AdminAccountDetailsPage from "./pages/dashboard/admin/accounts/details";
+import AdminSubscriptionsPage from "./pages/dashboard/admin/subscriptions";
 import AdminRoute from "./components/AdminRoute";
 import PublicTagProfilePage from "./pages/PublicTagProfilePage";
 import {
@@ -138,6 +139,7 @@ export default function App() {
         <Route element={<AdminRoute />}>
           <Route path="admin/accounts" element={<AdminAccountsPage />} />
           <Route path="admin/accounts/:id" element={<AdminAccountDetailsPage />} />
+          <Route path="admin/subscriptions" element={<AdminSubscriptionsPage />} />
         </Route>
       </Route>
     </Fragment>
