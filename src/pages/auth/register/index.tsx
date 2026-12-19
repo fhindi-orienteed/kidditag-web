@@ -42,7 +42,6 @@ export default function RegisterPage() {
   >(null);
   const [resendingVerification, setResendingVerification] = useState(false);
   const [resendSuccessMsg, setResendSuccessMsg] = useState("");
-  const [successMsg, setSuccessMsg] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleResendVerification = async () => {
@@ -64,7 +63,6 @@ export default function RegisterPage() {
     setErrorMsg("");
     setEmailConflict(null);
     setResendSuccessMsg("");
-    setSuccessMsg("");
 
     if (password !== confirmPassword) {
       setErrorMsg(t("authExtra.register.errPasswordMismatch"));
@@ -91,7 +89,6 @@ export default function RegisterPage() {
 
       setIsLoading(false);
       setIsSubmitted(true);
-      setSuccessMsg(t("authExtra.register.successMsg"));
     } catch (err: any) {
       setIsLoading(false);
       const code = err?.code || err?.response?.data?.code;
@@ -126,149 +123,10 @@ export default function RegisterPage() {
         </p>
       </div>
 
-      {emailConflict && (
-        <div
-          style={{
-            background: emailConflict === "EMAIL_PENDING_VERIFICATION" ? "#fffbeb" : "#f5f3ff",
-            border: `1.5px solid ${emailConflict === "EMAIL_PENDING_VERIFICATION" ? "#fde68a" : "#ddd6fe"}`,
-            borderRadius: "14px",
-            padding: "14px 16px",
-            marginBottom: "18px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-            <AlertCircle
-              size={18}
-              style={{
-                color: emailConflict === "EMAIL_PENDING_VERIFICATION" ? "#d97706" : "#582be8",
-                flexShrink: 0,
-                marginTop: 2,
-              }}
-            />
-            <div style={{ flex: 1 }}>
-              <div
-                style={{
-                  fontSize: "0.9rem",
-                  fontWeight: 700,
-                  color: "#140d3a",
-                  marginBottom: "4px",
-                }}
-              >
-                {emailConflict === "EMAIL_PENDING_VERIFICATION"
-                  ? t("authExtra.register.emailPendingTitle")
-                  : t("authExtra.register.emailExistsTitle")}
-              </div>
-              <p
-                style={{
-                  margin: "0 0 12px",
-                  fontSize: "0.82rem",
-                  color: "#475569",
-                  lineHeight: 1.45,
-                }}
-              >
-                {emailConflict === "EMAIL_PENDING_VERIFICATION"
-                  ? t("authExtra.register.emailPendingDesc", { email })
-                  : t("authExtra.register.emailExistsDesc", { email })}
-              </p>
-
-              {resendSuccessMsg && (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    fontSize: "0.8rem",
-                    fontWeight: 600,
-                    color: "#059669",
-                    marginBottom: "10px",
-                  }}
-                >
-                  <CheckCircle2 size={14} />
-                  <span>{resendSuccessMsg}</span>
-                </div>
-              )}
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
-                {emailConflict === "EMAIL_PENDING_VERIFICATION" ? (
-                  <button
-                    type="button"
-                    onClick={handleResendVerification}
-                    disabled={resendingVerification}
-                    style={{
-                      padding: "7px 13px",
-                      borderRadius: "9px",
-                      border: "none",
-                      background: "#d97706",
-                      color: "#ffffff",
-                      fontSize: "0.8rem",
-                      fontWeight: 700,
-                      cursor: resendingVerification ? "not-allowed" : "pointer",
-                    }}
-                  >
-                    {resendingVerification
-                      ? t("authExtra.register.resending")
-                      : t("authExtra.register.resendVerificationBtn")}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate("/auth/login", { state: { email: email.trim() } })
-                    }
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "5px",
-                      padding: "7px 13px",
-                      borderRadius: "9px",
-                      border: "none",
-                      background: "#582be8",
-                      color: "#ffffff",
-                      fontSize: "0.8rem",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    <span>{t("authExtra.register.signInWithEmailBtn")}</span>
-                    <ArrowRight size={14} />
-                  </button>
-                )}
-
-                <Link
-                  to="/auth/forgot-password"
-                  style={{
-                    padding: "7px 12px",
-                    borderRadius: "9px",
-                    border: "1px solid #cbd5e1",
-                    background: "#ffffff",
-                    color: "#334155",
-                    fontSize: "0.8rem",
-                    fontWeight: 600,
-                    textDecoration: "none",
-                  }}
-                >
-                  {t("authExtra.register.resetPasswordLink")}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {errorMsg && (
         <div className="login-error-alert">
           <AlertCircle size={16} />
           <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {successMsg && (
-        <div 
-          className="login-error-alert" 
-          style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#065f46" }}
-        >
-          <CheckCircle2 size={16} />
-          <span>{successMsg}</span>
         </div>
       )}
 
@@ -416,6 +274,65 @@ export default function RegisterPage() {
                 />
               </div>
             </div>
+
+            {emailConflict && (
+              <div className="login-error-alert" style={{ alignItems: "flex-start", marginBottom: 4 }}>
+                <span style={{ lineHeight: 1.5 }}>
+                  {emailConflict === "EMAIL_PENDING_VERIFICATION" ? (
+                    <>
+                      <Trans
+                        i18nKey="authExtra.register.emailPendingInline"
+                        values={{ email }}
+                        components={{
+                          resend: (
+                            <button
+                              type="button"
+                              onClick={handleResendVerification}
+                              disabled={resendingVerification}
+                              style={{
+                                background: "none",
+                                border: "none",
+                                padding: 0,
+                                color: "inherit",
+                                fontWeight: 700,
+                                textDecoration: "underline",
+                                cursor: resendingVerification ? "not-allowed" : "pointer",
+                                font: "inherit",
+                              }}
+                            />
+                          ),
+                        }}
+                      />
+                      {resendSuccessMsg && (
+                        <span style={{ display: "block", marginTop: 4, color: "#059669", fontWeight: 600 }}>
+                          {resendSuccessMsg}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <Trans
+                      i18nKey="authExtra.register.emailExistsInline"
+                      values={{ email }}
+                      components={{
+                        signin: (
+                          <Link
+                            to="/auth/login"
+                            state={{ email: email.trim() }}
+                            style={{ color: "inherit", fontWeight: 700, textDecoration: "underline" }}
+                          />
+                        ),
+                        reset: (
+                          <Link
+                            to="/auth/forgot-password"
+                            style={{ color: "inherit", fontWeight: 700, textDecoration: "underline" }}
+                          />
+                        ),
+                      }}
+                    />
+                  )}
+                </span>
+              </div>
+            )}
 
             <button
               type="submit"

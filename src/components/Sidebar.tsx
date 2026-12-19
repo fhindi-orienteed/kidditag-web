@@ -21,6 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import { useChildren } from '../hooks/useChildren';
 import { useTags } from '../hooks/useTags';
 import { useContacts } from '../hooks/useContacts';
+import { useBilling } from '../hooks/useBilling';
 import { getAppBaseUrl } from '../utils/tagUrl';
 import { buildLocalizedPath, getLanguageOption } from '../utils/i18nRouting';
 
@@ -32,7 +33,17 @@ export default function Sidebar() {
   const { children } = useChildren();
   const { tags } = useTags();
   const { contacts } = useContacts();
+  const { billing } = useBilling();
   const { t, i18n } = useTranslation();
+
+  const activePlanKey = billing?.plan || 'free';
+  const activeSubStatusKey = billing?.subscriptionStatus || 'active';
+  const planLabel = t(`dashboard.planNames.${activePlanKey}`, {
+    defaultValue: t('dashboard.planNames.free'),
+  });
+  const planStatusLabel = t(`dashboard.planStatuses.${activeSubStatusKey}`, {
+    defaultValue: t('dashboard.planStatuses.active'),
+  });
   const currentLang = getLanguageOption(i18n.language).code;
   const appBaseUrl = getAppBaseUrl();
   const privacyUrl = `${appBaseUrl}${buildLocalizedPath('/privacy', currentLang)}`;
@@ -127,7 +138,9 @@ export default function Sidebar() {
           <div className="dash-user-avatar">{initials}</div>
           <div className="dash-user-info">
             <div className="dash-user-name">{displayName}</div>
-            <div className="dash-user-plan">{t('dashboard.planStatus')}</div>
+            <div className="dash-user-plan">
+              {planLabel} • {planStatusLabel}
+            </div>
           </div>
         </div>
       </div>
