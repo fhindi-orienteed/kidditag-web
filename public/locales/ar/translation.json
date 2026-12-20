@@ -387,7 +387,18 @@
     "liveTagScan": "مسح مباشر للبطاقة:",
     "wasScannedAt": "تم مسحها في",
     "viewOnMap": "عرض على الخريطة",
-    "acknowledge": "تأكيد"
+    "acknowledge": "تأكيد",
+    "notifications": {
+      "title": "الإشعارات",
+      "unread": "غير مقروء",
+      "read": "مقروء",
+      "markAllRead": "تحديد الكل كمقروء",
+      "loading": "جاري تحميل الإشعارات...",
+      "emptyTitle": "لا توجد إشعارات بعد",
+      "emptyDesc": "ستظهر هنا تنبيهات مسح البطاقات وتحديثات الحساب ونشاط الفوترة.",
+      "refreshAria": "تحديث الإشعارات",
+      "deleteAria": "حذف الإشعار"
+    }
   },
   "auth": {
     "portalBadge": "بوابة الوالدين",

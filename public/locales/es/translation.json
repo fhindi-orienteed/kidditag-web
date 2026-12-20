@@ -387,7 +387,18 @@
     "liveTagScan": "Escaneo en vivo:",
     "wasScannedAt": "fue escaneado en",
     "viewOnMap": "Ver en el mapa",
-    "acknowledge": "Confirmar"
+    "acknowledge": "Confirmar",
+    "notifications": {
+      "title": "Notificaciones",
+      "unread": "No leída",
+      "read": "Leída",
+      "markAllRead": "Marcar todas como leídas",
+      "loading": "Cargando notificaciones...",
+      "emptyTitle": "Aún no hay notificaciones",
+      "emptyDesc": "Las alertas de escaneo de etiquetas, actualizaciones de cuenta y actividad de facturación aparecerán aquí.",
+      "refreshAria": "Actualizar notificaciones",
+      "deleteAria": "Eliminar notificación"
+    }
   },
   "auth": {
     "portalBadge": "PORTAL DE TUTORES",

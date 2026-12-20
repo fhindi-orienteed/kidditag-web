@@ -52,7 +52,6 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
     { id: 'overview', path: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { id: 'tags', path: '/dashboard/tags', label: 'Smart Tags', icon: Tag, count: currentChild.tags.length },
     { id: 'children', path: '/dashboard/children', label: 'Children Profiles', icon: Users, count: children.length > 0 ? children.length : undefined },
-    { id: 'map', path: '/dashboard/map', label: 'Live Scan Map', icon: MapPin, badge: 'Live' },
     { id: 'contacts', path: '/dashboard/contacts', label: 'Contacts', icon: PhoneCall },
     { id: 'settings', path: '/dashboard/settings', label: 'Settings', icon: Settings }
   ];
@@ -60,7 +59,6 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
   const getPageTitle = () => {
     if (location.pathname === '/dashboard/tags') return 'Smart Tags Manager';
     if (location.pathname.startsWith('/dashboard/children')) return 'Child Profiles';
-    if (location.pathname === '/dashboard/map') return 'Live GPS Scan Radar';
     if (location.pathname === '/dashboard/contacts') return 'Contacts';
     if (location.pathname === '/dashboard/settings') return 'Settings';
     if (location.pathname === '/dashboard/support') return 'Support';
@@ -114,10 +112,10 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
                 <button
                   className="btn-primary"
                   style={{ padding: '6px 14px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6 }}
-                  onClick={() => navigate('/dashboard/map')}
+                  onClick={() => navigate('/dashboard/tags')}
                 >
-                  <MapPin size={14} />
-                  <span>{t('dashboard.viewOnMap')}</span>
+                  <Tag size={14} />
+                  <span>{t('dashboard.smartTags', 'Smart Tags')}</span>
                 </button>
                 <button
                   className="dash-alert-dismiss"
