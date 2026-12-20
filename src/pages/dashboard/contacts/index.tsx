@@ -202,7 +202,7 @@ export default function ContactsPage() {
         </button>
       </div>
 
-      {/* Loading / Error / Empty / 3-Column Card Grid */}
+      {/* Loading / Error / Empty / Contacts Table */}
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
           <Loader2 size={28} className="spin" />
@@ -215,163 +215,253 @@ export default function ContactsPage() {
         <div style={{ background: '#ffffff', borderRadius: 20, padding: 48, textAlign: 'center', border: '1px solid var(--border-card)', color: 'var(--text-muted)' }}>
           <UserRound size={40} style={{ margin: '0 auto 12px', color: 'var(--brand-purple)', opacity: 0.7 }} />
           <p style={{ fontSize: '0.94rem', marginBottom: 18 }}>
-            {isArabic ? 'لم يتم إضافة أي جهة اتصال طوارئ بعد.' : 'No emergency contacts defined yet.'}
+            {isArabic
+              ? 'لم يتم إضافة أي جهة اتصال طوارئ بعد.'
+              : i18n.language === 'es'
+                ? 'Aún no hay contactos de emergencia definidos.'
+                : 'No emergency contacts defined yet.'}
           </p>
           <button className="btn-primary" onClick={openAddModal}>
             <Plus size={15} />
-            <span>{t('dashContacts.addFirstContact')}</span>
+            <span>{t('dashContacts.addNewContact')}</span>
           </button>
         </div>
       ) : (
-        <div className="dash-cards-grid-3">
-          {contacts.map((contact) => {
-            const linkedChildren = contact.children || [];
-            const fullAddress = formatAddress(contact);
-            return (
-              <div key={contact.id} className="contact-grid-card">
-                {/* Card Header: Avatar + Name + Edit/Delete */}
-                <div className="contact-card-head">
-                  <div
-                    className="contact-card-avatar"
-                    style={{
-                      background: '#f4f0ff',
-                      color: '#582be8',
-                      border: '1.5px solid #e4d8ff',
-                    }}
-                  >
-                    {getInitials(contact.name)}
-                  </div>
-
-                  <div className="contact-card-title-col">
-                    <div className="contact-card-title-top">
-                      <h3 className="contact-card-name">{contact.name}</h3>
-                      <div className="contact-card-icon-actions">
-                        <button
-                          type="button"
-                          className="child-icon-action edit"
-                          onClick={() => openEditModal(contact)}
-                          title={t('dashContacts.editContactTitle')}
-                          aria-label={t('dashContacts.editContactTitle')}
-                          style={{ padding: '6px 7px' }}
-                        >
-                          <Pencil size={13} />
-                        </button>
-                        <button
-                          type="button"
-                          className="child-icon-action delete"
-                          onClick={() => handleDelete(contact.id)}
-                          disabled={deletingId === contact.id}
-                          title={t('dashContacts.deleteContactTitle')}
-                          aria-label={t('dashContacts.deleteContactTitle')}
-                        >
-                          {deletingId === contact.id ? <Loader2 size={13} className="spin" /> : <Trash2 size={13} />}
-                        </button>
-                      </div>
-                    </div>
-
-                    {contact.email && (
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {contact.email}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Details Box: Phone, Mobile, Email, Address, Linked Children */}
-                <div className="contact-card-details">
-                  <div className="child-detail-row">
-                    <span className="child-detail-icon green">
-                      <PhoneCall size={13} />
-                    </span>
-                    <div className="child-detail-body">
-                      <span className="child-detail-label" style={{ fontFamily: 'monospace', fontSize: '0.84rem' }}>
-                        {contact.phoneNumber}
-                      </span>
-                    </div>
-                  </div>
-
-                  {contact.mobileNumber && contact.mobileNumber !== contact.phoneNumber && (
-                    <div className="child-detail-row">
-                      <span className="child-detail-icon green">
-                        <Smartphone size={13} />
-                      </span>
-                      <div className="child-detail-body">
-                        <span className="child-detail-label" style={{ fontFamily: 'monospace', fontSize: '0.84rem' }}>
-                          {contact.mobileNumber}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {contact.email && (
-                    <div className="child-detail-row">
-                      <span className="child-detail-icon purple">
-                        <Mail size={13} />
-                      </span>
-                      <div className="child-detail-body">
-                        <span className="child-detail-value" style={{ color: '#140d3a', fontWeight: 500 }}>
-                          {contact.email}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {fullAddress && (
-                    <div className="child-detail-row">
-                      <span className="child-detail-icon amber">
-                        <MapPin size={13} />
-                      </span>
-                      <div className="child-detail-body">
-                        <span className="child-detail-value" style={{ color: '#595573' }}>
-                          {fullAddress}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {contact.notes && (
-                    <div className="child-detail-row">
-                      <span className="child-detail-icon purple">
-                        <FileText size={13} />
-                      </span>
-                      <div className="child-detail-body">
-                        <span className="child-detail-value" style={{ color: '#595573' }}>
-                          {contact.notes}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="child-detail-row">
-                    <span className="child-detail-icon purple">
-                      <Users size={13} />
-                    </span>
-                    <div className="child-detail-body">
-                      {linkedChildren.length > 0 ? (
-                        <div className="child-tag-codes">
-                          {linkedChildren.map((ch) => (
-                            <span key={ch.id} className="child-tag-chip" style={{ fontFamily: 'inherit' }}>
-                              {ch.relationship ? `${ch.name} (${ch.relationship})` : ch.name}
-                            </span>
-                          ))}
+        <div
+          style={{
+            background: '#ffffff',
+            borderRadius: 20,
+            border: '1px solid var(--border-card)',
+            boxShadow: '0 4px 20px rgba(88, 43, 232, 0.04)',
+            overflow: 'hidden',
+          }}
+        >
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+              <thead>
+                <tr
+                  style={{
+                    background: '#faf9fe',
+                    borderBottom: '1px solid #ede9fe',
+                    color: '#64748b',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.04em',
+                    textAlign: isArabic ? 'right' : 'left',
+                  }}
+                >
+                  <th style={{ padding: '13px 18px' }}>
+                    {isArabic ? 'جهة الاتصال' : i18n.language === 'es' ? 'Contacto' : 'Contact'}
+                  </th>
+                  <th style={{ padding: '13px 16px' }}>
+                    {isArabic ? 'الهاتف / الجوال' : i18n.language === 'es' ? 'Teléfono / Móvil' : 'Phone / Mobile'}
+                  </th>
+                  <th style={{ padding: '13px 16px' }}>
+                    {isArabic ? 'الأطفال المرتبطون' : i18n.language === 'es' ? 'Hijos vinculados' : 'Linked Children'}
+                  </th>
+                  <th style={{ padding: '13px 16px' }}>
+                    {isArabic ? 'العنوان' : i18n.language === 'es' ? 'Dirección' : 'Address'}
+                  </th>
+                  <th style={{ padding: '13px 18px', textAlign: isArabic ? 'left' : 'right' }}>
+                    {isArabic ? 'الإجراءات' : i18n.language === 'es' ? 'Acciones' : 'Actions'}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {contacts.map((contact) => {
+                  const linkedChildren = contact.children || [];
+                  const fullAddress = formatAddress(contact);
+                  return (
+                    <tr
+                      key={contact.id}
+                      style={{
+                        borderBottom: '1px solid #f1f5f9',
+                        transition: 'background 0.12s ease',
+                      }}
+                    >
+                      {/* Contact Name + Email */}
+                      <td style={{ padding: '14px 18px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <div
+                            style={{
+                              width: 38,
+                              height: 38,
+                              borderRadius: '50%',
+                              background: '#f4f0ff',
+                              color: '#582be8',
+                              border: '1.5px solid #e4d8ff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: 800,
+                              fontSize: '0.82rem',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {getInitials(contact.name)}
+                          </div>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, color: '#140d3a', fontSize: '0.9rem' }}>
+                              {contact.name}
+                            </div>
+                            {contact.email && (
+                              <div
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                  fontSize: '0.78rem',
+                                  color: '#64748b',
+                                  marginTop: 2,
+                                }}
+                              >
+                                <Mail size={12} color="#8d89a5" />
+                                <span>{contact.email}</span>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      ) : (
-                        <span className="child-detail-value">
-                          {isArabic ? 'غير مرتبط بأي طفل بعد' : 'Not linked to any child yet'}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                      </td>
 
-                {/* Primary Footer Action: Direct Call */}
-                <a href={`tel:${contact.phoneNumber}`} className="contact-card-call-btn">
-                  <PhoneCall size={14} />
-                  <span>{t('dashContacts.call')}</span>
-                </a>
-              </div>
-            );
-          })}
+                      {/* Phone / Mobile */}
+                      <td style={{ padding: '14px 16px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <a
+                            href={`tel:${contact.phoneNumber}`}
+                            dir="ltr"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              fontFamily: 'monospace',
+                              fontSize: '0.84rem',
+                              fontWeight: 600,
+                              color: '#0f172a',
+                              textDecoration: 'none',
+                              width: 'fit-content',
+                            }}
+                          >
+                            <PhoneCall size={13} color="#16a34a" />
+                            <span>{contact.phoneNumber}</span>
+                          </a>
+                          {contact.mobileNumber && contact.mobileNumber !== contact.phoneNumber && (
+                            <a
+                              href={`tel:${contact.mobileNumber}`}
+                              dir="ltr"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                fontFamily: 'monospace',
+                                fontSize: '0.8rem',
+                                color: '#64748b',
+                                textDecoration: 'none',
+                                width: 'fit-content',
+                              }}
+                            >
+                              <Smartphone size={12} color="#16a34a" />
+                              <span>{contact.mobileNumber}</span>
+                            </a>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* Linked Children */}
+                      <td style={{ padding: '14px 16px', maxWidth: 320 }}>
+                        {linkedChildren.length > 0 ? (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                            {linkedChildren.map((ch) => (
+                              <span
+                                key={ch.id}
+                                className="child-tag-chip"
+                                style={{ fontFamily: 'inherit', fontSize: '0.76rem' }}
+                              >
+                                {ch.relationship ? `${ch.name} (${ch.relationship})` : ch.name}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                            {isArabic
+                              ? 'غير مرتبط بأي طفل بعد'
+                              : i18n.language === 'es'
+                                ? 'Sin hijos vinculados'
+                                : 'Not linked yet'}
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Address */}
+                      <td style={{ padding: '14px 16px', color: '#595573', fontSize: '0.82rem', maxWidth: 240 }}>
+                        {fullAddress ? (
+                          <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 5 }}>
+                            <MapPin size={13} color="#d97706" style={{ flexShrink: 0, marginTop: 2 }} />
+                            <span>{fullAddress}</span>
+                          </span>
+                        ) : (
+                          <span style={{ color: '#94a3b8' }}>—</span>
+                        )}
+                      </td>
+
+                      {/* Actions */}
+                      <td style={{ padding: '14px 18px', textAlign: isArabic ? 'left' : 'right' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                          <a
+                            href={`tel:${contact.phoneNumber}`}
+                            title={t('dashContacts.call')}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              padding: '6px 11px',
+                              borderRadius: 9,
+                              background: '#ecfdf5',
+                              border: '1px solid #bbf7d0',
+                              color: '#15803d',
+                              fontSize: '0.78rem',
+                              fontWeight: 700,
+                              textDecoration: 'none',
+                            }}
+                          >
+                            <PhoneCall size={13} />
+                            <span>{t('dashContacts.call')}</span>
+                          </a>
+
+                          <button
+                            type="button"
+                            className="child-icon-action edit"
+                            onClick={() => openEditModal(contact)}
+                            title={t('dashContacts.editContactTitle')}
+                            aria-label={t('dashContacts.editContactTitle')}
+                            style={{ padding: '7px 8px' }}
+                          >
+                            <Pencil size={13} />
+                          </button>
+
+                          <button
+                            type="button"
+                            className="child-icon-action delete"
+                            onClick={() => handleDelete(contact.id)}
+                            disabled={deletingId === contact.id}
+                            title={t('dashContacts.deleteContactTitle')}
+                            aria-label={t('dashContacts.deleteContactTitle')}
+                            style={{ padding: '7px 8px' }}
+                          >
+                            {deletingId === contact.id ? (
+                              <Loader2 size={13} className="spin" />
+                            ) : (
+                              <Trash2 size={13} />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check, X, Copy, ExternalLink, QrCode, Activity, Radio, Droplets, Zap, MapPin, ChevronDown } from 'lucide-react';
+import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check, X, Copy, ExternalLink, QrCode, Activity, Radio, Droplets, Zap, MapPin } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useContacts } from '../../../hooks/useContacts';
 import { useAuth } from '../../../context/AuthContext';
@@ -31,7 +31,12 @@ const PRESET_RELATIONSHIP_VALUES = new Set<string>(
   RELATIONSHIP_OPTIONS.filter((r) => r.value !== 'Other').map((r) => r.value)
 );
 
-type ContactLinkState = Record<number, { relationship: string; customRelationship: string }>;
+interface ContactLinkRow {
+  rowKey: string;
+  contactId: number | '';
+  relationship: string;
+  customRelationship: string;
+}
 
 export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const { t, i18n } = useTranslation();
@@ -54,19 +59,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [newGender, setNewGender] = useState<'male' | 'female'>('male');
   const [newAllergies, setNewAllergies] = useState('');
   const [newMedical, setNewMedical] = useState('');
-  const [newContactLinks, setNewContactLinks] = useState<ContactLinkState>({});
-  const [contactsDropdownOpen, setContactsDropdownOpen] = useState(false);
-  const contactsDropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (contactsDropdownRef.current && !contactsDropdownRef.current.contains(e.target as Node)) {
-        setContactsDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  const [newContactLinks, setNewContactLinks] = useState<ContactLinkRow[]>([]);
   const [addingChild, setAddingChild] = useState(false);
 
   // Edit child details modal state
@@ -77,300 +70,270 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [editGender, setEditGender] = useState<'male' | 'female'>('male');
   const [editAllergies, setEditAllergies] = useState('');
   const [editMedical, setEditMedical] = useState('');
-  const [editContactLinks, setEditContactLinks] = useState<ContactLinkState>({});
+  const [editContactLinks, setEditContactLinks] = useState<ContactLinkRow[]>([]);
   const [savingEdit, setSavingEdit] = useState(false);
 
-  const toggleContactLink = (
-    setter: React.Dispatch<React.SetStateAction<ContactLinkState>>,
-    contactId: number,
-    defaultRelationship?: string | null
-  ) => {
-    setter((prev) => {
-      const next = { ...prev };
-      if (next[contactId]) {
-        delete next[contactId];
-      } else {
-        const rel = defaultRelationship || '';
-        const isPreset = PRESET_RELATIONSHIP_VALUES.has(rel);
-        next[contactId] = {
-          relationship: isPreset ? rel : (rel ? 'Other' : ''),
-          customRelationship: isPreset ? '' : rel,
+  const toSyncPayload = (rows: ContactLinkRow[]) =>
+    rows
+      .filter((r): r is ContactLinkRow & { contactId: number } => typeof r.contactId === 'number')
+      .map((r) => {
+        const resolved =
+          r.relationship === 'Other'
+            ? (r.customRelationship.trim() || 'Other')
+            : r.relationship.trim();
+        return {
+          contactId: r.contactId,
+          relationship: resolved || undefined,
         };
-      }
-      return next;
-    });
-  };
-
-  const toSyncPayload = (links: ContactLinkState) =>
-    Object.entries(links).map(([id, val]) => {
-      const resolved =
-        val.relationship === 'Other'
-          ? (val.customRelationship.trim() || 'Other')
-          : val.relationship.trim();
-      return {
-        contactId: Number(id),
-        relationship: resolved || undefined,
-      };
-    });
+      });
 
   const isSpanish = i18n.language === 'es';
 
+  const addContactRow = (setter: React.Dispatch<React.SetStateAction<ContactLinkRow[]>>) => {
+    setter((prev) => [
+      ...prev,
+      {
+        rowKey: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        contactId: '',
+        relationship: '',
+        customRelationship: '',
+      },
+    ]);
+  };
+
   const renderContactLinksPicker = (
-    links: ContactLinkState,
-    setter: React.Dispatch<React.SetStateAction<ContactLinkState>>
+    rows: ContactLinkRow[],
+    setter: React.Dispatch<React.SetStateAction<ContactLinkRow[]>>
   ) => {
-    const selectedContacts = allContacts.filter((ct) => Boolean(links[ct.id]));
+    const usedIds = new Set(
+      rows
+        .map((r) => r.contactId)
+        .filter((id): id is number => typeof id === 'number')
+    );
+    const canAddMore = rows.length < allContacts.length;
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {/* Multi-Select Dropdown */}
-        <div ref={contactsDropdownRef} style={{ position: 'relative' }}>
-          <button
-            type="button"
-            onClick={() => setContactsDropdownOpen((prev) => !prev)}
+        {rows.length === 0 ? (
+          <div
             style={{
-              width: '100%',
-              padding: '10px 14px',
+              padding: '12px 14px',
               borderRadius: 10,
-              border: contactsDropdownOpen ? '1.5px solid #582be8' : '1px solid #e7e2f5',
-              background: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 8,
-              cursor: 'pointer',
-              fontSize: '0.88rem',
-              color: selectedContacts.length > 0 ? '#140d3a' : '#8d89a5',
-              fontWeight: selectedContacts.length > 0 ? 600 : 400,
-              textAlign: 'start',
-              boxShadow: contactsDropdownOpen ? '0 0 0 3px rgba(88, 43, 232, 0.1)' : 'none',
+              border: '1px dashed #dcd3f7',
+              background: '#faf9fe',
+              color: '#8d89a5',
+              fontSize: '0.82rem',
+              textAlign: 'center',
             }}
           >
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {selectedContacts.length === 0
-                ? isArabic
-                  ? 'اختر جهات اتصال الطوارئ...'
-                  : isSpanish
-                    ? 'Seleccionar contactos de emergencia...'
-                    : 'Select emergency contacts...'
-                : isArabic
-                  ? `تم اختيار ${selectedContacts.length} جهة اتصال`
-                  : isSpanish
-                    ? `${selectedContacts.length} contacto${selectedContacts.length > 1 ? 's' : ''} seleccionado${selectedContacts.length > 1 ? 's' : ''}`
-                    : `${selectedContacts.length} contact${selectedContacts.length > 1 ? 's' : ''} selected`}
-            </span>
-            <ChevronDown
-              size={16}
-              style={{
-                color: '#8d89a5',
-                flexShrink: 0,
-                transform: contactsDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.15s ease',
-              }}
-            />
-          </button>
-
-          {contactsDropdownOpen && (
+            {isArabic
+              ? 'لم يتم ربط أي جهة اتصال بعد. اضغط + لإضافة جهة اتصال.'
+              : isSpanish
+                ? 'Sin contactos vinculados. Pulsa + para añadir un contacto.'
+                : 'No contacts linked yet. Click + to add a contact.'}
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 230, overflowY: 'auto' }}>
+            {/* Column Headers */}
             <div
               style={{
-                position: 'absolute',
-                top: 'calc(100% + 6px)',
-                left: 0,
-                right: 0,
-                zIndex: 30,
-                background: '#ffffff',
-                border: '1.5px solid #e7e2f5',
-                borderRadius: 12,
-                boxShadow: '0 12px 28px rgba(20, 13, 58, 0.12)',
-                maxHeight: 210,
-                overflowY: 'auto',
-                padding: 6,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2,
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr 32px',
+                gap: 8,
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                color: '#8d89a5',
+                textTransform: 'uppercase',
+                letterSpacing: '0.03em',
+                padding: '0 2px',
               }}
             >
-              {allContacts.map((ct) => {
-                const selected = Boolean(links[ct.id]);
-                return (
-                  <button
-                    key={ct.id}
-                    type="button"
-                    onClick={() => toggleContactLink(setter, ct.id, ct.relationship)}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 10,
-                      padding: '8px 10px',
-                      borderRadius: 8,
-                      border: 'none',
-                      background: selected ? '#f5f2ff' : 'transparent',
-                      cursor: 'pointer',
-                      textAlign: 'start',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
-                      <span
-                        style={{
-                          width: 18,
-                          height: 18,
-                          borderRadius: 5,
-                          border: selected ? '1.5px solid #582be8' : '1.5px solid #cbd5e1',
-                          background: selected ? '#582be8' : '#ffffff',
-                          color: '#ffffff',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {selected && <Check size={12} />}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: '0.85rem',
-                          fontWeight: selected ? 700 : 500,
-                          color: selected ? '#582be8' : '#140d3a',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {ct.name}
-                      </span>
-                    </div>
-                    {ct.phoneNumber && (
-                      <span style={{ fontSize: '0.75rem', color: '#8d89a5', flexShrink: 0 }}>
-                        {ct.phoneNumber}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+              <span>{isArabic ? 'جهة الاتصال' : isSpanish ? 'Contacto' : 'Contact'}</span>
+              <span>{isArabic ? 'صلة القرابة' : isSpanish ? 'Parentesco' : 'Relation'}</span>
+              <span />
             </div>
-          )}
-        </div>
 
-        {/* Selected Contacts + Per-Child Relationship */}
-        {selectedContacts.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 7, maxHeight: 160, overflowY: 'auto' }}>
-            {selectedContacts.map((ct) => {
-              const linkVal = links[ct.id];
-              return (
+            {rows.map((row, idx) => (
+              <div key={row.rowKey} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div
-                  key={ct.id}
                   style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 6,
-                    padding: '8px 10px',
-                    borderRadius: 10,
-                    border: '1px solid #ddd6fe',
-                    background: '#faf8ff',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr 32px',
+                    gap: 8,
+                    alignItems: 'center',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '0.83rem', fontWeight: 700, color: '#140d3a' }}>
-                      {ct.name}
-                    </span>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <select
-                        value={linkVal.relationship}
-                        onChange={(e) =>
-                          setter((prev) => ({
-                            ...prev,
-                            [ct.id]: {
-                              ...prev[ct.id],
-                              relationship: e.target.value,
-                            },
-                          }))
-                        }
-                        style={{
-                          padding: '5px 8px',
-                          borderRadius: 8,
-                          border: '1px solid #dcd3f7',
-                          background: '#ffffff',
-                          fontSize: '0.78rem',
-                          fontWeight: 600,
-                          color: linkVal.relationship ? '#140d3a' : '#8d89a5',
-                          minWidth: 140,
-                        }}
-                      >
-                        <option value="">
-                          {isArabic
-                            ? 'صلة القرابة...'
-                            : isSpanish
-                              ? 'Parentesco...'
-                              : 'Select relationship...'}
+                  {/* Contact Dropdown */}
+                  <select
+                    value={row.contactId}
+                    onChange={(e) => {
+                      const nextId = e.target.value ? Number(e.target.value) : '';
+                      const picked = allContacts.find((c) => c.id === nextId);
+                      setter((prev) =>
+                        prev.map((item, i) => {
+                          if (i !== idx) return item;
+                          if (!item.relationship && picked?.relationship) {
+                            const rel = picked.relationship;
+                            const isPreset = PRESET_RELATIONSHIP_VALUES.has(rel);
+                            return {
+                              ...item,
+                              contactId: nextId,
+                              relationship: isPreset ? rel : 'Other',
+                              customRelationship: isPreset ? '' : rel,
+                            };
+                          }
+                          return { ...item, contactId: nextId };
+                        })
+                      );
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '9px 10px',
+                      borderRadius: 10,
+                      border: '1px solid #e7e2f5',
+                      background: '#ffffff',
+                      fontSize: '0.84rem',
+                      fontWeight: row.contactId ? 600 : 400,
+                      color: row.contactId ? '#140d3a' : '#8d89a5',
+                    }}
+                  >
+                    <option value="">
+                      {isArabic
+                        ? 'اختر جهة اتصال...'
+                        : isSpanish
+                          ? 'Seleccionar contacto...'
+                          : 'Select contact...'}
+                    </option>
+                    {allContacts.map((ct) => {
+                      const takenElsewhere = usedIds.has(ct.id) && row.contactId !== ct.id;
+                      return (
+                        <option key={ct.id} value={ct.id} disabled={takenElsewhere}>
+                          {ct.name}
                         </option>
-                        {RELATIONSHIP_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {isArabic ? opt.labelAr : isSpanish ? opt.labelEs : opt.labelEn}
-                          </option>
-                        ))}
-                      </select>
+                      );
+                    })}
+                  </select>
 
-                      <button
-                        type="button"
-                        onClick={() => toggleContactLink(setter, ct.id, ct.relationship)}
-                        aria-label="Remove contact"
-                        style={{
-                          width: 24,
-                          height: 24,
-                          borderRadius: 6,
-                          border: 'none',
-                          background: '#ede9fe',
-                          color: '#582be8',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <X size={13} />
-                      </button>
-                    </div>
-                  </div>
+                  {/* Relationship Dropdown */}
+                  <select
+                    value={row.relationship}
+                    onChange={(e) =>
+                      setter((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, relationship: e.target.value } : item
+                        )
+                      )
+                    }
+                    style={{
+                      width: '100%',
+                      padding: '9px 10px',
+                      borderRadius: 10,
+                      border: '1px solid #e7e2f5',
+                      background: '#ffffff',
+                      fontSize: '0.84rem',
+                      fontWeight: row.relationship ? 600 : 400,
+                      color: row.relationship ? '#140d3a' : '#8d89a5',
+                    }}
+                  >
+                    <option value="">
+                      {isArabic
+                        ? 'صلة القرابة...'
+                        : isSpanish
+                          ? 'Parentesco...'
+                          : 'Select relation...'}
+                    </option>
+                    {RELATIONSHIP_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {isArabic ? opt.labelAr : isSpanish ? opt.labelEs : opt.labelEn}
+                      </option>
+                    ))}
+                  </select>
 
-                  {linkVal.relationship === 'Other' && (
-                    <input
-                      type="text"
-                      value={linkVal.customRelationship}
-                      onChange={(e) =>
-                        setter((prev) => ({
-                          ...prev,
-                          [ct.id]: {
-                            ...prev[ct.id],
-                            customRelationship: e.target.value,
-                          },
-                        }))
-                      }
-                      placeholder={
-                        isArabic
-                          ? 'أدخل صلة القرابة...'
-                          : isSpanish
-                            ? 'Especificar parentesco...'
-                            : 'Specify relationship...'
-                      }
-                      style={{
-                        width: '100%',
-                        padding: '6px 10px',
-                        borderRadius: 8,
-                        border: '1px solid #dcd3f7',
-                        fontSize: '0.78rem',
-                        boxSizing: 'border-box',
-                      }}
-                    />
-                  )}
+                  {/* Remove Row Button */}
+                  <button
+                    type="button"
+                    onClick={() => setter((prev) => prev.filter((_, i) => i !== idx))}
+                    title={isArabic ? 'إزالة' : isSpanish ? 'Eliminar' : 'Remove'}
+                    aria-label="Remove contact row"
+                    style={{
+                      width: 32,
+                      height: 36,
+                      borderRadius: 9,
+                      border: '1px solid #fee2e2',
+                      background: '#fff5f5',
+                      color: '#dc2626',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
-              );
-            })}
+
+                {row.relationship === 'Other' && (
+                  <input
+                    type="text"
+                    value={row.customRelationship}
+                    onChange={(e) =>
+                      setter((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, customRelationship: e.target.value } : item
+                        )
+                      )
+                    }
+                    placeholder={
+                      isArabic
+                        ? 'أدخل صلة القرابة...'
+                        : isSpanish
+                          ? 'Especificar parentesco...'
+                          : 'Specify relationship...'
+                    }
+                    style={{
+                      width: '100%',
+                      padding: '7px 10px',
+                      borderRadius: 8,
+                      border: '1px solid #dcd3f7',
+                      fontSize: '0.8rem',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                )}
+              </div>
+            ))}
           </div>
         )}
+
+        <div>
+          <button
+            type="button"
+            disabled={!canAddMore}
+            onClick={() => addContactRow(setter)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 12px',
+              borderRadius: 9,
+              border: '1px dashed #c4b5fd',
+              background: canAddMore ? '#f5f3ff' : '#f8fafc',
+              color: canAddMore ? '#582be8' : '#94a3b8',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+              cursor: canAddMore ? 'pointer' : 'not-allowed',
+            }}
+          >
+            <Plus size={14} />
+            <span>
+              {isArabic
+                ? 'إضافة جهة اتصال'
+                : isSpanish
+                  ? 'Añadir contacto'
+                  : 'Add Contact'}
+            </span>
+          </button>
+        </div>
       </div>
     );
   };
@@ -462,15 +425,16 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
     setEditGender(child.gender?.toLowerCase() === 'female' ? 'female' : 'male');
     setEditAllergies(child.allergies || '');
     setEditMedical(child.medicalInfo || '');
-    const initialLinks: ContactLinkState = {};
-    for (const c of child.contacts || []) {
+    const initialLinks: ContactLinkRow[] = (child.contacts || []).map((c: any) => {
       const rel = c.relationship || '';
       const isPreset = PRESET_RELATIONSHIP_VALUES.has(rel);
-      initialLinks[c.id] = {
+      return {
+        rowKey: `existing-${c.id}`,
+        contactId: c.id,
         relationship: isPreset ? rel : (rel ? 'Other' : ''),
         customRelationship: isPreset ? '' : rel,
       };
-    }
+    });
     setEditContactLinks(initialLinks);
   };
 
@@ -530,7 +494,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       setNewGender('male');
       setNewAllergies('');
       setNewMedical('');
-      setNewContactLinks({});
+      setNewContactLinks([]);
       setShowAddModal(false);
     } catch (err: any) {
       alert(err.message || t('dashChildren.failedAddChild'));
