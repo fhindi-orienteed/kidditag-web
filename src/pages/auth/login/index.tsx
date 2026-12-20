@@ -143,10 +143,12 @@ export default function LoginPage() {
 
   return (
     <>
-      <div className="login-header">
-        <h1 className="login-title">{t("auth.loginTitle")}</h1>
-        <p className="login-subtitle">{t("auth.loginSubtitle")}</p>
-      </div>
+      {!twoFactorVerified && (
+        <div className="login-header">
+          <h1 className="login-title">{t("auth.loginTitle")}</h1>
+          <p className="login-subtitle">{t("auth.loginSubtitle")}</p>
+        </div>
+      )}
 
       {errorMsg && (
         <div className="login-error-alert">
@@ -159,36 +161,21 @@ export default function LoginPage() {
       {twoFactorVerified ? (
         <div
           style={{
-            background: "#f0fdf4",
-            border: "1.5px solid #bbf7d0",
-            borderRadius: "16px",
-            padding: "28px 20px",
+            padding: "24px 0",
             textAlign: "center",
-            margin: "12px 0 8px",
           }}
         >
-          <div
-            style={{
-              width: "60px",
-              height: "60px",
-              borderRadius: "18px",
-              background: "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)",
-              color: "#16a34a",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              margin: "0 auto 14px",
-              boxShadow: "0 6px 16px rgba(22, 163, 74, 0.16)",
-            }}
-          >
-            <CheckCircle2 size={34} />
-          </div>
+          <CheckCircle2
+            size={64}
+            strokeWidth={1.8}
+            style={{ color: "#16a34a", margin: "0 auto 16px", display: "block" }}
+          />
           <h3
             style={{
-              margin: "0 0 6px",
-              fontSize: "1.12rem",
+              margin: "0 0 8px",
+              fontSize: "1.35rem",
               fontWeight: 800,
-              color: "#14532d",
+              color: "#140d3a",
             }}
           >
             {isArabic ? "تم التحقق بنجاح!" : "Verified Successfully!"}
@@ -196,8 +183,8 @@ export default function LoginPage() {
           <p
             style={{
               margin: 0,
-              fontSize: "0.88rem",
-              color: "#166534",
+              fontSize: "0.92rem",
+              color: "#595573",
             }}
           >
             {isArabic
