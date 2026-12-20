@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import enTranslation from './locales/en/translation.json';
+import esTranslation from './locales/es/translation.json';
 import arTranslation from './locales/ar/translation.json';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANG_CODES } from './utils/i18nRouting';
 
@@ -19,6 +20,7 @@ i18n
     },
     resources: {
       en: { translation: enTranslation },
+      es: { translation: esTranslation },
       ar: { translation: arTranslation },
     },
     interpolation: {
