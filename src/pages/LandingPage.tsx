@@ -6,6 +6,7 @@ import UseCases from '../components/UseCases';
 import Testimonials from '../components/Testimonials';
 import Pricing from '../components/Pricing';
 import Faq from '../components/Faq';
+import ContactSection from '../components/ContactSection';
 import CtaBanner from '../components/CtaBanner';
 import PrivacyRibbon from '../components/PrivacyRibbon';
 import { useWebsiteContext } from '../layout/websiteContext';
@@ -44,10 +45,13 @@ export default function LandingPage({ onOpenActivation: propOpenActivation }: La
       {/* 8. Frequently Asked Questions (Accordion) */}
       <Faq />
 
-      {/* 9. High-impact CTA Banner */}
+      {/* 9. Contact Us Form & Offices */}
+      <ContactSection />
+
+      {/* 10. High-impact CTA Banner */}
       <CtaBanner onOpenActivation={() => onOpenActivation?.()} />
 
-      {/* 10. Privacy & Trust Ribbon */}
+      {/* 11. Privacy & Trust Ribbon */}
       <PrivacyRibbon />
     </>
   );

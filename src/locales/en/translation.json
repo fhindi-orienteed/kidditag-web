@@ -356,6 +356,12 @@
       "past_due": "Past Due",
       "canceled": "Canceled"
     },
+    "upgradeCard": {
+      "badge": "SAVE 20%",
+      "title": "Upgrade to Family Care",
+      "desc": "Unlock more children, live GPS alerts & private proxy calls.",
+      "cta": "Upgrade Plan"
+    },
     "backToSite": "Back to Site",
     "signOut": "Sign Out",
     "searchPlaceholder": "Search tags, contacts...",

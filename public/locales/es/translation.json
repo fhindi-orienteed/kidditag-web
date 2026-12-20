@@ -356,6 +356,12 @@
       "past_due": "Pago vencido",
       "canceled": "Cancelado"
     },
+    "upgradeCard": {
+      "badge": "AHORRA 20%",
+      "title": "Mejora a Plan Familia",
+      "desc": "Desbloquea más hijos, alertas GPS en vivo y llamadas con proxy.",
+      "cta": "Mejorar plan"
+    },
     "backToSite": "Volver al sitio",
     "signOut": "Cerrar sesión",
     "searchPlaceholder": "Buscar etiquetas, contactos...",

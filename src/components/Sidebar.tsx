@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Building2,
   CreditCard,
   ExternalLink,
@@ -9,6 +10,7 @@ import {
   PhoneCall,
   Settings,
   Shield,
+  Sparkles,
   Tag,
   Users,
   X
@@ -198,6 +200,94 @@ export default function Sidebar() {
             <span className="dash-nav-label">{t('dashboard.signOut')}</span>
           </div>
         </button>
+
+        {activePlanKey === 'free' && (
+          <div
+            style={{
+              marginTop: 'auto',
+              paddingTop: 16,
+            }}
+          >
+            <div
+              style={{
+                background: 'linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%)',
+                border: '1.5px solid #ddd6fe',
+                borderRadius: 16,
+                padding: '14px 14px 13px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                <span
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 9,
+                    background: '#582be8',
+                    color: '#ffffff',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Sparkles size={14} />
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 800,
+                    letterSpacing: '0.04em',
+                    padding: '3px 8px',
+                    borderRadius: 999,
+                    background: '#dcfce7',
+                    color: '#15803d',
+                  }}
+                >
+                  {t('dashboard.upgradeCard.badge')}
+                </span>
+              </div>
+
+              <div>
+                <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#140d3a', marginBottom: 3 }}>
+                  {t('dashboard.upgradeCard.title')}
+                </div>
+                <p style={{ margin: 0, fontSize: '0.76rem', color: '#595573', lineHeight: 1.45 }}>
+                  {t('dashboard.upgradeCard.desc')}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  navigate('/dashboard/settings?tab=plan');
+                  setMobileSidebarOpen(false);
+                }}
+                style={{
+                  marginTop: 2,
+                  width: '100%',
+                  padding: '9px 12px',
+                  borderRadius: 10,
+                  border: 'none',
+                  background: 'linear-gradient(135deg, #582be8 0%, #4b22ce 100%)',
+                  color: '#ffffff',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  boxShadow: '0 4px 12px rgba(88, 43, 232, 0.25)',
+                }}
+              >
+                <span>{t('dashboard.upgradeCard.cta')}</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
       </nav>
     </aside>
   );
