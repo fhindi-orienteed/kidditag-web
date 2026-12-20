@@ -9,6 +9,7 @@ export const DEFAULT_LANGUAGE = 'en';
 
 export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'en', label: 'English', shortLabel: 'EN', dir: 'ltr' },
+  { code: 'es', label: 'Español', shortLabel: 'ES', dir: 'ltr' },
   { code: 'ar', label: 'العربية', shortLabel: 'عربي', dir: 'rtl' },
 ];
 

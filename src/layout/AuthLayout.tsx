@@ -5,16 +5,26 @@ import type { AuthContextType } from "../pages/auth/context";
 import LanguageToggle from "../components/LanguageToggle";
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
-import { extractLangFromPathname, stripLangPrefix } from "../utils/i18nRouting";
+import {
+  buildLocalizedPath,
+  extractLangFromPathname,
+  getLanguageOption,
+  stripLangPrefix,
+} from "../utils/i18nRouting";
 
 interface AuthLayoutProps {
   onOpenActivation?: () => void;
 }
 
 export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isAuthenticated } = useAuth();
   const location = useLocation();
+  const activeLang =
+    extractLangFromPathname(location.pathname) || getLanguageOption(i18n.language).code;
+  const privacyPath = buildLocalizedPath("/privacy", activeLang);
+  const termsPath = buildLocalizedPath("/terms", activeLang);
+  const cookiesPath = `${privacyPath}#cookies`;
 
   const strippedPath = stripLangPrefix(location.pathname);
   const isGuestOnlyRoute =
@@ -58,22 +68,10 @@ export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
               </div>
 
               {/* Dynamic Child Route (Login, Register, etc.) */}
-              <Outlet context={contextValue} />
-
-              {/* Tag Activation Quick Link */}
-              <div className="login-card-footer">
-                <p>
-                  {t("auth.haveNewTag")}{" "}
-                  <button
-                    type="button"
-                    className="link-highlight"
-                    onClick={() => {
-                      if (onOpenActivation) onOpenActivation();
-                    }}
-                  >
-                    {t("auth.activateWithoutLogin")}
-                  </button>
-                </p>
+              <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", overflow: "hidden" }}>
+                <div key={location.pathname} className="auth-route-transition">
+                  <Outlet context={contextValue} />
+                </div>
               </div>
             </div>
           </div>
@@ -81,6 +79,46 @@ export default function AuthLayout({ onOpenActivation }: AuthLayoutProps) {
           {/* Right Column: Visual Showcase & Peace of Mind Panel */}
           <LoginPageDetails />
         </div>
+
+        {/* Auth Page Footer: Copyright & Legal Links */}
+        <footer
+          style={{
+            width: "100%",
+            marginTop: 18,
+            padding: "4px 8px",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            gap: "8px 20px",
+            fontSize: "0.8rem",
+            color: "#64748b",
+            boxSizing: "border-box",
+          }}
+        >
+          <span>{t("footer.copyright")}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+            <Link
+              to={privacyPath}
+              style={{ color: "#64748b", textDecoration: "none", fontWeight: 500 }}
+            >
+              {t("footer.privacyPolicy")}
+            </Link>
+            <Link
+              to={termsPath}
+              style={{ color: "#64748b", textDecoration: "none", fontWeight: 500 }}
+            >
+              {t("footer.termsOfService")}
+            </Link>
+            <Link
+              to={cookiesPath}
+              style={{ color: "#64748b", textDecoration: "none", fontWeight: 500 }}
+            >
+              {t("footer.cookies")}
+            </Link>
+          </div>
+        </footer>
       </div>
     </div>
   );

@@ -116,12 +116,14 @@ export default function RegisterPage() {
 
   return (
     <>
-      <div className="login-header">
-        <h1 className="login-title">{t("authExtra.register.title")}</h1>
-        <p className="login-subtitle">
-          {t("authExtra.register.subtitle")}
-        </p>
-      </div>
+      {!isSubmitted && (
+        <div className="login-header">
+          <h1 className="login-title">{t("authExtra.register.title")}</h1>
+          <p className="login-subtitle">
+            {t("authExtra.register.subtitle")}
+          </p>
+        </div>
+      )}
 
       {errorMsg && (
         <div className="login-error-alert">
@@ -132,21 +134,11 @@ export default function RegisterPage() {
 
       {isSubmitted ? (
         <div style={{ textAlign: "center", padding: "20px 0" }}>
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: "50%",
-              background: "#ecfdf5",
-              color: "#059669",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 16,
-            }}
-          >
-            <CheckCircle2 size={36} />
-          </div>
+          <CheckCircle2
+            size={64}
+            strokeWidth={1.8}
+            style={{ color: "#16a34a", margin: "0 auto 16px", display: "block" }}
+          />
           <h2 className="login-title" style={{ fontSize: "1.4rem" }}>{t("authExtra.register.checkInboxTitle")}</h2>
           <p className="login-subtitle" style={{ marginTop: 8 }}>
             <Trans

@@ -1,7 +1,7 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check, X, Copy, ExternalLink, QrCode, Activity, Radio, Droplets, Zap, MapPin } from 'lucide-react';
+import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check, X, Copy, ExternalLink, QrCode, Activity, Radio, Droplets, Zap, MapPin, ChevronDown } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useContacts } from '../../../hooks/useContacts';
 import { useAuth } from '../../../context/AuthContext';
@@ -12,19 +12,19 @@ interface ChildrenPageProps {
 }
 
 const RELATIONSHIP_OPTIONS = [
-  { value: 'Mother', labelEn: 'Mother', labelAr: 'الأم' },
-  { value: 'Father', labelEn: 'Father', labelAr: 'الأب' },
-  { value: 'Guardian', labelEn: 'Guardian', labelAr: 'ولي الأمر' },
-  { value: 'Grandmother', labelEn: 'Grandmother', labelAr: 'الجدة' },
-  { value: 'Grandfather', labelEn: 'Grandfather', labelAr: 'الجد' },
-  { value: 'Aunt', labelEn: 'Aunt', labelAr: 'العمة / الخالة' },
-  { value: 'Uncle', labelEn: 'Uncle', labelAr: 'العم / الخال' },
-  { value: 'Sibling', labelEn: 'Sibling', labelAr: 'أخ / أخت' },
-  { value: 'Nanny / Babysitter', labelEn: 'Nanny / Babysitter', labelAr: 'مربية أطفال' },
-  { value: 'Pediatrician / Doctor', labelEn: 'Pediatrician / Doctor', labelAr: 'طبيب الأطفال' },
-  { value: 'Teacher / School', labelEn: 'Teacher / School', labelAr: 'المعلم / المدرسة' },
-  { value: 'Family Friend', labelEn: 'Family Friend', labelAr: 'صديق العائلة' },
-  { value: 'Other', labelEn: 'Other', labelAr: 'أخرى' },
+  { value: 'Mother', labelEn: 'Mother', labelEs: 'Madre', labelAr: 'الأم' },
+  { value: 'Father', labelEn: 'Father', labelEs: 'Padre', labelAr: 'الأب' },
+  { value: 'Guardian', labelEn: 'Guardian', labelEs: 'Tutor', labelAr: 'ولي الأمر' },
+  { value: 'Grandmother', labelEn: 'Grandmother', labelEs: 'Abuela', labelAr: 'الجدة' },
+  { value: 'Grandfather', labelEn: 'Grandfather', labelEs: 'Abuelo', labelAr: 'الجد' },
+  { value: 'Aunt', labelEn: 'Aunt', labelEs: 'Tía', labelAr: 'العمة / الخالة' },
+  { value: 'Uncle', labelEn: 'Uncle', labelEs: 'Tío', labelAr: 'العم / الخال' },
+  { value: 'Sibling', labelEn: 'Sibling', labelEs: 'Hermano / Hermana', labelAr: 'أخ / أخت' },
+  { value: 'Nanny / Babysitter', labelEn: 'Nanny / Babysitter', labelEs: 'Niñera', labelAr: 'مربية أطفال' },
+  { value: 'Pediatrician / Doctor', labelEn: 'Pediatrician / Doctor', labelEs: 'Pediatra / Médico', labelAr: 'طبيب الأطفال' },
+  { value: 'Teacher / School', labelEn: 'Teacher / School', labelEs: 'Profesor / Colegio', labelAr: 'المعلم / المدرسة' },
+  { value: 'Family Friend', labelEn: 'Family Friend', labelEs: 'Amigo de la familia', labelAr: 'صديق العائلة' },
+  { value: 'Other', labelEn: 'Other', labelEs: 'Otro', labelAr: 'أخرى' },
 ] as const;
 
 const PRESET_RELATIONSHIP_VALUES = new Set<string>(
@@ -55,6 +55,18 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [newAllergies, setNewAllergies] = useState('');
   const [newMedical, setNewMedical] = useState('');
   const [newContactLinks, setNewContactLinks] = useState<ContactLinkState>({});
+  const [contactsDropdownOpen, setContactsDropdownOpen] = useState(false);
+  const contactsDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (contactsDropdownRef.current && !contactsDropdownRef.current.contains(e.target as Node)) {
+        setContactsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
   const [addingChild, setAddingChild] = useState(false);
 
   // Edit child details modal state
@@ -101,128 +113,267 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       };
     });
 
+  const isSpanish = i18n.language === 'es';
+
   const renderContactLinksPicker = (
     links: ContactLinkState,
     setter: React.Dispatch<React.SetStateAction<ContactLinkState>>
-  ) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 220, overflowY: 'auto' }}>
-      {allContacts.map((ct) => {
-        const linkVal = links[ct.id];
-        const selected = Boolean(linkVal);
-        return (
-          <div
-            key={ct.id}
+  ) => {
+    const selectedContacts = allContacts.filter((ct) => Boolean(links[ct.id]));
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {/* Multi-Select Dropdown */}
+        <div ref={contactsDropdownRef} style={{ position: 'relative' }}>
+          <button
+            type="button"
+            onClick={() => setContactsDropdownOpen((prev) => !prev)}
             style={{
+              width: '100%',
+              padding: '10px 14px',
+              borderRadius: 10,
+              border: contactsDropdownOpen ? '1.5px solid #582be8' : '1px solid #e7e2f5',
+              background: '#ffffff',
               display: 'flex',
-              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'space-between',
               gap: 8,
-              padding: '9px 12px',
-              borderRadius: 12,
-              border: selected ? '1.5px solid #582be8' : '1px solid #e7e2f5',
-              background: selected ? '#faf8ff' : '#ffffff',
+              cursor: 'pointer',
+              fontSize: '0.88rem',
+              color: selectedContacts.length > 0 ? '#140d3a' : '#8d89a5',
+              fontWeight: selectedContacts.length > 0 ? 600 : 400,
+              textAlign: 'start',
+              boxShadow: contactsDropdownOpen ? '0 0 0 3px rgba(88, 43, 232, 0.1)' : 'none',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => toggleContactLink(setter, ct.id, ct.relationship)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  background: 'none',
-                  border: 'none',
-                  padding: 0,
-                  cursor: 'pointer',
-                  color: selected ? '#582be8' : '#140d3a',
-                  fontWeight: 600,
-                  fontSize: '0.84rem',
-                  textAlign: 'left',
-                }}
-              >
-                <span
-                  style={{
-                    width: 18,
-                    height: 18,
-                    borderRadius: 5,
-                    border: selected ? '1.5px solid #582be8' : '1.5px solid #cbd5e1',
-                    background: selected ? '#582be8' : '#ffffff',
-                    color: '#ffffff',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  {selected && <Check size={12} />}
-                </span>
-                <span>{ct.name}</span>
-              </button>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {selectedContacts.length === 0
+                ? isArabic
+                  ? 'اختر جهات اتصال الطوارئ...'
+                  : isSpanish
+                    ? 'Seleccionar contactos de emergencia...'
+                    : 'Select emergency contacts...'
+                : isArabic
+                  ? `تم اختيار ${selectedContacts.length} جهة اتصال`
+                  : isSpanish
+                    ? `${selectedContacts.length} contacto${selectedContacts.length > 1 ? 's' : ''} seleccionado${selectedContacts.length > 1 ? 's' : ''}`
+                    : `${selectedContacts.length} contact${selectedContacts.length > 1 ? 's' : ''} selected`}
+            </span>
+            <ChevronDown
+              size={16}
+              style={{
+                color: '#8d89a5',
+                flexShrink: 0,
+                transform: contactsDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.15s ease',
+              }}
+            />
+          </button>
 
-              {selected && (
-                <select
-                  value={linkVal.relationship}
-                  onChange={(e) =>
-                    setter((prev) => ({
-                      ...prev,
-                      [ct.id]: {
-                        ...prev[ct.id],
-                        relationship: e.target.value,
-                      },
-                    }))
-                  }
-                  style={{
-                    padding: '6px 10px',
-                    borderRadius: 8,
-                    border: '1px solid #dcd3f7',
-                    background: '#ffffff',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
-                    color: linkVal.relationship ? '#140d3a' : '#8d89a5',
-                    minWidth: 155,
-                  }}
-                >
-                  <option value="">
-                    {isArabic ? 'صلة القرابة...' : 'Select relationship...'}
-                  </option>
-                  {RELATIONSHIP_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {isArabic ? opt.labelAr : opt.labelEn}
-                    </option>
-                  ))}
-                </select>
-              )}
+          {contactsDropdownOpen && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 'calc(100% + 6px)',
+                left: 0,
+                right: 0,
+                zIndex: 30,
+                background: '#ffffff',
+                border: '1.5px solid #e7e2f5',
+                borderRadius: 12,
+                boxShadow: '0 12px 28px rgba(20, 13, 58, 0.12)',
+                maxHeight: 210,
+                overflowY: 'auto',
+                padding: 6,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 2,
+              }}
+            >
+              {allContacts.map((ct) => {
+                const selected = Boolean(links[ct.id]);
+                return (
+                  <button
+                    key={ct.id}
+                    type="button"
+                    onClick={() => toggleContactLink(setter, ct.id, ct.relationship)}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      padding: '8px 10px',
+                      borderRadius: 8,
+                      border: 'none',
+                      background: selected ? '#f5f2ff' : 'transparent',
+                      cursor: 'pointer',
+                      textAlign: 'start',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+                      <span
+                        style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: 5,
+                          border: selected ? '1.5px solid #582be8' : '1.5px solid #cbd5e1',
+                          background: selected ? '#582be8' : '#ffffff',
+                          color: '#ffffff',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {selected && <Check size={12} />}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '0.85rem',
+                          fontWeight: selected ? 700 : 500,
+                          color: selected ? '#582be8' : '#140d3a',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {ct.name}
+                      </span>
+                    </div>
+                    {ct.phoneNumber && (
+                      <span style={{ fontSize: '0.75rem', color: '#8d89a5', flexShrink: 0 }}>
+                        {ct.phoneNumber}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
+          )}
+        </div>
 
-            {selected && linkVal.relationship === 'Other' && (
-              <input
-                type="text"
-                value={linkVal.customRelationship}
-                onChange={(e) =>
-                  setter((prev) => ({
-                    ...prev,
-                    [ct.id]: {
-                      ...prev[ct.id],
-                      customRelationship: e.target.value,
-                    },
-                  }))
-                }
-                placeholder={isArabic ? 'أدخل صلة القرابة...' : 'Specify relationship...'}
-                style={{
-                  width: '100%',
-                  padding: '7px 10px',
-                  borderRadius: 8,
-                  border: '1px solid #dcd3f7',
-                  fontSize: '0.8rem',
-                  boxSizing: 'border-box',
-                }}
-              />
-            )}
+        {/* Selected Contacts + Per-Child Relationship */}
+        {selectedContacts.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 7, maxHeight: 160, overflowY: 'auto' }}>
+            {selectedContacts.map((ct) => {
+              const linkVal = links[ct.id];
+              return (
+                <div
+                  key={ct.id}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                    padding: '8px 10px',
+                    borderRadius: 10,
+                    border: '1px solid #ddd6fe',
+                    background: '#faf8ff',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.83rem', fontWeight: 700, color: '#140d3a' }}>
+                      {ct.name}
+                    </span>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <select
+                        value={linkVal.relationship}
+                        onChange={(e) =>
+                          setter((prev) => ({
+                            ...prev,
+                            [ct.id]: {
+                              ...prev[ct.id],
+                              relationship: e.target.value,
+                            },
+                          }))
+                        }
+                        style={{
+                          padding: '5px 8px',
+                          borderRadius: 8,
+                          border: '1px solid #dcd3f7',
+                          background: '#ffffff',
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          color: linkVal.relationship ? '#140d3a' : '#8d89a5',
+                          minWidth: 140,
+                        }}
+                      >
+                        <option value="">
+                          {isArabic
+                            ? 'صلة القرابة...'
+                            : isSpanish
+                              ? 'Parentesco...'
+                              : 'Select relationship...'}
+                        </option>
+                        {RELATIONSHIP_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {isArabic ? opt.labelAr : isSpanish ? opt.labelEs : opt.labelEn}
+                          </option>
+                        ))}
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleContactLink(setter, ct.id, ct.relationship)}
+                        aria-label="Remove contact"
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: 6,
+                          border: 'none',
+                          background: '#ede9fe',
+                          color: '#582be8',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {linkVal.relationship === 'Other' && (
+                    <input
+                      type="text"
+                      value={linkVal.customRelationship}
+                      onChange={(e) =>
+                        setter((prev) => ({
+                          ...prev,
+                          [ct.id]: {
+                            ...prev[ct.id],
+                            customRelationship: e.target.value,
+                          },
+                        }))
+                      }
+                      placeholder={
+                        isArabic
+                          ? 'أدخل صلة القرابة...'
+                          : isSpanish
+                            ? 'Especificar parentesco...'
+                            : 'Specify relationship...'
+                      }
+                      style={{
+                        width: '100%',
+                        padding: '6px 10px',
+                        borderRadius: 8,
+                        border: '1px solid #dcd3f7',
+                        fontSize: '0.78rem',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
-        );
-      })}
-    </div>
-  );
+        )}
+      </div>
+    );
+  };
 
   const todayIso = new Date().toISOString().split('T')[0];
 
@@ -863,7 +1014,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
 
               <div style={{ marginBottom: 18 }}>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>
-                  {isArabic ? 'ربط جهات اتصال الطوارئ' : 'Link Emergency Contacts'}
+                  {isArabic ? 'ربط جهات اتصال الطوارئ' : isSpanish ? 'Vincular contactos de emergencia' : 'Link Emergency Contacts'}
                 </label>
                 {allContacts.length === 0 ? (
                   <p style={{ fontSize: '0.8rem', color: '#8d89a5', margin: 0 }}>

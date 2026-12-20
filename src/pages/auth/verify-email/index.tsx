@@ -54,21 +54,8 @@ export default function VerifyEmailPage() {
           <p className="login-subtitle">{t("authExtra.verify.loadingSubtitle")}</p>
         </div>
       ) : isSuccess ? (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: "50%",
-              background: "#ecfdf5",
-              color: "#059669",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <CheckCircle2 size={36} />
-          </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+          <CheckCircle2 size={64} strokeWidth={1.8} style={{ color: "#16a34a", marginBottom: 4 }} />
           <h2 className="login-title">{t("authExtra.verify.successTitle")}</h2>
           <p className="login-subtitle">{message}</p>
           <Link

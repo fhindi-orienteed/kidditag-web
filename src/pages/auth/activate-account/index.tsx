@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Lock, Eye, EyeOff, Loader2, CheckCircle2, AlertTriangle, UserCheck } from 'lucide-react';
+import { Lock, Eye, EyeOff, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import api from '../../../services/api';
 import { extractLangFromPathname } from '../../../utils/i18nRouting';
 
@@ -63,51 +63,35 @@ export default function ActivateAccountPage() {
 
   return (
     <div className="auth-card" style={{ maxWidth: 460, margin: '0 auto' }}>
-      <div className="auth-header" style={{ textAlign: 'center', marginBottom: 24 }}>
-        <div
-          style={{
-            width: 54,
-            height: 54,
-            borderRadius: 16,
-            background: '#f4f0ff',
-            color: '#582be8',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            margin: '0 auto 16px',
-          }}
-        >
-          <UserCheck size={28} />
+      {!success && (
+        <div className="auth-header" style={{ textAlign: 'start', marginBottom: 24 }}>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a', margin: '0 0 8px' }}>
+            {t('authExtra.activate.title')}
+          </h1>
+          <p style={{ color: '#595573', fontSize: '0.92rem', margin: 0 }}>
+            {t('authExtra.activate.subtitle')}
+          </p>
         </div>
-        <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a', margin: '0 0 8px' }}>
-          {t('authExtra.activate.title')}
-        </h1>
-        <p style={{ color: '#595573', fontSize: '0.92rem', margin: 0 }}>
-          {t('authExtra.activate.subtitle')}
-        </p>
-      </div>
+      )}
 
       {success ? (
         <div
           style={{
-            background: '#f0fdf4',
-            border: '1px solid #bbf7d0',
-            borderRadius: 14,
-            padding: 24,
+            padding: '20px 0',
             textAlign: 'center',
           }}
         >
-          <CheckCircle2 size={40} style={{ color: '#16a34a', margin: '0 auto 12px' }} />
-          <h3 style={{ color: '#14532d', fontSize: '1.15rem', fontWeight: 700, margin: '0 0 8px' }}>
+          <CheckCircle2 size={64} strokeWidth={1.8} style={{ color: '#16a34a', margin: '0 auto 16px', display: 'block' }} />
+          <h3 style={{ color: '#140d3a', fontSize: '1.35rem', fontWeight: 800, margin: '0 0 10px' }}>
             {t('authExtra.activate.successTitle')}
           </h3>
-          <p style={{ color: '#166534', fontSize: '0.88rem', lineHeight: 1.5, margin: '0 0 16px' }}>
+          <p style={{ color: '#595573', fontSize: '0.92rem', lineHeight: 1.55, margin: '0 0 24px' }}>
             {t('authExtra.activate.successDesc')}
           </p>
           <Link
             to={loginPath}
             className="btn-primary"
-            style={{ display: 'inline-flex', textDecoration: 'none', padding: '10px 20px', fontSize: '0.9rem' }}
+            style={{ display: 'inline-flex', textDecoration: 'none', padding: '11px 24px', fontSize: '0.92rem' }}
           >
             {t('authExtra.activate.loginNow')}
           </Link>

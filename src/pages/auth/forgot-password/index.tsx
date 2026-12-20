@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
-import { Mail, ArrowLeft, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Mail, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import api from '../../../services/api';
 
 export default function ForgotPasswordPage() {
@@ -30,48 +30,34 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="auth-card" style={{ maxWidth: 460, margin: '0 auto' }}>
-      <div className="auth-header" style={{ textAlign: 'center', marginBottom: 24 }}>
-        <div style={{
-          width: 54,
-          height: 54,
-          borderRadius: 16,
-          background: '#f4f0ff',
-          color: '#582be8',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          margin: '0 auto 16px',
-        }}>
-          <ShieldCheck size={28} />
+      {!success && (
+        <div className="auth-header" style={{ textAlign: 'start', marginBottom: 24 }}>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a', margin: '0 0 8px' }}>
+            {t('authExtra.forgot.title')}
+          </h1>
+          <p style={{ color: '#595573', fontSize: '0.92rem', margin: 0 }}>
+            {t('authExtra.forgot.subtitle')}
+          </p>
         </div>
-        <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#140d3a', margin: '0 0 8px' }}>
-          {t('authExtra.forgot.title')}
-        </h1>
-        <p style={{ color: '#595573', fontSize: '0.92rem', margin: 0 }}>
-          {t('authExtra.forgot.subtitle')}
-        </p>
-      </div>
+      )}
 
       {success ? (
         <div style={{
-          background: '#f0fdf4',
-          border: '1px solid #bbf7d0',
-          borderRadius: 14,
-          padding: 24,
+          padding: '20px 0',
           textAlign: 'center',
         }}>
-          <CheckCircle2 size={40} style={{ color: '#16a34a', margin: '0 auto 12px' }} />
-          <h3 style={{ color: '#14532d', fontSize: '1.1rem', fontWeight: 700, margin: '0 0 8px' }}>
+          <CheckCircle2 size={64} strokeWidth={1.8} style={{ color: '#16a34a', margin: '0 auto 16px', display: 'block' }} />
+          <h3 style={{ color: '#140d3a', fontSize: '1.35rem', fontWeight: 800, margin: '0 0 10px' }}>
             {t('authExtra.forgot.successTitle')}
           </h3>
-          <p style={{ color: '#166534', fontSize: '0.88rem', lineHeight: 1.5, margin: '0 0 20px' }}>
+          <p style={{ color: '#595573', fontSize: '0.92rem', lineHeight: 1.55, margin: '0 0 24px' }}>
             <Trans
               i18nKey="authExtra.forgot.successDesc"
               values={{ email }}
-              components={{ strong: <strong /> }}
+              components={{ strong: <strong style={{ color: '#140d3a' }} /> }}
             />
           </p>
-          <Link to="/auth/login" className="btn-primary" style={{ display: 'inline-flex', textDecoration: 'none', padding: '10px 20px', fontSize: '0.9rem' }}>
+          <Link to="/auth/login" className="btn-primary" style={{ display: 'inline-flex', textDecoration: 'none', padding: '11px 24px', fontSize: '0.92rem' }}>
             {t('authExtra.forgot.returnToLogin')}
           </Link>
         </div>

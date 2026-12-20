@@ -81,17 +81,60 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
             </ul>
           </div>
 
-          {/* Col 4: Support */}
+          {/* Col 4: Offices & Contact */}
           <div className="footer-col">
-            <div className="footer-support-card">
-              <h5>
-                <Phone size={16} />
-                <span>{t('footer.supportTitle')}</span>
-              </h5>
-              <p>{t('footer.supportDesc')}</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.82rem', fontWeight: 600, color: 'var(--brand-purple)' }}>
-                <span>{t('footer.hotline')}</span>
-                <span>{t('footer.liveChat')}</span>
+            <h4>{t('footer.officesTitle')}</h4>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#140d3a' }}>
+                  {t('footer.officeSpain')}
+                </span>
+                <span style={{ fontSize: '0.82rem', color: '#595573', lineHeight: 1.45 }}>
+                  Rúa do Pintor Luis Mosquera, 6, 15008 A Coruña
+                </span>
+                <a
+                  href="tel:+34665091344"
+                  dir="ltr"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    color: 'var(--brand-purple)',
+                    textDecoration: 'none',
+                    width: 'fit-content',
+                  }}
+                >
+                  <Phone size={13} />
+                  <span>+34665091344</span>
+                </a>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#140d3a' }}>
+                  {t('footer.officePalestine')}
+                </span>
+                <span style={{ fontSize: '0.82rem', color: '#595573', lineHeight: 1.45 }}>
+                  Sufyan Street, P400 Nablus, Palestine.
+                </span>
+                <a
+                  href="tel:+970597262705"
+                  dir="ltr"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    color: 'var(--brand-purple)',
+                    textDecoration: 'none',
+                    width: 'fit-content',
+                  }}
+                >
+                  <Phone size={13} />
+                  <span>+970597262705</span>
+                </a>
               </div>
             </div>
           </div>
