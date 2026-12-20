@@ -103,7 +103,7 @@
     "supportDesc": "Our digital support desk is standing by around the clock for account setup, QR profile help, and emergency guidance.",
     "hotline": "📞 Hotline: 1-800-KID-SAFE",
     "liveChat": "💬 Live Agent Chat Available",
-    "copyright": "© 2026 KiddieTag Technologies Inc. All rights reserved.",
+    "copyright": "© 2026 KiddieTag. All rights reserved.",
     "aboutUs": "About Us",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
@@ -460,7 +460,7 @@
     "noticeTitle": "Emergency Medical & 911 Notice",
     "noticeBody": "KiddieTag provides rapid communication facilitation between lost children finders and caregivers. <strong>KiddieTag is not a substitute for municipal emergency services.</strong> In life-threatening emergencies, finders and caregivers should always dial 911 immediately.",
     "s1Title": "1. Digital Service Overview",
-    "s1Body": "KiddieTag Technologies Inc. (\"KiddieTag\", \"we\", \"us\") provides a 100% digital cloud software platform (SaaS) for creating child emergency profiles, generating downloadable QR codes and printable safety ID badges, and delivering live GPS scan notifications. KiddieTag does not sell or ship physical goods.",
+    "s1Body": "KiddieTag (\"we\", \"us\") provides a 100% digital cloud software platform (SaaS) for creating child emergency profiles, generating downloadable QR codes and printable safety ID badges, and delivering live GPS scan notifications. KiddieTag does not sell or ship physical goods.",
     "s2Title": "2. Caregiver Responsibilities",
     "s2Intro": "By creating a digital child safety profile and QR tag, you represent and warrant that:",
     "s2List": [
@@ -477,7 +477,7 @@
     "s5Body": "While KiddieTag provides high-availability cloud servers (99.98% uptime) and encrypted telecommunication proxies, KiddieTag cannot guarantee third-party mobile carrier cellular reception, finder GPS device accuracy, or smartphone battery conditions during emergency incidents.",
     "s6Title": "6. Questions Regarding Terms",
     "s6Body": "For legal questions, school district licensing contracts, or compliance documentation, contact:",
-    "s6Email": "Legal Dept: <strong>legal@kidditag.com</strong> • KiddieTag Technologies Inc."
+    "s6Email": "Legal Dept: <strong>legal@kidditag.com</strong> • KiddieTag"
   },
   "contact": {
     "pill": "24/7 DEDICATED CAREGIVER SUPPORT",
