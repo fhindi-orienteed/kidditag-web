@@ -387,7 +387,18 @@
     "liveTagScan": "Live Tag Scan:",
     "wasScannedAt": "was scanned at",
     "viewOnMap": "View on Map",
-    "acknowledge": "Acknowledge"
+    "acknowledge": "Acknowledge",
+    "notifications": {
+      "title": "Notifications",
+      "unread": "Unread",
+      "read": "Read",
+      "markAllRead": "Mark all read",
+      "loading": "Loading notifications...",
+      "emptyTitle": "No notifications yet",
+      "emptyDesc": "Tag scan alerts, account updates, and billing activity will appear here.",
+      "refreshAria": "Refresh notifications",
+      "deleteAria": "Delete notification"
+    }
   },
   "auth": {
     "portalBadge": "CAREGIVER PORTAL",

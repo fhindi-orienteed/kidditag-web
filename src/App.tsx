@@ -22,7 +22,6 @@ import DashboardPage from "./pages/DashboardPage";
 import TagsPage from "./pages/dashboard/tags";
 import ChildrenPage from "./pages/dashboard/children";
 import ChildDetailsPage from "./pages/dashboard/children/details";
-import MapPage from "./pages/dashboard/map";
 import ContactsPage from "./pages/dashboard/contacts";
 import SettingsPage from "./pages/dashboard/settings";
 import DashboardSupportPage from "./pages/dashboard/support";
@@ -131,7 +130,6 @@ export default function App() {
           element={<ChildrenPage onOpenActivation={handleOpenActivation} />}
         />
         <Route path="children/:id" element={<ChildDetailsPage />} />
-        <Route path="map" element={<MapPage />} />
         <Route path="contacts" element={<ContactsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="support" element={<DashboardSupportPage />} />

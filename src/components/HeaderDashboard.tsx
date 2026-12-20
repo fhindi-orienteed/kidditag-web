@@ -1,6 +1,5 @@
 import {
   AlertTriangle,
-  Bell,
   Menu,
   Search,
   X,
@@ -21,6 +20,7 @@ import { useChildren } from '../hooks/useChildren';
 import { useTags } from '../hooks/useTags';
 import { useContacts } from '../hooks/useContacts';
 import LanguageToggle from './LanguageToggle';
+import NotificationDropdown from './NotificationDropdown';
 
 interface HeaderDashboardProps {
   onOpenActivation?: () => void;
@@ -247,15 +247,8 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
           {/* Language Toggle */}
           <LanguageToggle />
 
-          {/* Notification Bell */}
-          <button
-            className="dash-bell-btn"
-            onClick={() => navigate('/dashboard/map')}
-            title="View Scan Alerts"
-          >
-            <Bell size={18} />
-            <span className="dash-bell-count">1</span>
-          </button>
+          {/* Notification Bell Dropdown */}
+          <NotificationDropdown />
         </div>
       </header>
 
@@ -275,10 +268,10 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
           <div className="lost-mode-banner-actions">
             <button
               className="lost-banner-map-btn"
-              onClick={() => navigate('/dashboard/map')}
+              onClick={() => navigate('/dashboard/tags')}
             >
-              <MapPin size={13} />
-              <span>{t('dashboard.liveMap')}</span>
+              <Tag size={13} />
+              <span>{t('dashboard.smartTags', 'Smart Tags')}</span>
             </button>
             <button
               className="lost-banner-deactivate-btn"
