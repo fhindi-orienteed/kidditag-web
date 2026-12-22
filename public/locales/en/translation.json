@@ -53,7 +53,7 @@
     "step3": {
       "step": "STEP 03",
       "title": "Get reunited instantly",
-      "desc": "When someone scans the QR code, they can immediately contact you with 1-click without revealing your phone number, view crucial medical notes, and share live GPS location.",
+      "desc": "When someone scans the QR code, they can immediately contact you with 1-click via call, WhatsApp, or SMS, view crucial medical notes, and share live GPS location.",
       "link": "Read how instant alerts work"
     }
   },
@@ -65,7 +65,7 @@
     "q2": "What happens if our phone number or allergy info changes?",
     "a2": "You can update your child's profile anytime from your online dashboard. Because every QR code links to your dynamic cloud profile, changes take effect immediately in real time without needing to regenerate or reprint your QR code.",
     "q3": "How is our family's address & personal data kept safe?",
-    "a3": "You have complete control over what is displayed. We never display home addresses or private identifiers. You can also enable our safe-call proxy routing so your personal cell phone number remains hidden from finders.",
+    "a3": "You have complete control over what is displayed. We never display home addresses or private identifiers, and you can pause or update your child's profile anytime from your dashboard.",
     "q4": "Can schools, camps, or daycares use KiddieTag for groups?",
     "a4": "Yes! Our Advance software plan is built for schools, field trips, daycares, sports leagues, and summer camps. It includes unlimited digital child profiles, multi-admin caregiver access, centralized live GPS alerts, and bulk printable PDF badges."
   },
@@ -261,19 +261,19 @@
   "testimonials": {
     "pill": "PARENT REVIEWS",
     "title": "What caring parents say",
-    "ratingText": "<strong>4.9 / 5.0</strong> (over 3,420+ verified reviews)",
+    "ratingText": "Loved by <strong>Early Beta Parents</strong>",
     "rev1Quote": "“My 4-year-old wandered off in Disney World for 4 minutes. A kind family scanned his KiddieTag QR card and called me instantly. Best peace of mind I ever spent.”",
     "rev1Author": "Laura M.",
     "rev1Loc": "Orlando, FL",
-    "rev1Tag": "Verified Parent of 2",
+    "rev1Tag": "Early Parent of 2",
     "rev2Quote": "“Our son has a severe nut allergy and non-verbal autism. Having his allergy & calm-down notes pop up when scanned gives our whole family immense relief.”",
     "rev2Author": "David R.",
     "rev2Loc": "Denver, CO",
-    "rev2Tag": "Verified School Parent",
+    "rev2Tag": "Early School Parent",
     "rev3Quote": "“The scan alerted me with the exact GPS pin on Google Maps within seconds of a staff member scanning his printed QR badge at the airport. Worth every single penny!”",
     "rev3Author": "Priya S.",
     "rev3Loc": "Chicago, IL",
-    "rev3Tag": "Verified Frequent Traveler"
+    "rev3Tag": "Early Frequent Traveler"
   },
   "pricingDetails": {
     "freeLabel": "Free",
@@ -293,8 +293,8 @@
       "<strong>Up to 10 children & smart tags</strong>",
       "Instant SMS & WhatsApp alert broadcasts",
       "<strong>Live GPS location</strong> on scan map",
-      "Safe Proxy calling (hides your personal number)",
-      "Priority 24/7 emergency dispatch support"
+      "Multiple emergency contacts per child",
+      "Printable PDF & PNG safety ID badges"
     ],
     "advanceName": "Advance",
     "advanceDesc": "Built for schools, camps & commercial organizations",
