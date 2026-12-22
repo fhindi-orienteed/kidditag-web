@@ -216,10 +216,10 @@
   "demo": {
     "pill": "INTERACTIVE DEMO",
     "title": "Experience the tag scan in action",
-    "desc": "Try scanning with your phone's camera or click the interactive demo below to see what a Good Samaritan sees when they scan this child's KiddieTag.",
+    "desc": "Try scanning the QR code with your phone's camera or click the interactive demo below to see what a Good Samaritan sees when they scan a child's KiddieTag.",
     "qrTitle": "Click to simulate scan",
     "scanningBtn": "⚡ SCANNING TAG...",
-    "scanBtn": "⚡ SCAN OR CLICK TO SEE HOW IT WORKS",
+    "scanBtn": "Try Live Interactive Demo",
     "helperText": "Point your phone camera at the code or click the button above to simulate a live tag scan.",
     "tabFinder": "Finder View",
     "tabParent": "Parent Dashboard",
