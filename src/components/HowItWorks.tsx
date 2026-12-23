@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 interface HowItWorksProps {
   onOpenActivation?: () => void;
@@ -21,8 +22,9 @@ interface StepItem {
   colorClass: string;
 }
 
-export default function HowItWorks({ onOpenActivation }: HowItWorksProps) {
-  const { t } = useTranslation();
+export default function HowItWorks({ onOpenActivation: _onOpenActivation }: HowItWorksProps) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
 
   const steps: StepItem[] = [
     {
@@ -75,11 +77,11 @@ export default function HowItWorks({ onOpenActivation }: HowItWorksProps) {
                 <h3 className="step-title">{item.title}</h3>
                 <p className="step-desc">{item.desc}</p>
                 <a
-                  href="#pricing"
+                  href={`/${i18n.language}/register`}
                   className="step-link"
                   onClick={(e) => {
                     e.preventDefault();
-                    onOpenActivation?.();
+                    navigate(`/${i18n.language}/register`);
                   }}
                 >
                   <span>{item.linkText}</span>

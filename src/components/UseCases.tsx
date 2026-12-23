@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 interface UseCasesProps {
   onOpenActivation?: () => void;
@@ -21,8 +22,9 @@ interface CaseItem {
   colorClass: string;
 }
 
-export default function UseCases({ onOpenActivation }: UseCasesProps) {
-  const { t } = useTranslation();
+export default function UseCases({ onOpenActivation: _onOpenActivation }: UseCasesProps) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
 
   const cases: CaseItem[] = [
     {
@@ -78,11 +80,11 @@ export default function UseCases({ onOpenActivation }: UseCasesProps) {
                 <h3 className="use-case-title">{item.title}</h3>
                 <p className="use-case-desc">{item.desc}</p>
                 <a
-                  href="#pricing"
+                  href={`/${i18n.language}/register`}
                   className="use-case-link"
                   onClick={(e) => {
                     e.preventDefault();
-                    onOpenActivation?.();
+                    navigate(`/${i18n.language}/register`);
                   }}
                 >
                   <span>{item.linkText}</span>
