@@ -56,6 +56,27 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [newFirstName, setNewFirstName] = useState('');
   const [newLastName, setNewLastName] = useState('');
   const [newBirthDate, setNewBirthDate] = useState('');
+  const [newChildErrors, setNewChildErrors] = useState<{ firstName?: string; lastName?: string; birthDate?: string }>({});
+  const newFirstNameRef = useRef<HTMLInputElement>(null);
+  const newLastNameRef = useRef<HTMLInputElement>(null);
+  const newBirthDateRef = useRef<HTMLInputElement>(null);
+
+  const validateNewChildField = (field: 'firstName' | 'lastName' | 'birthDate', value: string): string | undefined => {
+    const trimmed = value.trim();
+    if (field === 'firstName') {
+      if (!trimmed) return isArabic ? 'الاسم الأول مطلوب.' : 'First name is required.';
+      return undefined;
+    }
+    if (field === 'lastName') {
+      if (!trimmed) return isArabic ? 'اسم العائلة مطلوب.' : 'Last name is required.';
+      return undefined;
+    }
+    if (field === 'birthDate') {
+      if (!trimmed) return isArabic ? 'تاريخ الميلاد مطلوب.' : 'Date of birth is required.';
+      return undefined;
+    }
+    return undefined;
+  };
   const [newGender, setNewGender] = useState<'male' | 'female'>('male');
   const [newAllergies, setNewAllergies] = useState('');
   const [newMedical, setNewMedical] = useState('');
@@ -469,7 +490,22 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   // Handle adding new real child
   const handleAddChild = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newFirstName.trim() || !newLastName.trim() || !newBirthDate) return;
+    const errors: { firstName?: string; lastName?: string; birthDate?: string } = {};
+    const firstErr = validateNewChildField('firstName', newFirstName);
+    const lastErr = validateNewChildField('lastName', newLastName);
+    const birthErr = validateNewChildField('birthDate', newBirthDate);
+    if (firstErr) errors.firstName = firstErr;
+    if (lastErr) errors.lastName = lastErr;
+    if (birthErr) errors.birthDate = birthErr;
+
+    if (Object.keys(errors).length > 0) {
+      setNewChildErrors(errors);
+      if (errors.firstName) newFirstNameRef.current?.focus();
+      else if (errors.lastName) newLastNameRef.current?.focus();
+      else if (errors.birthDate) newBirthDateRef.current?.focus();
+      return;
+    }
+    setNewChildErrors({});
     setAddingChild(true);
     try {
       const firstName = newFirstName.trim();
@@ -495,6 +531,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       setNewAllergies('');
       setNewMedical('');
       setNewContactLinks([]);
+      setNewChildErrors({});
       setShowAddModal(false);
     } catch (err: any) {
       alert(err.message || t('dashChildren.failedAddChild'));
@@ -887,31 +924,55 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
           <div className="modal-content-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 500, padding: 24 }}>
             <h3 style={{ margin: '0 0 18px 0', fontSize: '1.2rem', fontWeight: 700 }}>{t('dashChildren.addModalTitle')}</h3>
-            <form onSubmit={handleAddChild}>
+            <form onSubmit={handleAddChild} noValidate dir={isArabic ? 'rtl' : 'ltr'}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.firstNameLabel')}</label>
                   <input
+                    ref={newFirstNameRef}
                     type="text"
                     className="dash-input"
                     placeholder={t('dashChildren.firstNamePlaceholder')}
                     value={newFirstName}
-                    onChange={(e) => setNewFirstName(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
-                    required
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewFirstName(val);
+                      if (newChildErrors.firstName) {
+                        setNewChildErrors((prev) => ({ ...prev, firstName: validateNewChildField('firstName', val) }));
+                      }
+                    }}
+                    aria-invalid={Boolean(newChildErrors.firstName)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: `1px solid ${newChildErrors.firstName ? '#dc2626' : '#e7e2f5'}` }}
                   />
+                  {newChildErrors.firstName && (
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: 4, fontWeight: 500 }}>
+                      {newChildErrors.firstName}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.lastNameLabel')}</label>
                   <input
+                    ref={newLastNameRef}
                     type="text"
                     className="dash-input"
                     placeholder={t('dashChildren.lastNamePlaceholder')}
                     value={newLastName}
-                    onChange={(e) => setNewLastName(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
-                    required
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewLastName(val);
+                      if (newChildErrors.lastName) {
+                        setNewChildErrors((prev) => ({ ...prev, lastName: validateNewChildField('lastName', val) }));
+                      }
+                    }}
+                    aria-invalid={Boolean(newChildErrors.lastName)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: `1px solid ${newChildErrors.lastName ? '#dc2626' : '#e7e2f5'}` }}
                   />
+                  {newChildErrors.lastName && (
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: 4, fontWeight: 500 }}>
+                      {newChildErrors.lastName}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -919,14 +980,26 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.birthDateLabel')}</label>
                   <input
+                    ref={newBirthDateRef}
                     type="date"
                     className="dash-input"
                     max={todayIso}
                     value={newBirthDate}
-                    onChange={(e) => setNewBirthDate(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
-                    required
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewBirthDate(val);
+                      if (newChildErrors.birthDate) {
+                        setNewChildErrors((prev) => ({ ...prev, birthDate: validateNewChildField('birthDate', val) }));
+                      }
+                    }}
+                    aria-invalid={Boolean(newChildErrors.birthDate)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: `1px solid ${newChildErrors.birthDate ? '#dc2626' : '#e7e2f5'}` }}
                   />
+                  {newChildErrors.birthDate && (
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: 4, fontWeight: 500 }}>
+                      {newChildErrors.birthDate}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.sexLabel')}</label>
