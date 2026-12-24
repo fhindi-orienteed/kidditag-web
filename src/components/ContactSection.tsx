@@ -27,7 +27,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="section-padding" style={{ background: '#faf9fe' }}>
+    <section id="contact" className="section-padding" style={{ background: '#faf9fe', padding: '88px 0' }}>
       <div className="container">
         <div className="section-header" style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 44px' }}>
           <div className="section-pill purple" style={{ marginBottom: 12 }}>
@@ -45,32 +45,25 @@ export default function ContactSection() {
         <div className="contact-grid">
           {/* Left: Contact Form */}
           <div className="contact-form-card">
-            <h3>{t('contact.formTitle')}</h3>
-            <p className="contact-form-desc">{t('contact.formDesc')}</p>
-
             {submitted ? (
-              <div style={{ textAlign: 'center', padding: '28px 12px' }}>
+              <div style={{ textAlign: 'center', padding: '48px 16px' }}>
                 <CheckCircle2
-                  size={56}
+                  size={60}
                   strokeWidth={1.8}
-                  style={{ color: '#16a34a', margin: '0 auto 14px', display: 'block' }}
+                  style={{ color: '#16a34a', margin: '0 auto 16px', display: 'block' }}
                 />
-                <h4 style={{ margin: '0 0 8px', fontSize: '1.2rem', fontWeight: 800, color: '#140d3a' }}>
+                <h4 style={{ margin: '0 0 8px', fontSize: '1.25rem', fontWeight: 800, color: '#140d3a' }}>
                   {t('contact.successTitle')}
                 </h4>
-                <p style={{ margin: '0 0 20px', fontSize: '0.9rem', color: '#595573' }}>
+                <p style={{ margin: 0, fontSize: '0.92rem', color: '#595573', lineHeight: 1.55 }}>
                   {t('contact.successDesc')}
                 </p>
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() => setSubmitted(false)}
-                >
-                  {t('contact.sendBtn')}
-                </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="contact-form">
+              <>
+                <h3>{t('contact.formTitle')}</h3>
+                <p className="contact-form-desc">{t('contact.formDesc')}</p>
+                <form onSubmit={handleSubmit} className="contact-form">
                 <div className="form-group-row">
                   <div className="form-group">
                     <label htmlFor="home-contact-name">{t('contact.fullName')}</label>
@@ -128,19 +121,24 @@ export default function ContactSection() {
                   <ArrowRight size={16} />
                 </button>
               </form>
+              </>
             )}
           </div>
 
           {/* Right: Offices & Direct Contact */}
           <div className="contact-info-stack" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="contact-info-card">
-              <div className="contact-info-item" style={{ alignItems: 'flex-start' }}>
-                <div className="contact-info-icon">
+              <div className="info-item">
+                <div className="info-icon purple">
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <h4 style={{ margin: '0 0 4px' }}>{t('footer.officeSpain')}</h4>
-                  <p style={{ margin: '0 0 6px' }}>Rúa do Pintor Luis Mosquera, 6, 15008 A Coruña</p>
+                  <h4 style={{ margin: '0 0 4px', fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-heading)' }}>
+                    {t('footer.officeSpain')}
+                  </h4>
+                  <p style={{ margin: '0 0 6px', fontSize: '0.86rem', fontWeight: 400, color: 'var(--text-body)', lineHeight: 1.45 }}>
+                    Rúa do Pintor Luis Mosquera, 6, 15008 A Coruña
+                  </p>
                   <a
                     href="tel:+34665091344"
                     dir="ltr"
@@ -151,22 +149,26 @@ export default function ContactSection() {
                       fontWeight: 700,
                       color: 'var(--brand-purple)',
                       textDecoration: 'none',
-                      fontSize: '0.9rem',
+                      fontSize: '0.88rem',
                     }}
                   >
                     <Phone size={14} />
-                    <span>+34665091344</span>
+                    <span style={{ color: 'var(--brand-purple)', fontSize: '0.88rem' }}>+34665091344</span>
                   </a>
                 </div>
               </div>
 
-              <div className="contact-info-item" style={{ alignItems: 'flex-start' }}>
-                <div className="contact-info-icon">
+              <div className="info-item">
+                <div className="info-icon green">
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <h4 style={{ margin: '0 0 4px' }}>{t('footer.officePalestine')}</h4>
-                  <p style={{ margin: '0 0 6px' }}>Sufyan Street, P400 Nablus, Palestine.</p>
+                  <h4 style={{ margin: '0 0 4px', fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-heading)' }}>
+                    {t('footer.officePalestine')}
+                  </h4>
+                  <p style={{ margin: '0 0 6px', fontSize: '0.86rem', fontWeight: 400, color: 'var(--text-body)', lineHeight: 1.45 }}>
+                    Sufyan Street, P400 Nablus, Palestine.
+                  </p>
                   <a
                     href="tel:+970597262705"
                     dir="ltr"
@@ -177,29 +179,33 @@ export default function ContactSection() {
                       fontWeight: 700,
                       color: 'var(--brand-purple)',
                       textDecoration: 'none',
-                      fontSize: '0.9rem',
+                      fontSize: '0.88rem',
                     }}
                   >
                     <Phone size={14} />
-                    <span>+970597262705</span>
+                    <span style={{ color: 'var(--brand-purple)', fontSize: '0.88rem' }}>+970597262705</span>
                   </a>
                 </div>
               </div>
 
-              <div className="contact-info-item" style={{ alignItems: 'flex-start' }}>
-                <div className="contact-info-icon">
+              <div className="info-item">
+                <div className="info-icon violet">
                   <Mail size={18} />
                 </div>
                 <div>
-                  <h4 style={{ margin: '0 0 4px' }}>{t('contact.emailDeskTitle')}</h4>
-                  <p style={{ margin: '0 0 4px' }}>{t('contact.emailDeskSub')}</p>
+                  <h4 style={{ margin: '0 0 4px', fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-heading)' }}>
+                    {t('contact.emailDeskTitle')}
+                  </h4>
+                  <p style={{ margin: '0 0 4px', fontSize: '0.84rem', fontWeight: 400, color: 'var(--text-muted)' }}>
+                    {t('contact.emailDeskSub')}
+                  </p>
                   <a
                     href="mailto:support@kidditag.com"
                     style={{
                       fontWeight: 700,
                       color: 'var(--brand-purple)',
                       textDecoration: 'none',
-                      fontSize: '0.9rem',
+                      fontSize: '0.88rem',
                     }}
                   >
                     support@kidditag.com
@@ -208,9 +214,9 @@ export default function ContactSection() {
               </div>
             </div>
 
-            <div className="contact-trust-box">
-              <ShieldCheck size={18} style={{ color: 'var(--brand-purple)', flexShrink: 0 }} />
-              <p style={{ margin: 0 }}>
+            <div className="contact-trust-card" style={{ alignItems: 'flex-start' }}>
+              <ShieldCheck size={18} style={{ color: '#15803d', flexShrink: 0, marginTop: 2 }} />
+              <p>
                 <Trans i18nKey="contact.trustGuarantee" components={{ strong: <strong /> }} />
               </p>
             </div>
