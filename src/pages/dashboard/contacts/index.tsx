@@ -669,7 +669,7 @@ export default function ContactsPage() {
                       }
                     }}
                     onBlur={() => handleFieldBlur('phoneNumber')}
-                    placeholder={isArabic ? 'مثال: +966 50 123 4567' : 'e.g. +34 665 091 344'}
+                    placeholder={isArabic ? 'مثال: \u200e+966 50 123 4567' : 'e.g. +34 665 091 344'}
                     aria-invalid={Boolean(fieldErrors.phoneNumber)}
                     style={{
                       ...INPUT_STYLE,
@@ -691,7 +691,7 @@ export default function ContactsPage() {
                     type="tel"
                     value={formData.mobileNumber}
                     onChange={(e) => setFormData((prev) => ({ ...prev, mobileNumber: e.target.value }))}
-                    placeholder={isArabic ? 'مثال: +966 55 987 6543' : 'e.g. +34 600 000 000'}
+                    placeholder={isArabic ? 'مثال: \u200e+966 55 987 6543' : 'e.g. +34 600 000 000'}
                     style={INPUT_STYLE}
                   />
                 </div>
@@ -781,7 +781,7 @@ export default function ContactsPage() {
                       type="text"
                       value={formData.postalCode}
                       onChange={(e) => setFormData((prev) => ({ ...prev, postalCode: e.target.value }))}
-                      placeholder="e.g. 15008"
+                      placeholder={isArabic ? 'مثال: 15008' : 'e.g. 15008'}
                       style={INPUT_STYLE}
                     />
                   </div>
@@ -819,6 +819,22 @@ export default function ContactsPage() {
                   {formError}
                 </div>
               )}
+
+              <div
+                style={{
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 10,
+                  padding: '10px 12px',
+                  fontSize: '0.78rem',
+                  color: '#475569',
+                  lineHeight: 1.5,
+                }}
+              >
+                {isArabic
+                  ? 'ملاحظة خصوصية: عند ربط هذه الجهة بطفل ومسح بطاقته، قد يظهر رقم الهاتف للشخص الذي يعثر على الطفل عند الضغط على أزرار الاتصال أو SMS أو واتساب (إخفاء الرقم غير متاح حالياً).'
+                  : 'Privacy notice: When this contact is linked to a child and their tag is scanned, the phone number may be visible to the person who finds the child when using Call, SMS, or WhatsApp (number masking is not currently available).'}
+              </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
                 <button

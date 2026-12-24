@@ -151,7 +151,7 @@ export default function ParentDashboard({ onBackToLanding, onOpenActivation }: P
               style={{ borderRadius: 10, flexShrink: 0 }}
             />
             <div>
-              <div className="dash-brand-title">KiddieTag</div>
+              <div className="dash-brand-title">KiddiTag</div>
               <span className="dash-brand-badge">CAREGIVER HUB</span>
             </div>
           </div>

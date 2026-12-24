@@ -48,7 +48,37 @@ export default function SettingsPage() {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, updateUser, displayName, initials } = useAuth();
+  const { user, updateUser, logout, displayName, initials } = useAuth();
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState('');
+  const [deleteAccountSuccess, setDeleteAccountSuccess] = useState('');
+
+  const handleConfirmDeleteAccount = async () => {
+    try {
+      setDeletingAccount(true);
+      setDeleteAccountError('');
+      await api.delete('/accounts/current');
+      setDeleteAccountSuccess(
+        isArabic
+          ? 'تم حذف حسابك بنجاح. جارٍ تسجيل الخروج...'
+          : 'Your account has been deleted successfully. Signing out...'
+      );
+      setTimeout(() => {
+        logout();
+        window.location.href = `/${i18n.language}/login`;
+      }, 1200);
+    } catch (err: any) {
+      setDeleteAccountError(
+        err?.message ||
+          (isArabic
+            ? 'تعذّر حذف الحساب حالياً. يرجى المحاولة مرة أخرى لاحقاً.'
+            : 'Unable to delete your account right now. Please try again later.')
+      );
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
   const { children } = useChildren();
   const { tags } = useTags();
   const { contacts } = useContacts();
@@ -333,7 +363,7 @@ export default function SettingsPage() {
           whatsappPing: true,
           emailDigest: false,
           sirenSound: true,
-          safeProxy: true,
+          safeProxy: false,
           hideLastName: false,
           requireFinderConfirm: true
         };
@@ -775,7 +805,7 @@ export default function SettingsPage() {
                       type="tel"
                       value={mobileNumber}
                       onChange={(e) => setMobileNumber(e.target.value)}
-                      placeholder={isArabic ? 'مثال: +34 600 000 000' : 'e.g. +34 600 000 000'}
+                      placeholder={isArabic ? 'مثال: \u200e+34 600 000 000' : 'e.g. +34 600 000 000'}
                       style={{
                         width: '100%',
                         padding: '11px 14px 11px 40px',
@@ -948,7 +978,7 @@ export default function SettingsPage() {
                       type="text"
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value)}
-                      placeholder="e.g. 15008"
+                      placeholder={isArabic ? 'مثال: 15008' : 'e.g. 15008'}
                       style={{
                         width: '100%',
                         padding: '11px 14px',
@@ -1098,6 +1128,134 @@ export default function SettingsPage() {
               </div>
             </div>
 
+            {/* Delete Account Danger Card */}
+            <div style={{
+              background: '#fff5f5',
+              borderRadius: '20px',
+              border: '1px solid #fecaca',
+              padding: '20px',
+              marginTop: '16px',
+              textAlign: isArabic ? 'right' : 'left',
+            }}>
+              <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#991b1b', marginBottom: '6px' }}>
+                {isArabic ? 'حذف الحساب' : 'Delete Account'}
+              </div>
+              <p style={{ fontSize: '0.78rem', color: '#7f1d1d', lineHeight: 1.55, margin: '0 0 12px 0' }}>
+                {isArabic
+                  ? 'حذف حسابك إجراء نهائي ولا يمكن التراجع عنه. إذا كنت المالك الوحيد للحساب، فسيتم حذف بيانات حسابك والبطاقات المرتبطة به.'
+                  : 'Deleting your account is permanent and cannot be undone. If you are the sole member of this account, your account data and associated tags will be removed.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteAccountError('');
+                  setDeleteAccountSuccess('');
+                  setShowDeleteAccountModal(true);
+                }}
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  borderRadius: '10px',
+                  border: '1px solid #dc2626',
+                  background: '#ffffff',
+                  color: '#dc2626',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {isArabic ? 'حذف الحساب' : 'Delete Account'}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {showDeleteAccountModal && (
+        <div
+          className="modal-overlay"
+          onClick={() => !deletingAccount && setShowDeleteAccountModal(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1200,
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            dir={isArabic ? 'rtl' : 'ltr'}
+            style={{
+              background: '#ffffff',
+              borderRadius: '18px',
+              padding: '24px',
+              width: '100%',
+              maxWidth: '460px',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.22)',
+            }}
+          >
+            <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', fontWeight: 800, color: '#991b1b' }}>
+              {isArabic ? 'تأكيد حذف الحساب' : 'Confirm Account Deletion'}
+            </h3>
+            <p style={{ margin: '0 0 12px 0', fontSize: '0.86rem', color: '#334155', lineHeight: 1.6 }}>
+              {isArabic
+                ? 'سيتم حذف حسابك الحالي من النظام بشكل نهائي، وقد تتوقف البطاقات المرتبطة به عن العمل. إذا كان لديك اشتراك مدفوع، فإن هذا الإجراء لا يلغي الفوترة الخارجية تلقائياً في هذه النسخة.'
+                : 'Your current account will be permanently deleted from the system, and associated tags may stop working. If you have a paid subscription, external billing is not automatically cancelled in this version.'}
+            </p>
+            <ul style={{ margin: '0 0 14px 0', paddingInlineStart: '20px', fontSize: '0.82rem', color: '#475569', lineHeight: 1.6 }}>
+              <li>{isArabic ? 'ملفات الأطفال المشتركة: لا يتم حذفها تلقائياً عند وجود أولياء أمور آخرين.' : 'Shared child profiles are not automatically deleted if other guardians exist.'}</li>
+              <li>{isArabic ? 'البطاقات الذكية المملوكة لهذا الحساب فقط: سيتم حذفها مع الحساب.' : 'Smart tags owned solely by this account will be deleted with it.'}</li>
+              <li>{isArabic ? 'الاشتراك والفوترة: يرجى مراجعة حالة اشتراكك قبل الحذف.' : 'Subscription & billing: please review your subscription status before deleting.'}</li>
+            </ul>
+
+            {deleteAccountError && (
+              <div role="alert" style={{ color: '#dc2626', fontSize: '0.82rem', fontWeight: 600, marginBottom: '12px' }}>
+                {deleteAccountError}
+              </div>
+            )}
+            {deleteAccountSuccess && (
+              <div role="status" style={{ color: '#059669', fontSize: '0.82rem', fontWeight: 600, marginBottom: '12px' }}>
+                {deleteAccountSuccess}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteAccountModal(false)}
+                className="btn-secondary"
+                style={{ padding: '9px 18px', fontSize: '0.84rem' }}
+              >
+                {isArabic ? 'إلغاء' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                disabled={deletingAccount || Boolean(deleteAccountSuccess)}
+                onClick={handleConfirmDeleteAccount}
+                style={{
+                  padding: '9px 18px',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  borderRadius: '10px',
+                  border: 'none',
+                  background: '#dc2626',
+                  color: '#ffffff',
+                  cursor: deletingAccount ? 'not-allowed' : 'pointer',
+                  opacity: deletingAccount ? 0.7 : 1,
+                }}
+              >
+                {deletingAccount
+                  ? (isArabic ? 'جارٍ الحذف...' : 'Deleting...')
+                  : (isArabic ? 'تأكيد حذف الحساب' : 'Confirm Delete Account')}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1622,11 +1780,12 @@ export default function SettingsPage() {
               {
                 id: 'safeProxy',
                 icon: Shield,
-                iconColor: '#0ea76b',
-                iconBg: '#eaf8f1',
+                iconColor: '#94a3b8',
+                iconBg: '#f1f5f9',
                 title: t('dashSettings.privacy.safeProxyTitle'),
                 desc: t('dashSettings.privacy.safeProxyDesc'),
-                active: prefs.safeProxy
+                active: false,
+                disabled: true,
               },
               {
                 id: 'hideLastName',
@@ -1687,15 +1846,20 @@ export default function SettingsPage() {
 
                   <button
                     type="button"
-                    onClick={() => handleTogglePref(item.id as any)}
+                    disabled={Boolean((item as any).disabled)}
+                    onClick={() => {
+                      if ((item as any).disabled) return;
+                      handleTogglePref(item.id as any);
+                    }}
                     style={{
                       width: '46px',
                       height: '26px',
                       borderRadius: '999px',
-                      background: item.active ? '#0ea76b' : '#cbd5e1',
+                      background: (item as any).disabled ? '#e2e8f0' : item.active ? '#0ea76b' : '#cbd5e1',
                       border: 'none',
                       position: 'relative',
-                      cursor: 'pointer',
+                      cursor: (item as any).disabled ? 'not-allowed' : 'pointer',
+                      opacity: (item as any).disabled ? 0.65 : 1,
                       transition: 'background 0.2s ease',
                       flexShrink: 0
                     }}

@@ -81,7 +81,7 @@ export default function TagQrModal({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `KiddieTag-${tag.id}.svg`;
+      a.download = `KiddiTag-${tag.id}.svg`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -157,7 +157,7 @@ export default function TagQrModal({
                 >
                   <img
                     src="/logo-shield.png"
-                    alt="KiddieTag"
+                    alt="KiddiTag"
                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                   />
                 </div>

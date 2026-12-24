@@ -102,7 +102,7 @@ export default function TagsCard({
         <div className="tag-type-row">
           <h3 className="dash-tag-card-name tag-main-title">{tag.type || t('dashTags.card.smartTagFallback')}</h3>
           <span className="tag-category-pill" style={{ background: colorTheme.bgLight, color: colorTheme.text, borderColor: colorTheme.borderLight }}>
-            {meta.category}
+            {t(`dashTags.card.categories.${meta.category}`, { defaultValue: meta.category })}
           </span>
         </div>
 
@@ -129,7 +129,9 @@ export default function TagsCard({
             <span className="color-name">{tag.color || t('dashTags.card.standardColor')}</span>
           </span>
           <span className="tag-spec-dot">•</span>
-          <span className="tag-material-text">{meta.material}</span>
+          <span className="tag-material-text">
+            {t(`dashTags.card.materials.${meta.material}`, { defaultValue: meta.material })}
+          </span>
         </div>
       </div>
 

@@ -34,7 +34,7 @@ export default function Hero(_props: HeroProps) {
       <div className="hero-bg-media" aria-hidden="true">
         <img
           src={heroVisualImg}
-          alt="KiddieTag QR safety card scanned via iPhone showing emergency profile"
+          alt="KiddiTag QR safety card scanned via iPhone showing emergency profile"
           className="hero-bg-img"
         />
       </div>

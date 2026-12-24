@@ -22,7 +22,7 @@ export default function Logo({
   variant = 'primary',
   height = 50,
   width = 'auto',
-  alt = 'KiddieTag',
+  alt = 'KiddiTag',
   className,
   style,
 }: LogoProps) {
