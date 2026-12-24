@@ -29,13 +29,13 @@ export default function RefundPolicyPage() {
           </h1>
           <p className="content-page-subtitle">
             {isArabic
-              ? 'نلتزم برضا عائلتك الكامل. توضح هذه السياسة كيفية طلب استرداد الأموال أو إلغاء اشتراكك في KiddieTag بشفافية ووضوح.'
+              ? 'نلتزم برضا عائلتك الكامل. توضح هذه السياسة كيفية طلب استرداد الأموال أو إلغاء اشتراكك في KiddiTag بشفافية ووضوح.'
               : 'Your family’s satisfaction matters to us. This policy explains our 14-day refund guarantee, subscription cancellations, and how refunds are processed.'}
           </p>
           <div className="content-page-meta">
             <span>{isArabic ? 'آخر تحديث: ديسمبر 2026' : 'Last updated: December 2026'}</span>
             <span>•</span>
-            <span>{isArabic ? 'ينطبق على جميع اشتراكات KiddieTag' : 'Applies to all KiddieTag subscriptions & plans'}</span>
+            <span>{isArabic ? 'ينطبق على جميع اشتراكات KiddiTag' : 'Applies to all KiddiTag subscriptions & plans'}</span>
           </div>
         </div>
 
@@ -48,7 +48,7 @@ export default function RefundPolicyPage() {
             <p>
               {isArabic
                 ? 'يمكنك طلب استرداد كامل المبلغ خلال 14 يوماً من تاريخ الشراء الأول لأي باقة مدفوعة دون أي تعقيدات.'
-                : 'All new paid KiddieTag subscriptions (Monthly and Yearly) are eligible for a full refund within 14 days of the initial purchase date.'}
+                : 'All new paid KiddiTag subscriptions (Monthly and Yearly) are eligible for a full refund within 14 days of the initial purchase date.'}
             </p>
           </div>
         </div>
@@ -58,8 +58,8 @@ export default function RefundPolicyPage() {
             <h2>{isArabic ? '1. أهلية استرداد الأموال' : '1. Refund Eligibility'}</h2>
             <p>
               {isArabic
-                ? 'إذا لم تكن راضياً تماماً عن باقة KiddieTag المدفوعة، يحق لك طلب استرداد كامل خلال 14 يوماً تقويمياً من تاريخ عملية الشراء. تنطبق هذه السياسة على خطط Family و Advance الشهرية والسنوية.'
-                : 'If you are not completely satisfied with your paid KiddieTag subscription (Family or Advance, Monthly or Yearly), you may request a full refund within 14 calendar days of your transaction date.'}
+                ? 'إذا لم تكن راضياً تماماً عن باقة KiddiTag المدفوعة، يحق لك طلب استرداد كامل خلال 14 يوماً تقويمياً من تاريخ عملية الشراء. تنطبق هذه السياسة على خطط Family و Advance الشهرية والسنوية.'
+                : 'If you are not completely satisfied with your paid KiddiTag subscription (Family or Advance, Monthly or Yearly), you may request a full refund within 14 calendar days of your transaction date.'}
             </p>
           </section>
 

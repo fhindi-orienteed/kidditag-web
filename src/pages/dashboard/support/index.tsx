@@ -31,7 +31,7 @@ export default function DashboardSupportPage() {
       id: 'contact',
       title: isArabic ? 'تواصل مع الدعم' : 'Contact support',
       desc: isArabic
-        ? 'تواصل مباشرة مع فريق دعم KiddieTag للمساعدة في الحساب أو البطاقات المفقودة.'
+        ? 'تواصل مباشرة مع فريق دعم KiddiTag للمساعدة في الحساب أو البطاقات المفقودة.'
         : 'Reach our family safety support team directly for account help or lost tag assistance.',
       cta: isArabic ? 'تواصل معنا' : 'Contact our team',
       href: `${appBaseUrl}${buildLocalizedPath('/contact', currentLang)}`,

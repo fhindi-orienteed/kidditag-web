@@ -159,7 +159,7 @@ export default function ContactPage() {
                 <div className="info-icon violet"><MapPin size={18} /></div>
                 <div>
                   <h5>{t('contact.hubTitle')}</h5>
-                  <p>KiddieTag</p>
+                  <p>KiddiTag</p>
                   <span>{t('contact.hubSub')}</span>
                 </div>
               </div>

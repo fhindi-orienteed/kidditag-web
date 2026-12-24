@@ -30,13 +30,13 @@
     "justNow": "(Just now)",
     "medicalAlert": "Important Medical Alert",
     "medicalAlertText": "Severe peanut allergy. EpiPen carried in backpack side pocket. In emergency, please administer immediately and call 911.",
-    "secureShield": "Scanned via Secure KiddieTag Shield - Real phone number hidden",
+    "secureShield": "Scanned via Secure KiddiTag Shield - Real phone number hidden",
     "severeAllergy": "Severe Allergy",
     "scanReveals": "Scan reveals parent contacts + vital allergy and medical protocol"
   },
   "howItWorks": {
     "pill": "SIMPLE AND POWERFUL SAFETY",
-    "title": "How KiddieTag works",
+    "title": "How KiddiTag works",
     "desc": "Create a digital child safety profile in minutes, generate a downloadable QR code or printable ID badge, and get instant alerts whenever it is scanned — no app required for the finder.",
     "step1": {
       "step": "STEP 01",
@@ -66,7 +66,7 @@
     "a2": "You can update your child's profile anytime from your online dashboard. Because every QR code links to your dynamic cloud profile, changes take effect immediately in real time without needing to regenerate or reprint your QR code.",
     "q3": "How is our family's address & personal data kept safe?",
     "a3": "You have complete control over what is displayed. We never display home addresses or private identifiers, and you can pause or update your child's profile anytime from your dashboard.",
-    "q4": "Can schools, camps, or daycares use KiddieTag for groups?",
+    "q4": "Can schools, camps, or daycares use KiddiTag for groups?",
     "a4": "Yes! Our Advance software plan is built for schools, field trips, daycares, sports leagues, and summer camps. It includes unlimited digital child profiles, multi-admin caregiver access, centralized live GPS alerts, and bulk printable PDF badges."
   },
   "pricing": {
@@ -74,7 +74,7 @@
     "desc": "100% digital cloud software subscription — start free or upgrade anytime for unlimited families, live GPS alerts, and printable safety badges.",
     "monthly": "Monthly",
     "yearly": "Yearly",
-    "savePercent": "SAVE 20%",
+    "savePercent": "Save 16%",
     "getStarted": "Get Started",
     "mostPopular": "Most Popular",
     "perMonth": "/ month",
@@ -82,7 +82,7 @@
     "foreverWithTag": "/ free forever",
     "explorer": {
       "name": "Free",
-      "desc": "Ideal for single use and trying KiddieTag"
+      "desc": "Ideal for single use and trying KiddiTag"
     },
     "guardian": {
       "name": "Guardian",
@@ -96,7 +96,7 @@
   "footer": {
     "desc": "Digital QR child safety platform that keeps children safe, gives parents immediate peace of mind, and protects family privacy worldwide.",
     "emailPlaceholder": "Enter email for updates",
-    "subscribed": "✓ Subscribed! Welcome to the KiddieTag family.",
+    "subscribed": "✓ Subscribed! Welcome to the KiddiTag family.",
     "productsTitle": "Platform Features",
     "useCasesTitle": "Use Cases",
     "supportTitle": "24/7 Parent Support",
@@ -106,7 +106,7 @@
     "supportDesc": "Our digital support desk is standing by around the clock for account setup, QR profile help, and emergency guidance.",
     "hotline": "📞 Hotline: 1-800-KID-SAFE",
     "liveChat": "💬 Live Agent Chat Available",
-    "copyright": "© 2026 KiddieTag. All rights reserved.",
+    "copyright": "© 2026 KiddiTag. All rights reserved.",
     "aboutUs": "About Us",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
@@ -216,7 +216,7 @@
   "demo": {
     "pill": "INTERACTIVE DEMO",
     "title": "Experience the tag scan in action",
-    "desc": "Try scanning the QR code with your phone's camera or click the interactive demo below to see what a Good Samaritan sees when they scan a child's KiddieTag.",
+    "desc": "Try scanning the QR code with your phone's camera or click the interactive demo below to see what a Good Samaritan sees when they scan a child's KiddiTag.",
     "qrTitle": "Click to simulate scan",
     "scanningBtn": "⚡ SCANNING TAG...",
     "scanBtn": "Try Live Interactive Demo",
@@ -262,7 +262,7 @@
     "pill": "PARENT REVIEWS",
     "title": "What caring parents say",
     "ratingText": "Loved by <strong>Early Beta Parents</strong>",
-    "rev1Quote": "“My 4-year-old wandered off in Disney World for 4 minutes. A kind family scanned his KiddieTag QR card and called me instantly. Best peace of mind I ever spent.”",
+    "rev1Quote": "“My 4-year-old wandered off in Disney World for 4 minutes. A kind family scanned his KiddiTag QR card and called me instantly. Best peace of mind I ever spent.”",
     "rev1Author": "Laura M.",
     "rev1Loc": "Orlando, FL",
     "rev1Tag": "Early Parent of 2",
@@ -310,7 +310,7 @@
   "cta": {
     "pill": "100% Digital SaaS • 14-Day Money-Back Guarantee",
     "title": "Give your little explorer safety that travels with them.",
-    "subtitle": "Join thousands of caregivers who use KiddieTag digital QR profiles and live GPS alerts at theme parks, schools, and family vacations.",
+    "subtitle": "Join thousands of caregivers who use KiddiTag digital QR profiles and live GPS alerts at theme parks, schools, and family vacations.",
     "orderBtn": "Get Started Free",
     "dashboardBtn": "Explore Dashboard"
   },
@@ -357,7 +357,7 @@
       "canceled": "Canceled"
     },
     "upgradeCard": {
-      "badge": "SAVE 20%",
+      "badge": "Save 16%",
       "title": "Upgrade to Family Care",
       "desc": "Unlock more children, live GPS alerts & private proxy calls.",
       "cta": "Upgrade Plan"
@@ -416,7 +416,7 @@
     "previewTitle": "Live Safety Shield Active:",
     "previewDesc": "Instant digital protection for your family",
     "loginTitle": "Welcome back",
-    "loginSubtitle": "Sign in to manage your child's KiddieTag profiles and view instant scan alerts.",
+    "loginSubtitle": "Sign in to manage your child's KiddiTag profiles and view instant scan alerts.",
     "loginFailed": "Login failed. Please check your credentials.",
     "twoFaLabel": "Enter 6-Digit 2FA Code",
     "usernameOrEmail": "Username or Email",
@@ -434,7 +434,7 @@
     "backToHome": "Back to Home",
     "pill": "COPPA & HIPAA COMPLIANT PRIVACY PROTOCOL",
     "title": "Privacy Policy",
-    "subtitle": "At KiddieTag, child safety and caregiver privacy are our foundational mission. We design our tags, cloud infrastructure, and proxy calling system so your family stays protected without compromising sensitive personal data.",
+    "subtitle": "At KiddiTag, child safety and caregiver privacy are our foundational mission. We design our tags, cloud infrastructure, and proxy calling system so your family stays protected without compromising sensitive personal data.",
     "effectiveDate": "Effective Date: October 1, 2026",
     "version": "Version 2.4",
     "pillar1Title": "Masked Phone Calling",
@@ -454,18 +454,18 @@
       "<strong>What We Do NOT Collect:</strong> Social Security numbers, government IDs, or passive background GPS coordinates from children."
     ],
     "s2Title": "2. How Finder Scans & Location Coordinates Work",
-    "s2Intro": "KiddieTag digital QR profiles work with any smartphone camera — no app, battery, or tracking chip required:",
+    "s2Intro": "KiddiTag digital QR profiles work with any smartphone camera — no app, battery, or tracking chip required:",
     "s2List": [
       "When a Good Samaritan scans a tag, their mobile web browser requests permission to share their approximate GPS coordinates.",
       "If granted, this location is dispatched directly to the caregiver via priority SMS alert and pinned on your dashboard map.",
       "Finders never receive access to your child's historic routes or home location."
     ],
     "s3Title": "3. Safe Proxy Calling Protocol",
-    "s3Body": "To protect caregivers from spam, unwanted contact, or unsolicited callbacks after an incident is resolved, KiddieTag routes finder phone calls through a secure telecommunication proxy. The finder sees a temporary virtual number, and you receive an identified emergency screen with child identification before connecting.",
+    "s3Body": "To protect caregivers from spam, unwanted contact, or unsolicited callbacks after an incident is resolved, KiddiTag routes finder phone calls through a secure telecommunication proxy. The finder sees a temporary virtual number, and you receive an identified emergency screen with child identification before connecting.",
     "s4Title": "4. Compliance with COPPA & Children's Privacy Laws",
-    "s4Body": "We strictly comply with the Children's Online Privacy Protection Act (COPPA). KiddieTag is engineered exclusively for parents, guardians, and authorized school educators over the age of 18. We do not permit minors to register accounts, nor do we market services directly to children.",
+    "s4Body": "We strictly comply with the Children's Online Privacy Protection Act (COPPA). KiddiTag is engineered exclusively for parents, guardians, and authorized school educators over the age of 18. We do not permit minors to register accounts, nor do we market services directly to children.",
     "s5Title": "5. Data Retention & Deletion Rights",
-    "s5Body": "You have the right to inspect, download, or permanently erase all family records stored with KiddieTag. Upon choosing \"Delete Account\" in your caregiver settings, all cloud records, scan timeline logs, and tag associations are cryptographically shredded within 24 hours.",
+    "s5Body": "You have the right to inspect, download, or permanently erase all family records stored with KiddiTag. Upon choosing \"Delete Account\" in your caregiver settings, all cloud records, scan timeline logs, and tag associations are cryptographically shredded within 24 hours.",
     "s6Title": "6. Contacting our Data Protection Office",
     "s6Body": "For privacy inquiries, HIPAA compliance verification, or educator group data processing agreements:",
     "s6Email": "Email: <strong>privacy@kidditag.com</strong> • Attention: Chief Privacy Officer"
@@ -474,13 +474,13 @@
     "backToHome": "Back to Home",
     "pill": "LEGAL AGREEMENT & SERVICE POLICIES",
     "title": "Terms of Service",
-    "subtitle": "Please read these terms carefully before subscribing to KiddieTag software plans or activating your caregiver account. By using KiddieTag, you agree to be bound by these policies.",
+    "subtitle": "Please read these terms carefully before subscribing to KiddiTag software plans or activating your caregiver account. By using KiddiTag, you agree to be bound by these policies.",
     "lastUpdated": "Last Updated: December 2026",
     "appliesTo": "Applies to all Web & Digital SaaS Services",
     "noticeTitle": "Emergency Medical & 911 Notice",
-    "noticeBody": "KiddieTag provides rapid communication facilitation between lost children finders and caregivers. <strong>KiddieTag is not a substitute for municipal emergency services.</strong> In life-threatening emergencies, finders and caregivers should always dial 911 immediately.",
+    "noticeBody": "KiddiTag provides rapid communication facilitation between lost children finders and caregivers. <strong>KiddiTag is not a substitute for municipal emergency services.</strong> In life-threatening emergencies, finders and caregivers should always dial 911 immediately.",
     "s1Title": "1. Digital Service Overview",
-    "s1Body": "KiddieTag (\"we\", \"us\") provides a 100% digital cloud software platform (SaaS) for creating child emergency profiles, generating downloadable QR codes and printable safety ID badges, and delivering live GPS scan notifications. KiddieTag does not sell or ship physical goods.",
+    "s1Body": "KiddiTag (\"we\", \"us\") provides a 100% digital cloud software platform (SaaS) for creating child emergency profiles, generating downloadable QR codes and printable safety ID badges, and delivering live GPS scan notifications. KiddiTag does not sell or ship physical goods.",
     "s2Title": "2. Caregiver Responsibilities",
     "s2Intro": "By creating a digital child safety profile and QR tag, you represent and warrant that:",
     "s2List": [
@@ -492,12 +492,12 @@
     "s3Body1": "<strong>Free Plan:</strong> Includes 1 child safety profile and 1 digital QR code with hosted emergency profile access, allowing anyone scanning the QR code to view designated emergency contacts without an app.",
     "s3Body2": "<strong>Family & Advance Subscriptions:</strong> Optional paid software subscriptions (starting at $1.99/mo or $19.99/yr) unlock additional child profiles, automated SMS/WhatsApp alerts, live GPS scan maps, safe phone masking, and printable ID badge generation. You may cancel at any time with no penalties.",
     "s4Title": "4. Digital Delivery & 14-Day Refund Guarantee",
-    "s4Body": "All KiddieTag features are delivered digitally and immediately upon account creation or subscription upgrade. All new paid subscriptions are backed by a 14-day money-back guarantee.",
+    "s4Body": "All KiddiTag features are delivered digitally and immediately upon account creation or subscription upgrade. All new paid subscriptions are backed by a 14-day money-back guarantee.",
     "s5Title": "5. Limitation of Liability",
-    "s5Body": "While KiddieTag provides high-availability cloud servers (99.98% uptime) and encrypted telecommunication proxies, KiddieTag cannot guarantee third-party mobile carrier cellular reception, finder GPS device accuracy, or smartphone battery conditions during emergency incidents.",
+    "s5Body": "While KiddiTag provides high-availability cloud servers (99.98% uptime) and encrypted telecommunication proxies, KiddiTag cannot guarantee third-party mobile carrier cellular reception, finder GPS device accuracy, or smartphone battery conditions during emergency incidents.",
     "s6Title": "6. Questions Regarding Terms",
     "s6Body": "For legal questions, school district licensing contracts, or compliance documentation, contact:",
-    "s6Email": "Legal Dept: <strong>legal@kidditag.com</strong> • KiddieTag"
+    "s6Email": "Legal Dept: <strong>legal@kidditag.com</strong> • KiddiTag"
   },
   "contact": {
     "pill": "24/7 DEDICATED CAREGIVER SUPPORT",
@@ -584,7 +584,7 @@
     },
     "reset": {
       "title": "Set New Password",
-      "subtitle": "Create a strong, new password for your KiddieTag caregiver account.",
+      "subtitle": "Create a strong, new password for your KiddiTag caregiver account.",
       "errInvalidToken": "Invalid or expired password reset link. Please request a new one.",
       "errPasswordLength": "Password must be at least 6 characters.",
       "errPasswordMismatch": "Passwords do not match.",
@@ -615,7 +615,7 @@
     },
     "activate": {
       "title": "Activate Your Account",
-      "subtitle": "Set your password to activate your KiddieTag caregiver account.",
+      "subtitle": "Set your password to activate your KiddiTag caregiver account.",
       "errInvalidToken": "Invalid or expired activation link. Please contact your administrator.",
       "errPasswordLength": "Password must be at least 6 characters.",
       "errPasswordMismatch": "Passwords do not match.",
@@ -952,6 +952,20 @@
       "copied": "Copied!",
       "copy": "Copy",
       "standardColor": "Standard Color",
+      "categories": {
+        "Universal Tag": "Universal Tag",
+        "Wrist Wearable": "Wrist Wearable",
+        "Luggage / Bag": "Luggage / Bag",
+        "Footwear Tag": "Footwear Tag",
+        "Outerwear Clip": "Outerwear Clip"
+      },
+      "materials": {
+        "Durable Waterproof Resin": "Durable Waterproof Resin",
+        "Medical-Grade Silicone": "Medical-Grade Silicone",
+        "Impact-Resistant Polymer": "Impact-Resistant Polymer",
+        "Featherlight Flexible Rubber": "Featherlight Flexible Rubber",
+        "High-Tension Polymer Clip": "High-Tension Polymer Clip"
+      },
       "totalScans": "Total Scans",
       "scanSingular": "scan",
       "scanPlural": "scans",
@@ -1117,7 +1131,7 @@
       "fullNameHint": "Displayed to emergency services when an alert is acknowledged.",
       "phoneLabel": "Primary Emergency Phone (International format)",
       "phonePlaceholder": "e.g. +970 599 000 000",
-      "phoneHint": "Calls will be routed through KiddieTag proxy to keep this number private.",
+      "phoneHint": "Calls will be routed through KiddiTag proxy to keep this number private.",
       "emailLabel": "Caregiver Account Email",
       "emailHint": "Primary authentication email. Contact support to change.",
       "saving": "Saving...",
@@ -1138,7 +1152,7 @@
       "twoFASubtitle": "Protect your family's identity with time-based one-time passcodes (TOTP).",
       "disable2FAButton": "Disable 2FA",
       "enable2FAButton": "Setup Authenticator App",
-      "twoFADesc": "When 2FA is active, signing into your KiddieTag caregiver portal requires a 6-digit code from Google Authenticator, Authy, or 1Password.",
+      "twoFADesc": "When 2FA is active, signing into your KiddiTag caregiver portal requires a 6-digit code from Google Authenticator, Authy, or 1Password.",
       "passwordTitle": "Change Portal Password",
       "passwordSubtitle": "Ensure your account uses a strong, unique passphrase with at least 6 characters.",
       "passwordSuccess": "Password changed successfully!",
@@ -1183,8 +1197,8 @@
     "privacy": {
       "title": "Privacy Masking & Safe Proxy Controls",
       "subtitle": "Control what random bystanders see when they scan your child's tag before contacting you.",
-      "safeProxyTitle": "Safe Call Proxy Protection",
-      "safeProxyDesc": "Masks your personal cell phone number behind a secure virtual VoIP relay so finders never see your real number.",
+      "safeProxyTitle": "Safe Call Proxy Protection (Not Available Yet)",
+      "safeProxyDesc": "Phone number masking is not active in the current version. When someone scans the tag and taps Call, SMS, or WhatsApp, they connect directly to the guardian or emergency contact phone number.",
       "hideLastNameTitle": "Hide Child Surname on Public Scan",
       "hideLastNameDesc": "Only displays the child’s first name (e.g. \"Maya\" instead of \"Maya Sinclair\") to protect family privacy.",
       "finderConfirmTitle": "Require Safety Intent Confirmation",
@@ -1264,7 +1278,7 @@
     "relationEmergencyContact": "Emergency Contact",
     "relationGuardian": "Guardian",
     "defaultTagType": "Smart Safety Tag",
-    "errNotFound": "We could not locate an active KiddieTag profile for this code.",
+    "errNotFound": "We could not locate an active KiddiTag profile for this code.",
     "alertGeoUnsupported": "Location sharing is not supported by your browser.",
     "gpsCurrentLocation": "Current GPS Pinpoint",
     "gpsNearbyPinpoint": "Nearby Location Pinpoint",
@@ -1272,9 +1286,9 @@
     "alertGeoFailed": "Unable to get your location. Please enable GPS permissions and try again.",
     "shareTitle": "Emergency Safety Profile: {{name}}",
     "shareText": "KiddiTag Emergency Contact & Medical Profile for {{name}}",
-    "prefilledMsgWithLoc": "Hello, I found {{name}} via their KiddieTag near {{location}}. Please contact me back right away.",
+    "prefilledMsgWithLoc": "Hello, I found {{name}} via their KiddiTag near {{location}}. Please contact me back right away.",
     "yourChild": "your child",
-    "prefilledMsg": "Hello, I found {{name}} via their KiddieTag. Please contact me back right away.",
+    "prefilledMsg": "Hello, I found {{name}} via their KiddiTag. Please contact me back right away.",
     "loadingTitle": "Loading Emergency Profile...",
     "loadingSubtitle": "Retrieving verified guardian contacts and medical safety details.",
     "errorTitle": "Tag Profile Not Found",
@@ -1282,7 +1296,7 @@
     "emergencySafetyPass": "EMERGENCY SAFETY PASS",
     "shareLinkTitle": "Share profile link",
     "noPhotoProvided": "No Photo Provided",
-    "verifiedSafeTag": "Verified KiddieTag Shield",
+    "verifiedSafeTag": "Verified KiddiTag Shield",
     "verifiedShort": "Verified",
     "thankYouTitle": "Thank you for helping {{name}}.",
     "thankYouBody": "Stay with them & tap below to alert their parents.",
@@ -1290,7 +1304,7 @@
     "callChildParent": "Call {{name}}'s parent",
     "sendMyLocationShort": "Send my location",
     "messageShort": "Message",
-    "privacyReassurance": "Parent's number stays private. Calls go through KiddieTag.",
+    "privacyReassurance": "Tap above to reach the parent directly via call, SMS, or WhatsApp.",
     "medicalAlertHeading": "Medical alert",
     "tagIdLabel": "Tag ID",
     "callEmergencyServices": "Reaction? Call emergency services",
@@ -1344,7 +1358,7 @@
   "activationModal": {
     "closeAria": "Close modal",
     "stepBadge": "STEP {{step}} OF 3: TAG ACTIVATION",
-    "step1Title": "Register Your New KiddieTag",
+    "step1Title": "Register Your New KiddiTag",
     "step2Title": "Child Information & Contacts",
     "step3Title": "Medical & Safety Notes",
     "step1Desc": "Enter the 6-character code printed under the QR code on your physical tag or wristband.",
@@ -1382,7 +1396,7 @@
     "qrAlt": "Scan Tag QR",
     "scanToReunite": "SCAN TO REUNITE CHILD",
     "cameraScanner": "Camera / QR Scanner",
-    "proxyActive": "<strong>Emergency Proxy Active:</strong> Direct finder-to-guardian connection",
+    "proxyActive": "<strong>Direct Contact:</strong> Tapping Call, WhatsApp, or SMS connects directly to the parent's phone number",
     "protocolId": "Secure KiddiTag Protocol • ID #{{id}}",
     "cutHint": "✂️ Print on paper or cardstock, cut along the border, and place into a lanyard badge or backpack holder.",
     "linkCopied": "Link Copied!",

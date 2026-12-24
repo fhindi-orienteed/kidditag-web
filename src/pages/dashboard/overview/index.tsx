@@ -392,9 +392,13 @@ export default function OverviewPage(_props: OverviewPageProps) {
                     <div>
                       <div className="dash-contact-name-row">
                         <strong>{contact.name}</strong>
-                        <span className="dash-priority-pill">{contact.priority}</span>
+                        <span className="dash-priority-pill">
+                          {i18n.language === 'ar'
+                            ? ({ Primary: 'أساسي', Secondary: 'ثانوي', Doctor: 'طبيب', Other: 'أخرى' } as Record<string, string>)[contact.priority || ''] || contact.priority
+                            : contact.priority}
+                        </span>
                       </div>
-                      <div className="dash-contact-phone">
+                      <div className="dash-contact-phone" dir="ltr" style={{ display: 'inline-block' }}>
                         {contact.phoneNumber}
                       </div>
                     </div>

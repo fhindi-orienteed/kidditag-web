@@ -27,7 +27,7 @@ export default function LandingPage({ onOpenActivation: propOpenActivation }: La
       {/* 2. Trust Badges / Partners Bar */}
       <TrustLogos />
 
-      {/* 3. How KiddieTag works (3 steps) */}
+      {/* 3. How KiddiTag works (3 steps) */}
       <HowItWorks onOpenActivation={() => onOpenActivation?.()} />
 
       {/* 4. Experience the tag scan in action (Live Interactive QR & Simulator) */}
