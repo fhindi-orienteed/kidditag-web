@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Plus,
@@ -75,12 +75,47 @@ export default function ContactsPage() {
   const [formData, setFormData] = useState<ContactFormData>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ firstName?: string; lastName?: string; phoneNumber?: string }>({});
   const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  const firstNameRef = useRef<HTMLInputElement>(null);
+  const lastNameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+
+  const validateField = (field: 'firstName' | 'lastName' | 'phoneNumber', value: string): string | undefined => {
+    const trimmed = value.trim();
+    if (field === 'firstName') {
+      if (!trimmed) return isArabic ? 'الاسم الأول مطلوب.' : 'First name is required.';
+      if (trimmed.length > 50) return isArabic ? 'الاسم الأول طويل جداً (الحد الأقصى 50 حرفاً).' : 'First name is too long (max 50 characters).';
+      return undefined;
+    }
+    if (field === 'lastName') {
+      if (!trimmed) return isArabic ? 'اسم العائلة مطلوب.' : 'Last name is required.';
+      if (trimmed.length > 50) return isArabic ? 'اسم العائلة طويل جداً (الحد الأقصى 50 حرفاً).' : 'Last name is too long (max 50 characters).';
+      return undefined;
+    }
+    if (field === 'phoneNumber') {
+      if (!trimmed) return isArabic ? 'رقم الهاتف مطلوب.' : 'Phone number is required.';
+      if (trimmed.length < 5 || trimmed.length > 30) {
+        return isArabic
+          ? 'يرجى إدخال رقم هاتف صالح بين 5 و30 حرفاً، مثال: ‎+966 50 123 4567'
+          : 'Please enter a valid phone number between 5 and 30 characters, e.g. +34 665 091 344';
+      }
+      return undefined;
+    }
+    return undefined;
+  };
+
+  const handleFieldBlur = (field: 'firstName' | 'lastName' | 'phoneNumber') => {
+    const err = validateField(field, formData[field]);
+    setFieldErrors((prev) => ({ ...prev, [field]: err }));
+  };
 
   const openAddModal = () => {
     setEditingContact(null);
     setFormData(EMPTY_FORM);
     setFormError('');
+    setFieldErrors({});
     setShowModal(true);
   };
 
@@ -105,6 +140,7 @@ export default function ContactsPage() {
       notes: contact.notes || '',
     });
     setFormError('');
+    setFieldErrors({});
     setShowModal(true);
   };
 
@@ -113,22 +149,37 @@ export default function ContactsPage() {
     setEditingContact(null);
     setFormData(EMPTY_FORM);
     setFormError('');
+    setFieldErrors({});
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const firstName = formData.firstName.trim();
     const lastName = formData.lastName.trim();
+    const phoneNumber = formData.phoneNumber.trim();
     const fullName = [firstName, lastName].filter(Boolean).join(' ');
 
-    if (!firstName || !lastName || !formData.phoneNumber.trim()) {
-      setFormError(t('dashContacts.fillRequiredFields'));
+    const errors: { firstName?: string; lastName?: string; phoneNumber?: string } = {};
+    const firstErr = validateField('firstName', firstName);
+    const lastErr = validateField('lastName', lastName);
+    const phoneErr = validateField('phoneNumber', phoneNumber);
+    if (firstErr) errors.firstName = firstErr;
+    if (lastErr) errors.lastName = lastErr;
+    if (phoneErr) errors.phoneNumber = phoneErr;
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setFormError('');
+      if (errors.firstName) firstNameRef.current?.focus();
+      else if (errors.lastName) lastNameRef.current?.focus();
+      else if (errors.phoneNumber) phoneRef.current?.focus();
       return;
     }
 
     try {
       setSaving(true);
       setFormError('');
+      setFieldErrors({});
       const payload = {
         name: fullName,
         firstName,
@@ -151,7 +202,22 @@ export default function ContactsPage() {
       }
       closeModal();
     } catch (err: any) {
-      setFormError(err.message || t('dashContacts.somethingWentWrong'));
+      const msg: string = err?.message || '';
+      if (msg.toLowerCase().includes('validation failed')) {
+        const phoneErr = validateField('phoneNumber', formData.phoneNumber);
+        if (phoneErr) {
+          setFieldErrors((prev) => ({ ...prev, phoneNumber: phoneErr }));
+          phoneRef.current?.focus();
+        } else {
+          setFormError(
+            isArabic
+              ? 'يرجى التحقق من صحة البيانات المدخلة وإعادة المحاولة.'
+              : 'Please check the entered information and try again.'
+          );
+        }
+      } else {
+        setFormError(msg || t('dashContacts.somethingWentWrong'));
+      }
     } finally {
       setSaving(false);
     }
@@ -508,7 +574,12 @@ export default function ContactsPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <form
+              onSubmit={handleSave}
+              noValidate
+              dir={isArabic ? 'rtl' : 'ltr'}
+              style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+            >
               {/* First & Last Name */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
@@ -516,26 +587,58 @@ export default function ContactsPage() {
                     {isArabic ? 'الاسم الأول *' : 'First Name *'}
                   </label>
                   <input
+                    ref={firstNameRef}
                     type="text"
                     value={formData.firstName}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, firstName: e.target.value }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData((prev) => ({ ...prev, firstName: val }));
+                      if (fieldErrors.firstName) {
+                        setFieldErrors((prev) => ({ ...prev, firstName: validateField('firstName', val) }));
+                      }
+                    }}
+                    onBlur={() => handleFieldBlur('firstName')}
                     placeholder={isArabic ? 'مثال: سارة' : 'e.g. Sarah'}
-                    required
-                    style={INPUT_STYLE}
+                    aria-invalid={Boolean(fieldErrors.firstName)}
+                    style={{
+                      ...INPUT_STYLE,
+                      borderColor: fieldErrors.firstName ? '#dc2626' : 'var(--border-card)',
+                    }}
                   />
+                  {fieldErrors.firstName && (
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: 4, fontWeight: 500 }}>
+                      {fieldErrors.firstName}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label style={LABEL_STYLE}>
                     {isArabic ? 'اسم العائلة *' : 'Last Name *'}
                   </label>
                   <input
+                    ref={lastNameRef}
                     type="text"
                     value={formData.lastName}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, lastName: e.target.value }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData((prev) => ({ ...prev, lastName: val }));
+                      if (fieldErrors.lastName) {
+                        setFieldErrors((prev) => ({ ...prev, lastName: validateField('lastName', val) }));
+                      }
+                    }}
+                    onBlur={() => handleFieldBlur('lastName')}
                     placeholder={isArabic ? 'مثال: هندي' : 'e.g. Jenkins'}
-                    required
-                    style={INPUT_STYLE}
+                    aria-invalid={Boolean(fieldErrors.lastName)}
+                    style={{
+                      ...INPUT_STYLE,
+                      borderColor: fieldErrors.lastName ? '#dc2626' : 'var(--border-card)',
+                    }}
                   />
+                  {fieldErrors.lastName && (
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: 4, fontWeight: 500 }}>
+                      {fieldErrors.lastName}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -546,13 +649,31 @@ export default function ContactsPage() {
                     {isArabic ? 'رقم الهاتف *' : 'Phone Number *'}
                   </label>
                   <input
+                    ref={phoneRef}
                     type="tel"
+                    dir="ltr"
                     value={formData.phoneNumber}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, phoneNumber: e.target.value }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData((prev) => ({ ...prev, phoneNumber: val }));
+                      if (fieldErrors.phoneNumber) {
+                        setFieldErrors((prev) => ({ ...prev, phoneNumber: validateField('phoneNumber', val) }));
+                      }
+                    }}
+                    onBlur={() => handleFieldBlur('phoneNumber')}
                     placeholder={isArabic ? 'مثال: +966 50 123 4567' : 'e.g. +34 665 091 344'}
-                    required
-                    style={INPUT_STYLE}
+                    aria-invalid={Boolean(fieldErrors.phoneNumber)}
+                    style={{
+                      ...INPUT_STYLE,
+                      textAlign: isArabic ? 'right' : 'left',
+                      borderColor: fieldErrors.phoneNumber ? '#dc2626' : 'var(--border-card)',
+                    }}
                   />
+                  {fieldErrors.phoneNumber && (
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: 4, fontWeight: 500 }}>
+                      {fieldErrors.phoneNumber}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label style={LABEL_STYLE}>
