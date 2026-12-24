@@ -58,6 +58,26 @@ function LanguageFlag({ code }: { code: string }) {
           />
         </svg>
       );
+    case 'he':
+      return (
+        <svg className="lang-flag-svg" viewBox="0 0 24 16" width="20" height="14" aria-hidden="true">
+          <rect width="24" height="16" fill="#FFFFFF" />
+          <rect y="1.6" width="24" height="2.2" fill="#0038B8" />
+          <rect y="12.2" width="24" height="2.2" fill="#0038B8" />
+          <polygon
+            points="12,5.1 14.5,9.5 9.5,9.5"
+            fill="none"
+            stroke="#0038B8"
+            strokeWidth="0.9"
+          />
+          <polygon
+            points="12,10.9 14.5,6.5 9.5,6.5"
+            fill="none"
+            stroke="#0038B8"
+            strokeWidth="0.9"
+          />
+        </svg>
+      );
     default:
       return <Globe size={15} aria-hidden="true" />;
   }

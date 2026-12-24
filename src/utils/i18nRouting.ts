@@ -12,6 +12,7 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'es', label: 'Español', shortLabel: 'ES', dir: 'ltr' },
   { code: 'fr', label: 'Français', shortLabel: 'FR', dir: 'ltr' },
   { code: 'ar', label: 'العربية', shortLabel: 'عربي', dir: 'rtl' },
+  { code: 'he', label: 'עברית', shortLabel: 'עב', dir: 'rtl' },
 ];
 
 export const SUPPORTED_LANG_CODES = SUPPORTED_LANGUAGES.map((l) => l.code);

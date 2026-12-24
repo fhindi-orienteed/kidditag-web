@@ -15,11 +15,13 @@ export default function InteractiveScanDemo({ onOpenActivation: _onOpenActivatio
     const lang =
       i18n.language === 'ar'
         ? 'ar'
-        : i18n.language === 'es'
-          ? 'es'
-          : i18n.language === 'fr'
-            ? 'fr'
-            : 'en';
+        : i18n.language === 'he'
+          ? 'he'
+          : i18n.language === 'es'
+            ? 'es'
+            : i18n.language === 'fr'
+              ? 'fr'
+              : 'en';
     navigate(`/${lang}/scan/DEMO`);
   };
 

@@ -38,7 +38,7 @@ function getNotificationIconMeta(type: string) {
 export default function NotificationDropdown() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const isRtl = i18n.language === 'ar';
+  const isRtl = i18n.language === 'ar' || i18n.language === 'he';
 
   const {
     notifications,
@@ -94,11 +94,13 @@ export default function NotificationDropdown() {
       const locale =
         i18n.language === 'ar'
           ? 'ar'
-          : i18n.language === 'es'
-            ? 'es'
-            : i18n.language === 'fr'
-              ? 'fr-FR'
-              : 'en-US';
+          : i18n.language === 'he'
+            ? 'he-IL'
+            : i18n.language === 'es'
+              ? 'es'
+              : i18n.language === 'fr'
+                ? 'fr-FR'
+                : 'en-US';
       return date.toLocaleString(locale, {
         month: 'short',
         day: 'numeric',

@@ -12,19 +12,19 @@ interface ChildrenPageProps {
 }
 
 const RELATIONSHIP_OPTIONS = [
-  { value: 'Mother', labelEn: 'Mother', labelEs: 'Madre', labelFr: 'Mère', labelAr: 'الأم' },
-  { value: 'Father', labelEn: 'Father', labelEs: 'Padre', labelFr: 'Père', labelAr: 'الأب' },
-  { value: 'Guardian', labelEn: 'Guardian', labelEs: 'Tutor', labelFr: 'Tuteur', labelAr: 'ولي الأمر' },
-  { value: 'Grandmother', labelEn: 'Grandmother', labelEs: 'Abuela', labelFr: 'Grand-mère', labelAr: 'الجدة' },
-  { value: 'Grandfather', labelEn: 'Grandfather', labelEs: 'Abuelo', labelFr: 'Grand-père', labelAr: 'الجد' },
-  { value: 'Aunt', labelEn: 'Aunt', labelEs: 'Tía', labelFr: 'Tante', labelAr: 'العمة / الخالة' },
-  { value: 'Uncle', labelEn: 'Uncle', labelEs: 'Tío', labelFr: 'Oncle', labelAr: 'العم / الخال' },
-  { value: 'Sibling', labelEn: 'Sibling', labelEs: 'Hermano / Hermana', labelFr: 'Frère / Sœur', labelAr: 'أخ / أخت' },
-  { value: 'Nanny / Babysitter', labelEn: 'Nanny / Babysitter', labelEs: 'Niñera', labelFr: 'Nounou / Baby-sitter', labelAr: 'مربية أطفال' },
-  { value: 'Pediatrician / Doctor', labelEn: 'Pediatrician / Doctor', labelEs: 'Pediatra / Médico', labelFr: 'Pédiatre / Médecin', labelAr: 'طبيب الأطفال' },
-  { value: 'Teacher / School', labelEn: 'Teacher / School', labelEs: 'Profesor / Colegio', labelFr: 'Enseignant / École', labelAr: 'المعلم / المدرسة' },
-  { value: 'Family Friend', labelEn: 'Family Friend', labelEs: 'Amigo de la familia', labelFr: 'Ami de la famille', labelAr: 'صديق العائلة' },
-  { value: 'Other', labelEn: 'Other', labelEs: 'Otro', labelFr: 'Autre', labelAr: 'أخرى' },
+  { value: 'Mother', labelEn: 'Mother', labelEs: 'Madre', labelFr: 'Mère', labelHe: 'אמא', labelAr: 'الأم' },
+  { value: 'Father', labelEn: 'Father', labelEs: 'Padre', labelFr: 'Père', labelHe: 'אבא', labelAr: 'الأب' },
+  { value: 'Guardian', labelEn: 'Guardian', labelEs: 'Tutor', labelFr: 'Tuteur', labelHe: 'אפוטרופוס', labelAr: 'ولي الأمر' },
+  { value: 'Grandmother', labelEn: 'Grandmother', labelEs: 'Abuela', labelFr: 'Grand-mère', labelHe: 'סבתא', labelAr: 'الجدة' },
+  { value: 'Grandfather', labelEn: 'Grandfather', labelEs: 'Abuelo', labelFr: 'Grand-père', labelHe: 'סבא', labelAr: 'الجد' },
+  { value: 'Aunt', labelEn: 'Aunt', labelEs: 'Tía', labelFr: 'Tante', labelHe: 'דודה', labelAr: 'العمة / الخالة' },
+  { value: 'Uncle', labelEn: 'Uncle', labelEs: 'Tío', labelFr: 'Oncle', labelHe: 'דוד', labelAr: 'العم / الخال' },
+  { value: 'Sibling', labelEn: 'Sibling', labelEs: 'Hermano / Hermana', labelFr: 'Frère / Sœur', labelHe: 'אח / אחות', labelAr: 'أخ / أخت' },
+  { value: 'Nanny / Babysitter', labelEn: 'Nanny / Babysitter', labelEs: 'Niñera', labelFr: 'Nounou / Baby-sitter', labelHe: 'מטפלת / בייביסיטר', labelAr: 'مربية أطفال' },
+  { value: 'Pediatrician / Doctor', labelEn: 'Pediatrician / Doctor', labelEs: 'Pediatra / Médico', labelFr: 'Pédiatre / Médecin', labelHe: 'רופא/ת ילדים', labelAr: 'طبيب الأطفال' },
+  { value: 'Teacher / School', labelEn: 'Teacher / School', labelEs: 'Profesor / Colegio', labelFr: 'Enseignant / École', labelHe: 'מורה / בית ספר', labelAr: 'المعلم / المدرسة' },
+  { value: 'Family Friend', labelEn: 'Family Friend', labelEs: 'Amigo de la familia', labelFr: 'Ami de la famille', labelHe: 'חבר/ת משפחה', labelAr: 'صديق العائلة' },
+  { value: 'Other', labelEn: 'Other', labelEs: 'Otro', labelFr: 'Autre', labelHe: 'אחר', labelAr: 'أخرى' },
 ] as const;
 
 const PRESET_RELATIONSHIP_VALUES = new Set<string>(
@@ -110,6 +110,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
 
   const isSpanish = i18n.language === 'es';
   const isFrench = i18n.language === 'fr';
+  const isHebrew = i18n.language === 'he';
 
   const addContactRow = (setter: React.Dispatch<React.SetStateAction<ContactLinkRow[]>>) => {
     setter((prev) => [
@@ -150,11 +151,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
           >
             {isArabic
               ? 'لم يتم ربط أي جهة اتصال بعد. اضغط + لإضافة جهة اتصال.'
-              : isSpanish
-                ? 'Sin contactos vinculados. Pulsa + para añadir un contacto.'
-                : isFrench
-                  ? 'Aucun contact lié. Cliquez sur + pour ajouter un contact.'
-                  : 'No contacts linked yet. Click + to add a contact.'}
+              : isHebrew
+                ? 'עדיין לא שויכו אנשי קשר. לחצו על + להוספת איש קשר.'
+                : isSpanish
+                  ? 'Sin contactos vinculados. Pulsa + para añadir un contacto.'
+                  : isFrench
+                    ? 'Aucun contact lié. Cliquez sur + pour ajouter un contact.'
+                    : 'No contacts linked yet. Click + to add a contact.'}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 230, overflowY: 'auto' }}>
@@ -172,8 +175,8 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                 padding: '0 2px',
               }}
             >
-              <span>{isArabic ? 'جهة الاتصال' : isSpanish ? 'Contacto' : isFrench ? 'Contact' : 'Contact'}</span>
-              <span>{isArabic ? 'صلة القرابة' : isSpanish ? 'Parentesco' : isFrench ? 'Lien' : 'Relation'}</span>
+              <span>{isArabic ? 'جهة الاتصال' : isHebrew ? 'איש קשר' : isSpanish ? 'Contacto' : isFrench ? 'Contact' : 'Contact'}</span>
+              <span>{isArabic ? 'صلة القرابة' : isHebrew ? 'קרבה' : isSpanish ? 'Parentesco' : isFrench ? 'Lien' : 'Relation'}</span>
               <span />
             </div>
 
@@ -224,11 +227,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     <option value="">
                       {isArabic
                         ? 'اختر جهة اتصال...'
-                        : isSpanish
-                          ? 'Seleccionar contacto...'
-                          : isFrench
-                            ? 'Sélectionner un contact...'
-                            : 'Select contact...'}
+                        : isHebrew
+                          ? 'בחרו איש קשר...'
+                          : isSpanish
+                            ? 'Seleccionar contacto...'
+                            : isFrench
+                              ? 'Sélectionner un contact...'
+                              : 'Select contact...'}
                     </option>
                     {allContacts.map((ct) => {
                       const takenElsewhere = usedIds.has(ct.id) && row.contactId !== ct.id;
@@ -264,15 +269,17 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     <option value="">
                       {isArabic
                         ? 'صلة القرابة...'
-                        : isSpanish
-                          ? 'Parentesco...'
-                          : isFrench
-                            ? 'Sélectionner le lien...'
-                            : 'Select relation...'}
+                        : isHebrew
+                          ? 'בחרו קרבה...'
+                          : isSpanish
+                            ? 'Parentesco...'
+                            : isFrench
+                              ? 'Sélectionner le lien...'
+                              : 'Select relation...'}
                     </option>
                     {RELATIONSHIP_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
-                        {isArabic ? opt.labelAr : isSpanish ? opt.labelEs : isFrench ? opt.labelFr : opt.labelEn}
+                        {isArabic ? opt.labelAr : isHebrew ? opt.labelHe : isSpanish ? opt.labelEs : isFrench ? opt.labelFr : opt.labelEn}
                       </option>
                     ))}
                   </select>
@@ -281,7 +288,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   <button
                     type="button"
                     onClick={() => setter((prev) => prev.filter((_, i) => i !== idx))}
-                    title={isArabic ? 'إزالة' : isSpanish ? 'Eliminar' : isFrench ? 'Supprimer' : 'Remove'}
+                    title={isArabic ? 'إزالة' : isHebrew ? 'הסרה' : isSpanish ? 'Eliminar' : isFrench ? 'Supprimer' : 'Remove'}
                     aria-label="Remove contact row"
                     style={{
                       width: 32,
@@ -314,11 +321,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     placeholder={
                       isArabic
                         ? 'أدخل صلة القرابة...'
-                        : isSpanish
-                          ? 'Especificar parentesco...'
-                          : isFrench
-                            ? 'Préciser le lien...'
-                            : 'Specify relationship...'
+                        : isHebrew
+                          ? 'ציינו קרבה...'
+                          : isSpanish
+                            ? 'Especificar parentesco...'
+                            : isFrench
+                              ? 'Préciser le lien...'
+                              : 'Specify relationship...'
                     }
                     style={{
                       width: '100%',
@@ -358,11 +367,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
             <span>
               {isArabic
                 ? 'إضافة جهة اتصال'
-                : isSpanish
-                  ? 'Añadir contacto'
-                  : isFrench
-                    ? 'Ajouter un contact'
-                    : 'Add Contact'}
+                : isHebrew
+                  ? 'הוספת איש קשר'
+                  : isSpanish
+                    ? 'Añadir contacto'
+                    : isFrench
+                      ? 'Ajouter un contact'
+                      : 'Add Contact'}
             </span>
           </button>
         </div>
@@ -1062,7 +1073,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
 
               <div style={{ marginBottom: 18 }}>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>
-                  {isArabic ? 'ربط جهات اتصال الطوارئ' : isSpanish ? 'Vincular contactos de emergencia' : isFrench ? 'Lier des contacts d\'urgence' : 'Link Emergency Contacts'}
+                  {isArabic ? 'ربط جهات اتصال الطوارئ' : isHebrew ? 'קישור אנשי קשר לחירום' : isSpanish ? 'Vincular contactos de emergencia' : isFrench ? 'Lier des contacts d\'urgence' : 'Link Emergency Contacts'}
                 </label>
                 {allContacts.length === 0 ? (
                   <p style={{ fontSize: '0.8rem', color: '#8d89a5', margin: 0 }}>

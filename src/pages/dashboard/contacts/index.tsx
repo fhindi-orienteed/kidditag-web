@@ -283,11 +283,13 @@ export default function ContactsPage() {
           <p style={{ fontSize: '0.94rem', marginBottom: 18 }}>
             {isArabic
               ? 'لم يتم إضافة أي جهة اتصال طوارئ بعد.'
-              : i18n.language === 'es'
-                ? 'Aún no hay contactos de emergencia definidos.'
-                : i18n.language === 'fr'
-                  ? 'Aucun contact d\'urgence défini pour le moment.'
-                  : 'No emergency contacts defined yet.'}
+              : i18n.language === 'he'
+                ? 'עדיין לא הוגדרו אנשי קשר לחירום.'
+                : i18n.language === 'es'
+                  ? 'Aún no hay contactos de emergencia definidos.'
+                  : i18n.language === 'fr'
+                    ? 'Aucun contact d\'urgence défini pour le moment.'
+                    : 'No emergency contacts defined yet.'}
           </p>
           <button className="btn-primary" onClick={openAddModal}>
             <Plus size={15} />
@@ -316,23 +318,23 @@ export default function ContactsPage() {
                     fontWeight: 700,
                     textTransform: 'uppercase',
                     letterSpacing: '0.04em',
-                    textAlign: isArabic ? 'right' : 'left',
+                    textAlign: isArabic || i18n.language === 'he' ? 'right' : 'left',
                   }}
                 >
                   <th style={{ padding: '13px 18px' }}>
-                    {isArabic ? 'جهة الاتصال' : i18n.language === 'es' ? 'Contacto' : i18n.language === 'fr' ? 'Contact' : 'Contact'}
+                    {isArabic ? 'جهة الاتصال' : i18n.language === 'he' ? 'איש קשר' : i18n.language === 'es' ? 'Contacto' : i18n.language === 'fr' ? 'Contact' : 'Contact'}
                   </th>
                   <th style={{ padding: '13px 16px' }}>
-                    {isArabic ? 'الهاتف / الجوال' : i18n.language === 'es' ? 'Teléfono / Móvil' : i18n.language === 'fr' ? 'Téléphone / Mobile' : 'Phone / Mobile'}
+                    {isArabic ? 'الهاتف / الجوال' : i18n.language === 'he' ? 'טלפון / נייד' : i18n.language === 'es' ? 'Teléfono / Móvil' : i18n.language === 'fr' ? 'Téléphone / Mobile' : 'Phone / Mobile'}
                   </th>
                   <th style={{ padding: '13px 16px' }}>
-                    {isArabic ? 'الأطفال المرتبطون' : i18n.language === 'es' ? 'Hijos vinculados' : i18n.language === 'fr' ? 'Enfants liés' : 'Linked Children'}
+                    {isArabic ? 'الأطفال المرتبطون' : i18n.language === 'he' ? 'ילדים משויכים' : i18n.language === 'es' ? 'Hijos vinculados' : i18n.language === 'fr' ? 'Enfants liés' : 'Linked Children'}
                   </th>
                   <th style={{ padding: '13px 16px' }}>
-                    {isArabic ? 'العنوان' : i18n.language === 'es' ? 'Dirección' : i18n.language === 'fr' ? 'Adresse' : 'Address'}
+                    {isArabic ? 'العنوان' : i18n.language === 'he' ? 'כתובת' : i18n.language === 'es' ? 'Dirección' : i18n.language === 'fr' ? 'Adresse' : 'Address'}
                   </th>
-                  <th style={{ padding: '13px 18px', textAlign: isArabic ? 'left' : 'right' }}>
-                    {isArabic ? 'الإجراءات' : i18n.language === 'es' ? 'Acciones' : i18n.language === 'fr' ? 'Actions' : 'Actions'}
+                  <th style={{ padding: '13px 18px', textAlign: isArabic || i18n.language === 'he' ? 'left' : 'right' }}>
+                    {isArabic ? 'الإجراءات' : i18n.language === 'he' ? 'פעולות' : i18n.language === 'es' ? 'Acciones' : i18n.language === 'fr' ? 'Actions' : 'Actions'}
                   </th>
                 </tr>
               </thead>
@@ -453,11 +455,13 @@ export default function ContactsPage() {
                           <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
                             {isArabic
                               ? 'غير مرتبط بأي طفل بعد'
-                              : i18n.language === 'es'
-                                ? 'Sin hijos vinculados'
-                                : i18n.language === 'fr'
-                                  ? 'Non lié pour le moment'
-                                  : 'Not linked yet'}
+                              : i18n.language === 'he'
+                                ? 'עדיין לא משויך'
+                                : i18n.language === 'es'
+                                  ? 'Sin hijos vinculados'
+                                  : i18n.language === 'fr'
+                                    ? 'Non lié pour le moment'
+                                    : 'Not linked yet'}
                           </span>
                         )}
                       </td>
