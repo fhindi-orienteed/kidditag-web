@@ -365,7 +365,7 @@ export default function PublicTagProfilePage() {
       <div className="mobile-app-shell">
         {/* Clean Top Brand Header (Logo + Share + Language Dropdown) */}
         <header className="scan-topbar">
-          <Link to="/" className="scan-brand-link" aria-label="KiddieTag Home">
+          <Link to="/" className="scan-brand-link" aria-label="KiddiTag Home">
             <Logo variant="primary" height={35} />
           </Link>
           <div className="scan-topbar-actions">
@@ -738,7 +738,7 @@ export default function PublicTagProfilePage() {
           <p className="footer-brand-line">
             {t('scanPage.protectedBy')}{' '}
             <Link to="/" className="footer-brand-link">
-              KiddieTag
+              KiddiTag
             </Link>
             {' · '}
             <Link to="/contact" className="footer-report-link">

@@ -12,19 +12,19 @@ interface ChildrenPageProps {
 }
 
 const RELATIONSHIP_OPTIONS = [
-  { value: 'Mother', labelEn: 'Mother', labelEs: 'Madre', labelAr: 'الأم' },
-  { value: 'Father', labelEn: 'Father', labelEs: 'Padre', labelAr: 'الأب' },
-  { value: 'Guardian', labelEn: 'Guardian', labelEs: 'Tutor', labelAr: 'ولي الأمر' },
-  { value: 'Grandmother', labelEn: 'Grandmother', labelEs: 'Abuela', labelAr: 'الجدة' },
-  { value: 'Grandfather', labelEn: 'Grandfather', labelEs: 'Abuelo', labelAr: 'الجد' },
-  { value: 'Aunt', labelEn: 'Aunt', labelEs: 'Tía', labelAr: 'العمة / الخالة' },
-  { value: 'Uncle', labelEn: 'Uncle', labelEs: 'Tío', labelAr: 'العم / الخال' },
-  { value: 'Sibling', labelEn: 'Sibling', labelEs: 'Hermano / Hermana', labelAr: 'أخ / أخت' },
-  { value: 'Nanny / Babysitter', labelEn: 'Nanny / Babysitter', labelEs: 'Niñera', labelAr: 'مربية أطفال' },
-  { value: 'Pediatrician / Doctor', labelEn: 'Pediatrician / Doctor', labelEs: 'Pediatra / Médico', labelAr: 'طبيب الأطفال' },
-  { value: 'Teacher / School', labelEn: 'Teacher / School', labelEs: 'Profesor / Colegio', labelAr: 'المعلم / المدرسة' },
-  { value: 'Family Friend', labelEn: 'Family Friend', labelEs: 'Amigo de la familia', labelAr: 'صديق العائلة' },
-  { value: 'Other', labelEn: 'Other', labelEs: 'Otro', labelAr: 'أخرى' },
+  { value: 'Mother', labelEn: 'Mother', labelEs: 'Madre', labelFr: 'Mère', labelHe: 'אמא', labelAr: 'الأم' },
+  { value: 'Father', labelEn: 'Father', labelEs: 'Padre', labelFr: 'Père', labelHe: 'אבא', labelAr: 'الأب' },
+  { value: 'Guardian', labelEn: 'Guardian', labelEs: 'Tutor', labelFr: 'Tuteur', labelHe: 'אפוטרופוס', labelAr: 'ولي الأمر' },
+  { value: 'Grandmother', labelEn: 'Grandmother', labelEs: 'Abuela', labelFr: 'Grand-mère', labelHe: 'סבתא', labelAr: 'الجدة' },
+  { value: 'Grandfather', labelEn: 'Grandfather', labelEs: 'Abuelo', labelFr: 'Grand-père', labelHe: 'סבא', labelAr: 'الجد' },
+  { value: 'Aunt', labelEn: 'Aunt', labelEs: 'Tía', labelFr: 'Tante', labelHe: 'דודה', labelAr: 'العمة / الخالة' },
+  { value: 'Uncle', labelEn: 'Uncle', labelEs: 'Tío', labelFr: 'Oncle', labelHe: 'דוד', labelAr: 'العم / الخال' },
+  { value: 'Sibling', labelEn: 'Sibling', labelEs: 'Hermano / Hermana', labelFr: 'Frère / Sœur', labelHe: 'אח / אחות', labelAr: 'أخ / أخت' },
+  { value: 'Nanny / Babysitter', labelEn: 'Nanny / Babysitter', labelEs: 'Niñera', labelFr: 'Nounou / Baby-sitter', labelHe: 'מטפלת / בייביסיטר', labelAr: 'مربية أطفال' },
+  { value: 'Pediatrician / Doctor', labelEn: 'Pediatrician / Doctor', labelEs: 'Pediatra / Médico', labelFr: 'Pédiatre / Médecin', labelHe: 'רופא/ת ילדים', labelAr: 'طبيب الأطفال' },
+  { value: 'Teacher / School', labelEn: 'Teacher / School', labelEs: 'Profesor / Colegio', labelFr: 'Enseignant / École', labelHe: 'מורה / בית ספר', labelAr: 'المعلم / المدرسة' },
+  { value: 'Family Friend', labelEn: 'Family Friend', labelEs: 'Amigo de la familia', labelFr: 'Ami de la famille', labelHe: 'חבר/ת משפחה', labelAr: 'صديق العائلة' },
+  { value: 'Other', labelEn: 'Other', labelEs: 'Otro', labelFr: 'Autre', labelHe: 'אחר', labelAr: 'أخرى' },
 ] as const;
 
 const PRESET_RELATIONSHIP_VALUES = new Set<string>(
@@ -56,6 +56,27 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const [newFirstName, setNewFirstName] = useState('');
   const [newLastName, setNewLastName] = useState('');
   const [newBirthDate, setNewBirthDate] = useState('');
+  const [newChildErrors, setNewChildErrors] = useState<{ firstName?: string; lastName?: string; birthDate?: string }>({});
+  const newFirstNameRef = useRef<HTMLInputElement>(null);
+  const newLastNameRef = useRef<HTMLInputElement>(null);
+  const newBirthDateRef = useRef<HTMLInputElement>(null);
+
+  const validateNewChildField = (field: 'firstName' | 'lastName' | 'birthDate', value: string): string | undefined => {
+    const trimmed = value.trim();
+    if (field === 'firstName') {
+      if (!trimmed) return isArabic ? 'الاسم الأول مطلوب.' : 'First name is required.';
+      return undefined;
+    }
+    if (field === 'lastName') {
+      if (!trimmed) return isArabic ? 'اسم العائلة مطلوب.' : 'Last name is required.';
+      return undefined;
+    }
+    if (field === 'birthDate') {
+      if (!trimmed) return isArabic ? 'تاريخ الميلاد مطلوب.' : 'Date of birth is required.';
+      return undefined;
+    }
+    return undefined;
+  };
   const [newGender, setNewGender] = useState<'male' | 'female'>('male');
   const [newAllergies, setNewAllergies] = useState('');
   const [newMedical, setNewMedical] = useState('');
@@ -88,6 +109,8 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       });
 
   const isSpanish = i18n.language === 'es';
+  const isFrench = i18n.language === 'fr';
+  const isHebrew = i18n.language === 'he';
 
   const addContactRow = (setter: React.Dispatch<React.SetStateAction<ContactLinkRow[]>>) => {
     setter((prev) => [
@@ -128,9 +151,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
           >
             {isArabic
               ? 'لم يتم ربط أي جهة اتصال بعد. اضغط + لإضافة جهة اتصال.'
-              : isSpanish
-                ? 'Sin contactos vinculados. Pulsa + para añadir un contacto.'
-                : 'No contacts linked yet. Click + to add a contact.'}
+              : isHebrew
+                ? 'עדיין לא שויכו אנשי קשר. לחצו על + להוספת איש קשר.'
+                : isSpanish
+                  ? 'Sin contactos vinculados. Pulsa + para añadir un contacto.'
+                  : isFrench
+                    ? 'Aucun contact lié. Cliquez sur + pour ajouter un contact.'
+                    : 'No contacts linked yet. Click + to add a contact.'}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 230, overflowY: 'auto' }}>
@@ -148,8 +175,8 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                 padding: '0 2px',
               }}
             >
-              <span>{isArabic ? 'جهة الاتصال' : isSpanish ? 'Contacto' : 'Contact'}</span>
-              <span>{isArabic ? 'صلة القرابة' : isSpanish ? 'Parentesco' : 'Relation'}</span>
+              <span>{isArabic ? 'جهة الاتصال' : isHebrew ? 'איש קשר' : isSpanish ? 'Contacto' : isFrench ? 'Contact' : 'Contact'}</span>
+              <span>{isArabic ? 'صلة القرابة' : isHebrew ? 'קרבה' : isSpanish ? 'Parentesco' : isFrench ? 'Lien' : 'Relation'}</span>
               <span />
             </div>
 
@@ -200,9 +227,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     <option value="">
                       {isArabic
                         ? 'اختر جهة اتصال...'
-                        : isSpanish
-                          ? 'Seleccionar contacto...'
-                          : 'Select contact...'}
+                        : isHebrew
+                          ? 'בחרו איש קשר...'
+                          : isSpanish
+                            ? 'Seleccionar contacto...'
+                            : isFrench
+                              ? 'Sélectionner un contact...'
+                              : 'Select contact...'}
                     </option>
                     {allContacts.map((ct) => {
                       const takenElsewhere = usedIds.has(ct.id) && row.contactId !== ct.id;
@@ -238,13 +269,17 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     <option value="">
                       {isArabic
                         ? 'صلة القرابة...'
-                        : isSpanish
-                          ? 'Parentesco...'
-                          : 'Select relation...'}
+                        : isHebrew
+                          ? 'בחרו קרבה...'
+                          : isSpanish
+                            ? 'Parentesco...'
+                            : isFrench
+                              ? 'Sélectionner le lien...'
+                              : 'Select relation...'}
                     </option>
                     {RELATIONSHIP_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
-                        {isArabic ? opt.labelAr : isSpanish ? opt.labelEs : opt.labelEn}
+                        {isArabic ? opt.labelAr : isHebrew ? opt.labelHe : isSpanish ? opt.labelEs : isFrench ? opt.labelFr : opt.labelEn}
                       </option>
                     ))}
                   </select>
@@ -253,7 +288,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                   <button
                     type="button"
                     onClick={() => setter((prev) => prev.filter((_, i) => i !== idx))}
-                    title={isArabic ? 'إزالة' : isSpanish ? 'Eliminar' : 'Remove'}
+                    title={isArabic ? 'إزالة' : isHebrew ? 'הסרה' : isSpanish ? 'Eliminar' : isFrench ? 'Supprimer' : 'Remove'}
                     aria-label="Remove contact row"
                     style={{
                       width: 32,
@@ -286,9 +321,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                     placeholder={
                       isArabic
                         ? 'أدخل صلة القرابة...'
-                        : isSpanish
-                          ? 'Especificar parentesco...'
-                          : 'Specify relationship...'
+                        : isHebrew
+                          ? 'ציינו קרבה...'
+                          : isSpanish
+                            ? 'Especificar parentesco...'
+                            : isFrench
+                              ? 'Préciser le lien...'
+                              : 'Specify relationship...'
                     }
                     style={{
                       width: '100%',
@@ -328,9 +367,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
             <span>
               {isArabic
                 ? 'إضافة جهة اتصال'
-                : isSpanish
-                  ? 'Añadir contacto'
-                  : 'Add Contact'}
+                : isHebrew
+                  ? 'הוספת איש קשר'
+                  : isSpanish
+                    ? 'Añadir contacto'
+                    : isFrench
+                      ? 'Ajouter un contact'
+                      : 'Add Contact'}
             </span>
           </button>
         </div>
@@ -469,7 +512,22 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   // Handle adding new real child
   const handleAddChild = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newFirstName.trim() || !newLastName.trim() || !newBirthDate) return;
+    const errors: { firstName?: string; lastName?: string; birthDate?: string } = {};
+    const firstErr = validateNewChildField('firstName', newFirstName);
+    const lastErr = validateNewChildField('lastName', newLastName);
+    const birthErr = validateNewChildField('birthDate', newBirthDate);
+    if (firstErr) errors.firstName = firstErr;
+    if (lastErr) errors.lastName = lastErr;
+    if (birthErr) errors.birthDate = birthErr;
+
+    if (Object.keys(errors).length > 0) {
+      setNewChildErrors(errors);
+      if (errors.firstName) newFirstNameRef.current?.focus();
+      else if (errors.lastName) newLastNameRef.current?.focus();
+      else if (errors.birthDate) newBirthDateRef.current?.focus();
+      return;
+    }
+    setNewChildErrors({});
     setAddingChild(true);
     try {
       const firstName = newFirstName.trim();
@@ -495,6 +553,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
       setNewAllergies('');
       setNewMedical('');
       setNewContactLinks([]);
+      setNewChildErrors({});
       setShowAddModal(false);
     } catch (err: any) {
       alert(err.message || t('dashChildren.failedAddChild'));
@@ -887,31 +946,55 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
           <div className="modal-content-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 500, padding: 24 }}>
             <h3 style={{ margin: '0 0 18px 0', fontSize: '1.2rem', fontWeight: 700 }}>{t('dashChildren.addModalTitle')}</h3>
-            <form onSubmit={handleAddChild}>
+            <form onSubmit={handleAddChild} noValidate dir={isArabic ? 'rtl' : 'ltr'}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.firstNameLabel')}</label>
                   <input
+                    ref={newFirstNameRef}
                     type="text"
                     className="dash-input"
                     placeholder={t('dashChildren.firstNamePlaceholder')}
                     value={newFirstName}
-                    onChange={(e) => setNewFirstName(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
-                    required
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewFirstName(val);
+                      if (newChildErrors.firstName) {
+                        setNewChildErrors((prev) => ({ ...prev, firstName: validateNewChildField('firstName', val) }));
+                      }
+                    }}
+                    aria-invalid={Boolean(newChildErrors.firstName)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: `1px solid ${newChildErrors.firstName ? '#dc2626' : '#e7e2f5'}` }}
                   />
+                  {newChildErrors.firstName && (
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: 4, fontWeight: 500 }}>
+                      {newChildErrors.firstName}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.lastNameLabel')}</label>
                   <input
+                    ref={newLastNameRef}
                     type="text"
                     className="dash-input"
                     placeholder={t('dashChildren.lastNamePlaceholder')}
                     value={newLastName}
-                    onChange={(e) => setNewLastName(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
-                    required
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewLastName(val);
+                      if (newChildErrors.lastName) {
+                        setNewChildErrors((prev) => ({ ...prev, lastName: validateNewChildField('lastName', val) }));
+                      }
+                    }}
+                    aria-invalid={Boolean(newChildErrors.lastName)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: `1px solid ${newChildErrors.lastName ? '#dc2626' : '#e7e2f5'}` }}
                   />
+                  {newChildErrors.lastName && (
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: 4, fontWeight: 500 }}>
+                      {newChildErrors.lastName}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -919,14 +1002,26 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.birthDateLabel')}</label>
                   <input
+                    ref={newBirthDateRef}
                     type="date"
                     className="dash-input"
                     max={todayIso}
                     value={newBirthDate}
-                    onChange={(e) => setNewBirthDate(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #e7e2f5' }}
-                    required
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewBirthDate(val);
+                      if (newChildErrors.birthDate) {
+                        setNewChildErrors((prev) => ({ ...prev, birthDate: validateNewChildField('birthDate', val) }));
+                      }
+                    }}
+                    aria-invalid={Boolean(newChildErrors.birthDate)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: `1px solid ${newChildErrors.birthDate ? '#dc2626' : '#e7e2f5'}` }}
                   />
+                  {newChildErrors.birthDate && (
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: 4, fontWeight: 500 }}>
+                      {newChildErrors.birthDate}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>{t('dashChildren.sexLabel')}</label>
@@ -978,7 +1073,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
 
               <div style={{ marginBottom: 18 }}>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 6 }}>
-                  {isArabic ? 'ربط جهات اتصال الطوارئ' : isSpanish ? 'Vincular contactos de emergencia' : 'Link Emergency Contacts'}
+                  {isArabic ? 'ربط جهات اتصال الطوارئ' : isHebrew ? 'קישור אנשי קשר לחירום' : isSpanish ? 'Vincular contactos de emergencia' : isFrench ? 'Lier des contacts d\'urgence' : 'Link Emergency Contacts'}
                 </label>
                 {allContacts.length === 0 ? (
                   <p style={{ fontSize: '0.8rem', color: '#8d89a5', margin: 0 }}>
