@@ -91,7 +91,14 @@ export default function NotificationDropdown() {
   const formatDate = (iso: string) => {
     try {
       const date = new Date(iso);
-      const locale = i18n.language === 'ar' ? 'ar' : i18n.language === 'es' ? 'es' : 'en-US';
+      const locale =
+        i18n.language === 'ar'
+          ? 'ar'
+          : i18n.language === 'es'
+            ? 'es'
+            : i18n.language === 'fr'
+              ? 'fr-FR'
+              : 'en-US';
       return date.toLocaleString(locale, {
         month: 'short',
         day: 'numeric',

@@ -285,7 +285,9 @@ export default function ContactsPage() {
               ? 'لم يتم إضافة أي جهة اتصال طوارئ بعد.'
               : i18n.language === 'es'
                 ? 'Aún no hay contactos de emergencia definidos.'
-                : 'No emergency contacts defined yet.'}
+                : i18n.language === 'fr'
+                  ? 'Aucun contact d\'urgence défini pour le moment.'
+                  : 'No emergency contacts defined yet.'}
           </p>
           <button className="btn-primary" onClick={openAddModal}>
             <Plus size={15} />
@@ -318,19 +320,19 @@ export default function ContactsPage() {
                   }}
                 >
                   <th style={{ padding: '13px 18px' }}>
-                    {isArabic ? 'جهة الاتصال' : i18n.language === 'es' ? 'Contacto' : 'Contact'}
+                    {isArabic ? 'جهة الاتصال' : i18n.language === 'es' ? 'Contacto' : i18n.language === 'fr' ? 'Contact' : 'Contact'}
                   </th>
                   <th style={{ padding: '13px 16px' }}>
-                    {isArabic ? 'الهاتف / الجوال' : i18n.language === 'es' ? 'Teléfono / Móvil' : 'Phone / Mobile'}
+                    {isArabic ? 'الهاتف / الجوال' : i18n.language === 'es' ? 'Teléfono / Móvil' : i18n.language === 'fr' ? 'Téléphone / Mobile' : 'Phone / Mobile'}
                   </th>
                   <th style={{ padding: '13px 16px' }}>
-                    {isArabic ? 'الأطفال المرتبطون' : i18n.language === 'es' ? 'Hijos vinculados' : 'Linked Children'}
+                    {isArabic ? 'الأطفال المرتبطون' : i18n.language === 'es' ? 'Hijos vinculados' : i18n.language === 'fr' ? 'Enfants liés' : 'Linked Children'}
                   </th>
                   <th style={{ padding: '13px 16px' }}>
-                    {isArabic ? 'العنوان' : i18n.language === 'es' ? 'Dirección' : 'Address'}
+                    {isArabic ? 'العنوان' : i18n.language === 'es' ? 'Dirección' : i18n.language === 'fr' ? 'Adresse' : 'Address'}
                   </th>
                   <th style={{ padding: '13px 18px', textAlign: isArabic ? 'left' : 'right' }}>
-                    {isArabic ? 'الإجراءات' : i18n.language === 'es' ? 'Acciones' : 'Actions'}
+                    {isArabic ? 'الإجراءات' : i18n.language === 'es' ? 'Acciones' : i18n.language === 'fr' ? 'Actions' : 'Actions'}
                   </th>
                 </tr>
               </thead>
@@ -453,7 +455,9 @@ export default function ContactsPage() {
                               ? 'غير مرتبط بأي طفل بعد'
                               : i18n.language === 'es'
                                 ? 'Sin hijos vinculados'
-                                : 'Not linked yet'}
+                                : i18n.language === 'fr'
+                                  ? 'Non lié pour le moment'
+                                  : 'Not linked yet'}
                           </span>
                         )}
                       </td>
