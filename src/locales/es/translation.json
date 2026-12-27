@@ -1649,5 +1649,20 @@
     "note": "Sin spam. Cancela tu suscripción en cualquier momento.",
     "successTitle": "¡Te has suscrito!",
     "successDesc": "Gracias por unirte a KiddiTag. Pronto recibirás nuestras próximas novedades."
+  },
+  "planLimit": {
+    "title": "Límite del plan alcanzado",
+    "message": "Has alcanzado el máximo de {{max}} {{resource}} incluidos en tu plan {{plan}} ({{current}} / {{max}}). Actualiza tu cuenta para añadir más.",
+    "resources": {
+      "children": "perfiles de niños",
+      "tags": "etiquetas inteligentes",
+      "contacts": "contactos de emergencia"
+    },
+    "upgradeFamilyTitle": "Mejorar al Plan Familiar",
+    "upgradeFamilyDesc": "Desbloquea hasta 10 perfiles de niños, 10 etiquetas inteligentes, 20 contactos y alertas GPS en vivo.",
+    "upgradeAdvanceTitle": "Mejorar al Plan Advance",
+    "upgradeAdvanceDesc": "Desbloquea perfiles de niños, etiquetas inteligentes y contactos de emergencia ilimitados.",
+    "upgradeBtn": "Actualizar cuenta",
+    "laterBtn": "Más tarde"
   }
 }

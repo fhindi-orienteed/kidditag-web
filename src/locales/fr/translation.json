@@ -1649,5 +1649,20 @@
     "note": "Zéro spam. Désabonnement en un clic à tout moment.",
     "successTitle": "Inscription confirmée !",
     "successDesc": "Merci de rejoindre la communauté KiddiTag. À très vite dans votre boîte de réception."
+  },
+  "planLimit": {
+    "title": "Limite du forfait atteinte",
+    "message": "Vous avez atteint le maximum de {{max}} {{resource}} inclus dans votre forfait {{plan}} ({{current}} / {{max}}). Mettez à niveau votre compte pour en ajouter davantage.",
+    "resources": {
+      "children": "profils d’enfants",
+      "tags": "tags intelligents",
+      "contacts": "contacts d’urgence"
+    },
+    "upgradeFamilyTitle": "Passer au forfait Famille",
+    "upgradeFamilyDesc": "Débloquez jusqu’à 10 profils d’enfants, 10 tags intelligents, 20 contacts et les alertes GPS en direct.",
+    "upgradeAdvanceTitle": "Passer au forfait Advance",
+    "upgradeAdvanceDesc": "Débloquez des profils d’enfants, tags intelligents et contacts d’urgence illimités.",
+    "upgradeBtn": "Mettre à niveau",
+    "laterBtn": "Plus tard"
   }
 }

@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check, X, Copy, ExternalLink, QrCode, Activity, Radio, Droplets, Zap, MapPin } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useContacts } from '../../../hooks/useContacts';
+import { useBilling } from '../../../hooks/useBilling';
 import { useAuth } from '../../../context/AuthContext';
 import { PrintableSafetyCardModal } from '../../../components/PrintableSafetyCardModal';
+import PlanLimitModal, { getPlanLimit, isAtPlanLimit } from '../../../components/PlanLimitModal';
 
 interface ChildrenPageProps {
   onOpenActivation?: () => void;
@@ -44,7 +46,19 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const { isAuthenticated } = useAuth();
   const { children, loading, error, fetchChildren, updateChild, createChild, deleteChild } = useChildren();
   const { contacts: allContacts, syncChildContacts } = useContacts();
+  const { billing } = useBilling();
+  const currentPlan = billing?.plan || 'free';
+  const maxChildrenAllowed = getPlanLimit(currentPlan, 'children');
+  const [showPlanLimitModal, setShowPlanLimitModal] = useState(false);
   const isArabic = i18n.language === 'ar';
+
+  const handleOpenAddChild = () => {
+    if (isAtPlanLimit(currentPlan, 'children', children.length)) {
+      setShowPlanLimitModal(true);
+      return;
+    }
+    setShowAddModal(true);
+  };
 
   const [uploadingId, setUploadingId] = useState<number | null>(null);
   const [successId, setSuccessId] = useState<number | null>(null);
@@ -580,7 +594,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         </div>
         <button 
           className="btn-primary" 
-          onClick={() => setShowAddModal(true)}
+          onClick={handleOpenAddChild}
         >
           <Plus size={16} />
           <span>{t('dashChildren.addChildProfile')}</span>
@@ -602,7 +616,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
           <p style={{ color: '#8d89a5', maxWidth: 400, margin: '0 auto 20px' }}>
             {t('dashChildren.noChildrenDesc')}
           </p>
-          <button className="btn-primary" onClick={() => setShowAddModal(true)}>
+          <button className="btn-primary" onClick={handleOpenAddChild}>
             <Plus size={16} />
             <span>{t('dashChildren.addFirstChild')}</span>
           </button>
@@ -1417,6 +1431,18 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         isOpen={!!badgeChild}
         onClose={() => setBadgeChild(null)}
       />
+
+      {/* Plan Limit Upgrade Modal */}
+      {maxChildrenAllowed !== null && (
+        <PlanLimitModal
+          open={showPlanLimitModal}
+          onClose={() => setShowPlanLimitModal(false)}
+          plan={currentPlan}
+          resource="children"
+          currentCount={children.length}
+          maxAllowed={maxChildrenAllowed}
+        />
+      )}
     </div>
   );
 }
