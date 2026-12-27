@@ -127,7 +127,6 @@ export default function PublicTagProfilePage() {
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
   const [copiedTag, setCopiedTag] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [isDemoMode, setIsDemoMode] = useState(false);
 
   // Fetch tag details from API with graceful fallback for testing
   const fetchTagInfo = useCallback(async (codeToFetch: string) => {
@@ -139,7 +138,6 @@ export default function PublicTagProfilePage() {
 
     if (codeToFetch.toUpperCase() === 'DEMO') {
       setData(DEMO_TAG_DATA);
-      setIsDemoMode(true);
       setLoading(false);
       return;
     }
@@ -196,7 +194,6 @@ export default function PublicTagProfilePage() {
     } catch (err: any) {
       if (codeToFetch.toUpperCase() === 'KT-7842') {
         setData(DEMO_TAG_DATA);
-        setIsDemoMode(true);
       } else {
         setError(
           err.response?.data?.message ||
@@ -405,7 +402,6 @@ export default function PublicTagProfilePage() {
               className="btn-demo-trigger"
               onClick={() => {
                 setData(DEMO_TAG_DATA);
-                setIsDemoMode(true);
                 setError(null);
               }}
             >
@@ -415,14 +411,6 @@ export default function PublicTagProfilePage() {
           </div>
         ) : data ? (
           <main className="scan-cards-stack">
-            {/* Demo Notice Banner (if active) */}
-            {isDemoMode && (
-              <div className="demo-strip">
-                <Sparkles size={13} />
-                <span>{t('scanPage.demoBanner')}</span>
-              </div>
-            )}
-
             {/* 1. Deep Navy Reassurance Banner */}
             <section className="scan-thanks-banner">
               <div className="thanks-heart-icon" aria-hidden="true">
