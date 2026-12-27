@@ -567,7 +567,10 @@
       "google": "جوجل",
       "apple": "أبل",
       "alreadyHaveAccount": "لديك حساب بالفعل؟",
-      "signInLink": "تسجيل الدخول ←"
+      "signInLink": "تسجيل الدخول ←",
+      "acceptTermsLabel": "أوافق على <terms>الشروط والأحكام</terms> و<privacy>سياسة الخصوصية</privacy>",
+      "newsletterOptInLabel": "اشترك في النشرة الإخبارية لتلقي نصائح أمان الأطفال والتحديثات والعروض الحصرية (اختياري)",
+      "errAcceptTerms": "يجب الموافقة على الشروط والأحكام لإنشاء حساب."
     },
     "forgot": {
       "title": "استعادة كلمة المرور",

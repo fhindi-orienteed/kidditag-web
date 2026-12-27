@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Phone, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
+import api from '../services/api';
 import { getLanguageOption } from '../utils/i18nRouting';
 
 interface FooterProps {
@@ -15,14 +16,22 @@ export default function Footer({ onOpenActivation: _onOpenActivation }: FooterPr
   const { t, i18n } = useTranslation();
   const activeLang = getLanguageOption(i18n.resolvedLanguage || i18n.language).code;
 
-  const handleSubscribe = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubscribe = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (email) {
+    if (!email.trim()) return;
+    try {
+      await api.post('/newsletter/subscribe', {
+        email: email.trim(),
+        source: 'footer',
+        language: activeLang,
+      });
       setSubscribed(true);
       setTimeout(() => {
         setSubscribed(false);
         setEmail('');
       }, 4000);
+    } catch {
+      // Keep form state on error
     }
   };
 

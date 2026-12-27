@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import api from '../services/api';
+import { getLanguageOption } from '../utils/i18nRouting';
 
 interface CtaBannerProps {
   onOpenActivation?: () => void;
@@ -8,15 +10,31 @@ interface CtaBannerProps {
 }
 
 export default function CtaBanner(_props: CtaBannerProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const activeLang = getLanguageOption(i18n.resolvedLanguage || i18n.language).code;
   const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubscribe = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubscribe = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setSubmitted(true);
-    setEmail('');
+    if (!email.trim() || submitting) return;
+    setErrorMsg('');
+    setSubmitting(true);
+    try {
+      await api.post('/newsletter/subscribe', {
+        email: email.trim(),
+        source: 'home_banner',
+        language: activeLang,
+      });
+      setSubmitted(true);
+      setEmail('');
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Could not subscribe right now. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -60,13 +78,20 @@ export default function CtaBanner(_props: CtaBannerProps) {
                   type="submit"
                   className="btn-white newsletter-submit-btn"
                   id="newsletter-subscribe-btn"
+                  disabled={submitting}
                 >
                   <span>{t('newsletter.subscribe')}</span>
                   <ArrowRight size={16} />
                 </button>
               </form>
             )}
-            <p className="newsletter-note">{t('newsletter.note')}</p>
+            {errorMsg ? (
+              <p className="newsletter-note" style={{ color: '#fecaca' }}>
+                {errorMsg}
+              </p>
+            ) : (
+              <p className="newsletter-note">{t('newsletter.note')}</p>
+            )}
           </div>
         </div>
       </div>

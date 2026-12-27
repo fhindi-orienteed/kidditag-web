@@ -12,9 +12,11 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import api from "../../../services/api";
+import { getLanguageOption } from "../../../utils/i18nRouting";
 
 export default function RegisterPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const activeLang = getLanguageOption(i18n.resolvedLanguage || i18n.language).code;
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -35,6 +37,8 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [newsletterOptIn, setNewsletterOptIn] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [emailConflict, setEmailConflict] = useState<
@@ -74,6 +78,11 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!acceptTerms) {
+      setErrorMsg(t("authExtra.register.errAcceptTerms"));
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -85,6 +94,8 @@ export default function RegisterPage() {
         name: fullName,
         email: email,
         password: password,
+        newsletterOptIn,
+        language: activeLang,
       });
 
       setIsLoading(false);
@@ -265,6 +276,106 @@ export default function RegisterPage() {
                   required
                 />
               </div>
+            </div>
+
+            {/* Terms & Conditions (Required) + Newsletter Opt-in (Optional) */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+                marginTop: 4,
+                marginBottom: 8,
+              }}
+            >
+              <label
+                htmlFor="reg-accept-terms"
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 10,
+                  fontSize: "0.84rem",
+                  lineHeight: 1.45,
+                  color: "#475569",
+                  cursor: "pointer",
+                  userSelect: "none",
+                }}
+              >
+                <input
+                  id="reg-accept-terms"
+                  type="checkbox"
+                  checked={acceptTerms}
+                  onChange={(e) => {
+                    setAcceptTerms(e.target.checked);
+                    if (e.target.checked && errorMsg) setErrorMsg("");
+                  }}
+                  required
+                  style={{
+                    width: 16,
+                    height: 16,
+                    marginTop: 2,
+                    accentColor: "#582be8",
+                    flexShrink: 0,
+                    cursor: "pointer",
+                  }}
+                />
+                <span>
+                  <Trans
+                    i18nKey="authExtra.register.acceptTermsLabel"
+                    components={{
+                      terms: (
+                        <Link
+                          to={`/${activeLang}/terms`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-highlight"
+                          style={{ fontWeight: 600 }}
+                        />
+                      ),
+                      privacy: (
+                        <Link
+                          to={`/${activeLang}/privacy`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-highlight"
+                          style={{ fontWeight: 600 }}
+                        />
+                      ),
+                    }}
+                  />{" "}
+                  <span style={{ color: "#e53e3e", fontWeight: 700 }}>*</span>
+                </span>
+              </label>
+
+              <label
+                htmlFor="reg-newsletter-optin"
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 10,
+                  fontSize: "0.84rem",
+                  lineHeight: 1.45,
+                  color: "#475569",
+                  cursor: "pointer",
+                  userSelect: "none",
+                }}
+              >
+                <input
+                  id="reg-newsletter-optin"
+                  type="checkbox"
+                  checked={newsletterOptIn}
+                  onChange={(e) => setNewsletterOptIn(e.target.checked)}
+                  style={{
+                    width: 16,
+                    height: 16,
+                    marginTop: 2,
+                    accentColor: "#582be8",
+                    flexShrink: 0,
+                    cursor: "pointer",
+                  }}
+                />
+                <span>{t("authExtra.register.newsletterOptInLabel")}</span>
+              </label>
             </div>
 
             {emailConflict && (
