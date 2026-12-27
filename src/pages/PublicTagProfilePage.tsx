@@ -415,18 +415,6 @@ export default function PublicTagProfilePage() {
           <main className="scan-cards-stack">
             {/* 1. Main Child Identity + Reassurance Banner + Primary Actions Card */}
             <section className="scan-card scan-hero-card">
-              <div className="scan-thanks-banner">
-                <div className="thanks-heart-icon" aria-hidden="true">
-                  <Heart size={20} />
-                </div>
-                <div className="thanks-text-col">
-                  <h2 className="thanks-title">
-                    {t('scanPage.thankYouTitle', { name: childFirstName })}
-                  </h2>
-                  <p className="thanks-body">{t('scanPage.thankYouBody')}</p>
-                </div>
-              </div>
-
               <div className="scan-avatar-circle">
                 {data.imageUrl ? (
                   <img
@@ -462,6 +450,19 @@ export default function PublicTagProfilePage() {
                   )}
                 </div>
               )}
+
+              {/* Deep Navy Reassurance Banner above Primary Actions */}
+              <div className="scan-thanks-banner">
+                <div className="thanks-heart-icon" aria-hidden="true">
+                  <Heart size={20} />
+                </div>
+                <div className="thanks-text-col">
+                  <h2 className="thanks-title">
+                    {t('scanPage.thankYouTitle', { name: childFirstName })}
+                  </h2>
+                  <p className="thanks-body">{t('scanPage.thankYouBody')}</p>
+                </div>
+              </div>
 
               {/* Primary Green Call Parent CTA */}
               {primaryPhone ? (
