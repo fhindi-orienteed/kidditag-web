@@ -736,7 +736,15 @@
     "photoTooLarge": "Photo is too large! Please choose an image smaller than 2MB.",
     "failedUploadPhoto": "Failed to upload photo",
     "failedUpdateChild": "Failed to update child profile",
-    "failedAddChild": "Failed to add child profile"
+    "failedAddChild": "Failed to add child profile",
+    "deleteModal": {
+      "title": "Delete Child Profile",
+      "warning": "This action cannot be undone. All profile details and linked smart tag associations for {{name}} will be permanently removed.",
+      "typePrompt": "To confirm, type the child’s name:",
+      "cancel": "Cancel",
+      "confirmBtn": "Delete Profile",
+      "failed": "Failed to delete child profile."
+    }
   },
   "dashContacts": {
     "title": "Emergency Contacts",
@@ -1663,5 +1671,20 @@
     "note": "No spam, ever. Unsubscribe with one click anytime.",
     "successTitle": "You’re subscribed!",
     "successDesc": "Thanks for joining the KiddiTag community. Look out for our next update in your inbox."
+  },
+  "planLimit": {
+    "title": "Plan Limit Reached",
+    "message": "You have reached the maximum of {{max}} {{resource}} included in your {{plan}} plan ({{current}} / {{max}}). Upgrade your account to add more.",
+    "resources": {
+      "children": "child profiles",
+      "tags": "smart tags",
+      "contacts": "emergency contacts"
+    },
+    "upgradeFamilyTitle": "Upgrade to Family Plan",
+    "upgradeFamilyDesc": "Unlock up to 10 child profiles, 10 smart tags, 20 emergency contacts, and live GPS scan alerts.",
+    "upgradeAdvanceTitle": "Upgrade to Advance Plan",
+    "upgradeAdvanceDesc": "Unlock unlimited child profiles, unlimited smart tags, and unlimited emergency contacts.",
+    "upgradeBtn": "Upgrade Account",
+    "laterBtn": "Maybe Later"
   }
 }

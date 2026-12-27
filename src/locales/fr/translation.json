@@ -736,7 +736,15 @@
     "photoTooLarge": "La photo est trop volumineuse ! Veuillez choisir une image de moins de 2 Mo.",
     "failedUploadPhoto": "Échec de l'envoi de la photo",
     "failedUpdateChild": "Échec de la mise à jour du profil enfant",
-    "failedAddChild": "Échec de l'ajout du profil enfant"
+    "failedAddChild": "Échec de l'ajout du profil enfant",
+    "deleteModal": {
+      "title": "Supprimer le profil de l’enfant",
+      "warning": "Cette action est irréversible. Toutes les informations du profil et les liens avec les tags de {{name}} seront définitivement supprimés.",
+      "typePrompt": "Pour confirmer, saisissez le nom de l’enfant :",
+      "cancel": "Annuler",
+      "confirmBtn": "Supprimer le profil",
+      "failed": "Impossible de supprimer le profil de l’enfant."
+    }
   },
   "dashContacts": {
     "title": "Contacts d'urgence",
@@ -1649,5 +1657,20 @@
     "note": "Zéro spam. Désabonnement en un clic à tout moment.",
     "successTitle": "Inscription confirmée !",
     "successDesc": "Merci de rejoindre la communauté KiddiTag. À très vite dans votre boîte de réception."
+  },
+  "planLimit": {
+    "title": "Limite du forfait atteinte",
+    "message": "Vous avez atteint le maximum de {{max}} {{resource}} inclus dans votre forfait {{plan}} ({{current}} / {{max}}). Mettez à niveau votre compte pour en ajouter davantage.",
+    "resources": {
+      "children": "profils d’enfants",
+      "tags": "tags intelligents",
+      "contacts": "contacts d’urgence"
+    },
+    "upgradeFamilyTitle": "Passer au forfait Famille",
+    "upgradeFamilyDesc": "Débloquez jusqu’à 10 profils d’enfants, 10 tags intelligents, 20 contacts et les alertes GPS en direct.",
+    "upgradeAdvanceTitle": "Passer au forfait Advance",
+    "upgradeAdvanceDesc": "Débloquez des profils d’enfants, tags intelligents et contacts d’urgence illimités.",
+    "upgradeBtn": "Mettre à niveau",
+    "laterBtn": "Plus tard"
   }
 }

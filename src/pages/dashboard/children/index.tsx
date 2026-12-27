@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Camera, Loader2, CheckCircle2, ShieldCheck, Edit3, Heart, Printer, Trash2, Calendar, Tag, AlertTriangle, HeartPulse, PhoneCall, Check, X, Copy, ExternalLink, QrCode, Activity, Radio, Droplets, Zap, MapPin } from 'lucide-react';
 import { useChildren } from '../../../hooks/useChildren';
 import { useContacts } from '../../../hooks/useContacts';
+import { useBilling } from '../../../hooks/useBilling';
 import { useAuth } from '../../../context/AuthContext';
 import { PrintableSafetyCardModal } from '../../../components/PrintableSafetyCardModal';
+import PlanLimitModal, { getPlanLimit, isAtPlanLimit } from '../../../components/PlanLimitModal';
 
 interface ChildrenPageProps {
   onOpenActivation?: () => void;
@@ -44,7 +46,40 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
   const { isAuthenticated } = useAuth();
   const { children, loading, error, fetchChildren, updateChild, createChild, deleteChild } = useChildren();
   const { contacts: allContacts, syncChildContacts } = useContacts();
+  const { billing } = useBilling();
+  const currentPlan = billing?.plan || 'free';
+  const maxChildrenAllowed = getPlanLimit(currentPlan, 'children');
+  const [showPlanLimitModal, setShowPlanLimitModal] = useState(false);
+  const [childToDelete, setChildToDelete] = useState<{ id: number; name: string } | null>(null);
+  const [deleteConfirmName, setDeleteConfirmName] = useState('');
+  const [deletingChild, setDeletingChild] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const isArabic = i18n.language === 'ar';
+
+  const handleConfirmDeleteChild = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!childToDelete || deletingChild) return;
+    if (deleteConfirmName.trim().toLowerCase() !== childToDelete.name.trim().toLowerCase()) return;
+    setDeletingChild(true);
+    setDeleteError('');
+    try {
+      await deleteChild(childToDelete.id);
+      setChildToDelete(null);
+      setDeleteConfirmName('');
+    } catch (err: any) {
+      setDeleteError(err?.message || t('dashChildren.deleteModal.failed'));
+    } finally {
+      setDeletingChild(false);
+    }
+  };
+
+  const handleOpenAddChild = () => {
+    if (isAtPlanLimit(currentPlan, 'children', children.length)) {
+      setShowPlanLimitModal(true);
+      return;
+    }
+    setShowAddModal(true);
+  };
 
   const [uploadingId, setUploadingId] = useState<number | null>(null);
   const [successId, setSuccessId] = useState<number | null>(null);
@@ -580,7 +615,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         </div>
         <button 
           className="btn-primary" 
-          onClick={() => setShowAddModal(true)}
+          onClick={handleOpenAddChild}
         >
           <Plus size={16} />
           <span>{t('dashChildren.addChildProfile')}</span>
@@ -602,7 +637,7 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
           <p style={{ color: '#8d89a5', maxWidth: 400, margin: '0 auto 20px' }}>
             {t('dashChildren.noChildrenDesc')}
           </p>
-          <button className="btn-primary" onClick={() => setShowAddModal(true)}>
+          <button className="btn-primary" onClick={handleOpenAddChild}>
             <Plus size={16} />
             <span>{t('dashChildren.addFirstChild')}</span>
           </button>
@@ -664,19 +699,13 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
                         <button
                           type="button"
                           className="child-icon-action delete"
-                          onClick={async () => {
-                            const msg = i18n.language === 'ar'
-                              ? `هل أنت متأكد من حذف ملف ${child.name}؟`
-                              : `Are you sure you want to delete ${child.name}'s profile?`;
-                            if (!window.confirm(msg)) return;
-                            try {
-                              await deleteChild(child.id);
-                            } catch (err: any) {
-                              alert(err.message || 'Failed to delete child');
-                            }
+                          onClick={() => {
+                            setChildToDelete({ id: child.id, name: child.name });
+                            setDeleteConfirmName('');
+                            setDeleteError('');
                           }}
-                          title={i18n.language === 'ar' ? 'حذف ملف الطفل' : 'Delete Child'}
-                          aria-label={i18n.language === 'ar' ? 'حذف ملف الطفل' : 'Delete Child'}
+                          title={t('dashChildren.deleteModal.title')}
+                          aria-label={t('dashChildren.deleteModal.title')}
                         >
                           <Trash2 size={13} />
                         </button>
@@ -1417,6 +1446,208 @@ export default function ChildrenPage({ onOpenActivation }: ChildrenPageProps) {
         isOpen={!!badgeChild}
         onClose={() => setBadgeChild(null)}
       />
+
+      {/* Plan Limit Upgrade Modal */}
+      {maxChildrenAllowed !== null && (
+        <PlanLimitModal
+          open={showPlanLimitModal}
+          onClose={() => setShowPlanLimitModal(false)}
+          plan={currentPlan}
+          resource="children"
+          currentCount={children.length}
+          maxAllowed={maxChildrenAllowed}
+        />
+      )}
+
+      {/* Custom Delete Child Confirmation Modal (type name to confirm) */}
+      {childToDelete && (
+        <div
+          className="modal-overlay"
+          onClick={() => !deletingChild && setChildToDelete(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 10, 38, 0.52)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+            zIndex: 1200,
+          }}
+        >
+          <div
+            className="modal-content-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 440,
+              background: '#ffffff',
+              borderRadius: 22,
+              padding: 26,
+              boxShadow: '0 24px 60px rgba(20, 13, 58, 0.24)',
+              border: '1px solid #fed7d7',
+              position: 'relative',
+            }}
+          >
+            <button
+              type="button"
+              disabled={deletingChild}
+              onClick={() => setChildToDelete(null)}
+              aria-label={t('dashChildren.deleteModal.cancel')}
+              style={{
+                position: 'absolute',
+                top: 16,
+                insetInlineEnd: 16,
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                border: '1px solid #e7e2f5',
+                background: '#faf9fe',
+                color: '#595573',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <X size={18} />
+            </button>
+
+            <div
+              style={{
+                width: 50,
+                height: 50,
+                borderRadius: 15,
+                background: '#fff1f1',
+                border: '1px solid #fed7d7',
+                color: '#e53e3e',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: 14,
+              }}
+            >
+              <Trash2 size={24} />
+            </div>
+
+            <h3 style={{ margin: '0 0 8px', fontSize: '1.2rem', fontWeight: 800, color: '#140d3a' }}>
+              {t('dashChildren.deleteModal.title')}
+            </h3>
+
+            <p style={{ margin: '0 0 16px', fontSize: '0.88rem', color: '#595573', lineHeight: 1.55 }}>
+              {t('dashChildren.deleteModal.warning', { name: childToDelete.name })}
+            </p>
+
+            <form onSubmit={handleConfirmDeleteChild}>
+              <label
+                htmlFor="confirm-delete-child-input"
+                style={{
+                  display: 'block',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  color: '#140d3a',
+                  marginBottom: 8,
+                }}
+              >
+                {t('dashChildren.deleteModal.typePrompt')}{' '}
+                <code
+                  style={{
+                    background: '#fff1f1',
+                    color: '#c53030',
+                    padding: '2px 7px',
+                    borderRadius: 6,
+                    fontWeight: 800,
+                  }}
+                >
+                  {childToDelete.name}
+                </code>
+              </label>
+
+              <input
+                id="confirm-delete-child-input"
+                type="text"
+                autoFocus
+                autoComplete="off"
+                value={deleteConfirmName}
+                onChange={(e) => setDeleteConfirmName(e.target.value)}
+                placeholder={childToDelete.name}
+                style={{
+                  width: '100%',
+                  padding: '11px 14px',
+                  borderRadius: 12,
+                  border: '1.5px solid #e7e2f5',
+                  fontSize: '0.92rem',
+                  color: '#140d3a',
+                  boxSizing: 'border-box',
+                  outline: 'none',
+                  marginBottom: deleteError ? 10 : 18,
+                }}
+              />
+
+              {deleteError && (
+                <p style={{ margin: '0 0 14px', fontSize: '0.82rem', color: '#e53e3e', fontWeight: 600 }}>
+                  {deleteError}
+                </p>
+              )}
+
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button
+                  type="button"
+                  disabled={deletingChild}
+                  onClick={() => setChildToDelete(null)}
+                  style={{
+                    flex: 1,
+                    height: 44,
+                    borderRadius: 12,
+                    border: '1px solid #e7e2f5',
+                    background: '#ffffff',
+                    color: '#595573',
+                    fontSize: '0.88rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {t('dashChildren.deleteModal.cancel')}
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={
+                    deletingChild ||
+                    deleteConfirmName.trim().toLowerCase() !== childToDelete.name.trim().toLowerCase()
+                  }
+                  style={{
+                    flex: 1.3,
+                    height: 44,
+                    borderRadius: 12,
+                    border: 'none',
+                    background:
+                      deleteConfirmName.trim().toLowerCase() === childToDelete.name.trim().toLowerCase()
+                        ? '#e53e3e'
+                        : '#fca5a5',
+                    color: '#ffffff',
+                    fontSize: '0.88rem',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 7,
+                    cursor:
+                      deletingChild ||
+                      deleteConfirmName.trim().toLowerCase() !== childToDelete.name.trim().toLowerCase()
+                        ? 'not-allowed'
+                        : 'pointer',
+                  }}
+                >
+                  {deletingChild ? <Loader2 size={16} className="spin" /> : <Trash2 size={15} />}
+                  <span>{t('dashChildren.deleteModal.confirmBtn')}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

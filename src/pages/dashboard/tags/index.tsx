@@ -29,6 +29,8 @@ import { type TagWithChild } from './tagUtils';
 import { useAuth } from '../../../context/AuthContext';
 import { useTags } from '../../../hooks/useTags';
 import { useChildren } from '../../../hooks/useChildren';
+import { useBilling } from '../../../hooks/useBilling';
+import PlanLimitModal, { getPlanLimit, isAtPlanLimit } from '../../../components/PlanLimitModal';
 import '@styles/pages/tags.scss';
 
 type LayoutMode = 'grid' | 'table';
@@ -49,6 +51,10 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
   const { isAuthenticated } = useAuth();
   const { tags: apiTags, loading, error, createTag, updateTag, deleteTag } = useTags();
   const { children } = useChildren();
+  const { billing } = useBilling();
+  const currentPlan = billing?.plan || 'free';
+  const maxTagsAllowed = getPlanLimit(currentPlan, 'tags');
+  const [showPlanLimitModal, setShowPlanLimitModal] = useState(false);
 
   // Local Form State
   const [showAddForm, setShowAddForm] = useState(false);
@@ -279,6 +285,10 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
         <button
           className="btn-primary"
           onClick={() => {
+            if (isAtPlanLimit(currentPlan, 'tags', apiTags.length)) {
+              setShowPlanLimitModal(true);
+              return;
+            }
             setTagCode(generateTagCode());
             setShowAddForm(true);
           }}
@@ -846,6 +856,18 @@ export default function TagsPage({ onOpenActivation: propOpenActivation }: TagsP
           childName={selectedInspectTag.childName}
           childAvatar={selectedInspectTag.childAvatar}
           onClose={() => setSelectedInspectTag(null)}
+        />
+      )}
+
+      {/* Plan Limit Upgrade Modal */}
+      {maxTagsAllowed !== null && (
+        <PlanLimitModal
+          open={showPlanLimitModal}
+          onClose={() => setShowPlanLimitModal(false)}
+          plan={currentPlan}
+          resource="tags"
+          currentCount={apiTags.length}
+          maxAllowed={maxTagsAllowed}
         />
       )}
     </div>

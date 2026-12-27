@@ -15,6 +15,8 @@ import {
   FileText,
 } from 'lucide-react';
 import { useContacts, type ContactItem } from '../../../hooks/useContacts';
+import { useBilling } from '../../../hooks/useBilling';
+import PlanLimitModal, { getPlanLimit, isAtPlanLimit } from '../../../components/PlanLimitModal';
 
 interface ContactFormData {
   firstName: string;
@@ -68,6 +70,10 @@ export default function ContactsPage() {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
   const { contacts, loading, error, createContact, updateContact, deleteContact } = useContacts();
+  const { billing } = useBilling();
+  const currentPlan = billing?.plan || 'free';
+  const maxContactsAllowed = getPlanLimit(currentPlan, 'contacts');
+  const [showPlanLimitModal, setShowPlanLimitModal] = useState(false);
 
   // Modal state
   const [showModal, setShowModal] = useState(false);
@@ -112,6 +118,10 @@ export default function ContactsPage() {
   };
 
   const openAddModal = () => {
+    if (isAtPlanLimit(currentPlan, 'contacts', contacts.length)) {
+      setShowPlanLimitModal(true);
+      return;
+    }
     setEditingContact(null);
     setFormData(EMPTY_FORM);
     setFormError('');
@@ -858,6 +868,18 @@ export default function ContactsPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Plan Limit Upgrade Modal */}
+      {maxContactsAllowed !== null && (
+        <PlanLimitModal
+          open={showPlanLimitModal}
+          onClose={() => setShowPlanLimitModal(false)}
+          plan={currentPlan}
+          resource="contacts"
+          currentCount={contacts.length}
+          maxAllowed={maxContactsAllowed}
+        />
       )}
     </div>
   );
