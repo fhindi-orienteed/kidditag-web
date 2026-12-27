@@ -736,7 +736,15 @@
     "photoTooLarge": "La photo est trop volumineuse ! Veuillez choisir une image de moins de 2 Mo.",
     "failedUploadPhoto": "Échec de l'envoi de la photo",
     "failedUpdateChild": "Échec de la mise à jour du profil enfant",
-    "failedAddChild": "Échec de l'ajout du profil enfant"
+    "failedAddChild": "Échec de l'ajout du profil enfant",
+    "deleteModal": {
+      "title": "Supprimer le profil de l’enfant",
+      "warning": "Cette action est irréversible. Toutes les informations du profil et les liens avec les tags de {{name}} seront définitivement supprimés.",
+      "typePrompt": "Pour confirmer, saisissez le nom de l’enfant :",
+      "cancel": "Annuler",
+      "confirmBtn": "Supprimer le profil",
+      "failed": "Impossible de supprimer le profil de l’enfant."
+    }
   },
   "dashContacts": {
     "title": "Contacts d'urgence",

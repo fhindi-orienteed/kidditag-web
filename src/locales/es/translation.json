@@ -736,7 +736,15 @@
     "photoTooLarge": "¡La foto es demasiado grande! Elige una imagen menor de 2 MB.",
     "failedUploadPhoto": "No se pudo subir la foto",
     "failedUpdateChild": "No se pudo actualizar el perfil",
-    "failedAddChild": "No se pudo añadir el perfil"
+    "failedAddChild": "No se pudo añadir el perfil",
+    "deleteModal": {
+      "title": "Eliminar perfil del niño",
+      "warning": "Esta acción no se puede deshacer. Se eliminarán permanentemente los datos del perfil y las asociaciones de etiquetas de {{name}}.",
+      "typePrompt": "Para confirmar, escribe el nombre del niño:",
+      "cancel": "Cancelar",
+      "confirmBtn": "Eliminar perfil",
+      "failed": "No se pudo eliminar el perfil del niño."
+    }
   },
   "dashContacts": {
     "title": "Contactos de emergencia",

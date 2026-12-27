@@ -736,7 +736,15 @@
     "photoTooLarge": "Photo is too large! Please choose an image smaller than 2MB.",
     "failedUploadPhoto": "Failed to upload photo",
     "failedUpdateChild": "Failed to update child profile",
-    "failedAddChild": "Failed to add child profile"
+    "failedAddChild": "Failed to add child profile",
+    "deleteModal": {
+      "title": "Delete Child Profile",
+      "warning": "This action cannot be undone. All profile details and linked smart tag associations for {{name}} will be permanently removed.",
+      "typePrompt": "To confirm, type the child’s name:",
+      "cancel": "Cancel",
+      "confirmBtn": "Delete Profile",
+      "failed": "Failed to delete child profile."
+    }
   },
   "dashContacts": {
     "title": "Emergency Contacts",
