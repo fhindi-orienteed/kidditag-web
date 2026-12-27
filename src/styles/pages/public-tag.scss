@@ -11,7 +11,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 0 0 40px;
+  padding: 0;
   font-family: $font-body;
   color: $text-main;
 }
@@ -125,12 +125,15 @@
 .scan-thanks-banner {
   background: #160c45;
   color: #ffffff;
-  border-radius: 18px;
-  padding: 15px 16px;
+  border-radius: 14px;
+  padding: 14px 15px;
   display: flex;
   align-items: stretch;
   gap: 12px;
-  box-shadow: 0 10px 24px rgba(22, 12, 69, 0.18);
+  text-align: start;
+  width: 100%;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 18px rgba(22, 12, 69, 0.14);
 }
 
 .thanks-heart-icon {
@@ -279,38 +282,56 @@
   }
 }
 
+.scan-secondary-actions-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
 .scan-btn-location-primary {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  width: 100%;
-  padding: 14px 18px;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 16px;
   border-radius: 14px;
-  background: $brand-purple;
-  color: #ffffff;
-  font-size: 0.96rem;
+  background: transparent;
+  color: $brand-purple;
+  font-size: 0.94rem;
   font-weight: 800;
-  border: none;
+  border: 1.5px solid $brand-purple;
   cursor: pointer;
-  box-shadow: 0 8px 18px -4px rgba(88, 43, 232, 0.36);
-  margin-bottom: 10px;
+  box-shadow: none;
   transition: $transition-base;
 
   &:hover:not(:disabled) {
-    background: $brand-purple-hover;
+    background: #f4f0ff;
     transform: translateY(-1px);
   }
 
   &.sent {
-    background: #0e8b55;
-    box-shadow: 0 8px 18px -4px rgba(14, 139, 85, 0.36);
+    background: #eaf8f1;
+    border-color: #0e8b55;
+    color: #0e8b55;
   }
 
   &:disabled {
     opacity: 0.75;
     cursor: wait;
   }
+}
+
+.scan-btn-icon-square {
+  width: 50px;
+  height: 50px;
+  padding: 0 !important;
+  border-radius: 14px !important;
+  flex-shrink: 0;
 }
 
 .hero-call-disabled {
@@ -341,8 +362,8 @@
   gap: 7px;
   padding: 11px 14px;
   border-radius: 12px;
-  background: #f6f5fb;
-  border: 1px solid #ebe8f5;
+  background: transparent;
+  border: 1.5px solid #d8d2ea;
   color: #140d3a;
   font-size: 0.86rem;
   font-weight: 700;
@@ -350,8 +371,8 @@
   transition: $transition-fast;
 
   &:hover {
-    background: #eee9ff;
-    border-color: #d8ccff;
+    background: #f4f0ff;
+    border-color: $brand-purple;
     color: $brand-purple;
   }
 }
@@ -363,29 +384,36 @@
   gap: 8px;
   padding: 11px 14px;
   border-radius: 12px;
-  background: #25d366;
-  border: 1px solid #1ebe5b;
-  color: #ffffff;
+  background: transparent;
+  border: 1.5px solid #25d366;
+  color: #16a34a;
   font-size: 0.86rem;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 6px 14px -4px rgba(37, 211, 102, 0.45);
+  box-shadow: none;
   transition: $transition-fast;
 
   &:hover {
-    background: #1ebe5b;
+    background: #eaf8f1;
+    border-color: #16a34a;
     transform: translateY(-1px);
   }
 }
 
 .hero-privacy-note {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
   gap: 6px;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   color: #8d89a5;
   line-height: 1.4;
+
+  svg {
+    flex-shrink: 0;
+  }
 }
 
 // Dispatched GPS Card inside Hero Card
@@ -844,6 +872,38 @@
 .footer-report-link {
   color: #6b6685;
   text-decoration: underline;
+}
+
+.footer-legal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.footer-legal-link {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #6b6685;
+  text-decoration: none;
+
+  &:hover {
+    color: $brand-purple;
+    text-decoration: underline;
+  }
+}
+
+.footer-dot {
+  font-size: 0.74rem;
+  color: #b4b0c7;
+}
+
+.footer-copyright-line {
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  color: #9793ad;
 }
 
 // -------------------------------------------------------------------
