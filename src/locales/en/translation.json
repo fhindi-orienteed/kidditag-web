@@ -567,7 +567,10 @@
       "google": "Google",
       "apple": "Apple",
       "alreadyHaveAccount": "Already have an account?",
-      "signInLink": "Sign in →"
+      "signInLink": "Sign in →",
+      "acceptTermsLabel": "I agree to the <terms>Terms & Conditions</terms> and <privacy>Privacy Policy</privacy>",
+      "newsletterOptInLabel": "Subscribe to our newsletter for child safety tips, updates, and exclusive offers (optional)",
+      "errAcceptTerms": "You must accept the Terms & Conditions to create an account."
     },
     "forgot": {
       "title": "Reset Password",

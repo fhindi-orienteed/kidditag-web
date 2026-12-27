@@ -567,7 +567,10 @@
       "google": "Google",
       "apple": "Apple",
       "alreadyHaveAccount": "¿Ya tienes una cuenta?",
-      "signInLink": "Iniciar sesión →"
+      "signInLink": "Iniciar sesión →",
+      "acceptTermsLabel": "Acepto los <terms>Términos y condiciones</terms> y la <privacy>Política de privacidad</privacy>",
+      "newsletterOptInLabel": "Suscribirme al boletín para recibir consejos de seguridad infantil, novedades y ofertas exclusivas (opcional)",
+      "errAcceptTerms": "Debes aceptar los Términos y condiciones para crear una cuenta."
     },
     "forgot": {
       "title": "Restablecer contraseña",

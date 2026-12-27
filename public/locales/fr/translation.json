@@ -567,7 +567,10 @@
       "google": "Google",
       "apple": "Apple",
       "alreadyHaveAccount": "Vous avez déjà un compte ?",
-      "signInLink": "Se connecter →"
+      "signInLink": "Se connecter →",
+      "acceptTermsLabel": "J’accepte les <terms>Conditions générales</terms> et la <privacy>Politique de confidentialité</privacy>",
+      "newsletterOptInLabel": "M’abonner à la newsletter pour recevoir des conseils de sécurité, des nouveautés et des offres exclusives (facultatif)",
+      "errAcceptTerms": "Vous devez accepter les Conditions générales pour créer un compte."
     },
     "forgot": {
       "title": "Réinitialiser le mot de passe",

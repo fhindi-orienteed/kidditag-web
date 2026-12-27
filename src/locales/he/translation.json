@@ -567,7 +567,10 @@
       "google": "Google",
       "apple": "Apple",
       "alreadyHaveAccount": "כבר יש לכם חשבון?",
-      "signInLink": "התחברות ←"
+      "signInLink": "התחברות ←",
+      "acceptTermsLabel": "אני מאשר/ת את <terms>התנאים וההגבלות</terms> ואת <privacy>מדיניות הפרטיות</privacy>",
+      "newsletterOptInLabel": "הרשמה לניוזלטר לקבלת טיפים לבטיחות ילדים, עדכונים והטבות בלעדיות (אופציונלי)",
+      "errAcceptTerms": "יש לאשר את התנאים וההגבלות כדי ליצור חשבון."
     },
     "forgot": {
       "title": "איפוס סיסמה",
