@@ -24,9 +24,13 @@ import NotificationDropdown from './NotificationDropdown';
 
 interface HeaderDashboardProps {
   onOpenActivation?: () => void;
+  onOpenMobileMenu?: () => void;
 }
 
-export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardProps) {
+export default function HeaderDashboard({
+  onOpenActivation,
+  onOpenMobileMenu,
+}: HeaderDashboardProps) {
   const navigate = useNavigate();
   const { children } = useChildren();
   const { tags } = useTags();
@@ -34,7 +38,6 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
   const { contacts, fetchContacts } = useContacts(firstChildId);
   const { t, i18n } = useTranslation();
 
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [lostModeActive, setLostModeActive] = useState(false);
   const [showLostModal, setShowLostModal] = useState(false);
   const [lostActivatedAt, setLostActivatedAt] = useState<Date | null>(null);
@@ -135,8 +138,9 @@ export default function HeaderDashboard({ onOpenActivation }: HeaderDashboardPro
       <header className="dash-topbar">
         <div className="dash-topbar-left">
           <button
+            type="button"
             className="dash-hamburger-btn"
-            onClick={() => setMobileSidebarOpen(true)}
+            onClick={() => onOpenMobileMenu?.()}
             aria-label="Open mobile menu"
           >
             <Menu size={22} />

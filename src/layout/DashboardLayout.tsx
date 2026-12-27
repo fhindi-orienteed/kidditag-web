@@ -88,14 +88,20 @@ export default function DashboardLayout({ onOpenActivation }: DashboardLayoutPro
       {/* -----------------------------------------------------------
           LEFT SIDEBAR
           ----------------------------------------------------------- */}
-      <Sidebar />
+      <Sidebar
+        mobileOpen={mobileSidebarOpen}
+        onClose={() => setMobileSidebarOpen(false)}
+      />
 
       {/* -----------------------------------------------------------
           MAIN CONTENT AREA
           ----------------------------------------------------------- */}
       <div className="dash-main-area">
         {/* Top App Bar */}
-        <HeaderDashboard onOpenActivation={onOpenActivation} />
+        <HeaderDashboard
+          onOpenActivation={onOpenActivation}
+          onOpenMobileMenu={() => setMobileSidebarOpen(true)}
+        />
 
         {/* Scrollable View Content with Outlet */}
         <main className="dash-content-scroll">
