@@ -22,7 +22,7 @@ export default function InteractiveScanDemo({ onOpenActivation: _onOpenActivatio
             : i18n.language === 'fr'
               ? 'fr'
               : 'en';
-    navigate(`/${lang}/scan/DEMO`);
+    navigate(`/${lang}/scan/demo`);
   };
 
   return (

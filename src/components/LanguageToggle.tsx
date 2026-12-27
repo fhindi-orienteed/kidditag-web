@@ -159,11 +159,11 @@ export default function LanguageToggle({
                 aria-selected={isActive}
                 className={`lang-dropdown-option ${isActive ? 'active' : ''}`}
                 onClick={() => handleSelectLanguage(lang.code)}
-                dir={lang.dir}
+                dir="ltr"
               >
                 <span className="lang-option-main">
                   <LanguageFlag code={lang.code} />
-                  <span className="lang-option-label">{lang.label}</span>
+                  <span className="lang-option-label" dir={lang.dir}>{lang.label}</span>
                 </span>
                 {isActive && <Check size={14} className="lang-option-check" />}
               </button>

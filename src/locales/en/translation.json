@@ -1630,5 +1630,36 @@
         "saveChanges": "Save Changes"
       }
     }
+  },
+  "mobileApp": {
+    "pill": "MOBILE COMPANION APP",
+    "title": "Manage Family Safety Right From Your Phone",
+    "subtitle": "Take the full KiddiTag caregiver dashboard everywhere you go. Receive instant push notifications the moment a tag is scanned, inspect live GPS locations on an interactive map, and update child profiles in seconds.",
+    "downloadOn": "Download on the",
+    "appStore": "App Store",
+    "getItOn": "GET IT ON",
+    "googlePlay": "Google Play",
+    "footnote": "Free for all KiddiTag caregivers · Available on iOS & Android",
+    "previewAlt": "KiddiTag mobile app caregiver dashboard preview",
+    "features": {
+      "alertsTitle": "Instant Scan Alerts",
+      "alertsDesc": "Real-time push notifications the second your child’s QR or NFC tag is scanned.",
+      "mapTitle": "Interactive Location Map",
+      "mapDesc": "View scan history with exact address, timestamp, and one-tap GPS map directions.",
+      "manageTitle": "All Profiles On The Go",
+      "manageDesc": "Manage children, allergies, smart tags, and emergency contacts anytime.",
+      "securityTitle": "Biometric Lock & Dark Mode",
+      "securityDesc": "Protected with Face ID, Fingerprint, 4-digit PIN, and 2FA verification."
+    }
+  },
+  "newsletter": {
+    "pill": "FAMILY SAFETY NEWSLETTER",
+    "title": "Stay ahead with child safety tips & KiddiTag updates.",
+    "subtitle": "Join thousands of caregivers receiving travel safety guides, new mobile & smart tag releases, and exclusive family offers.",
+    "placeholder": "Enter your email address",
+    "subscribe": "Subscribe",
+    "note": "No spam, ever. Unsubscribe with one click anytime.",
+    "successTitle": "You’re subscribed!",
+    "successDesc": "Thanks for joining the KiddiTag community. Look out for our next update in your inbox."
   }
 }

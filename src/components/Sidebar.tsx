@@ -15,7 +15,6 @@ import {
   Users,
   X
 } from 'lucide-react';
-import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
@@ -27,10 +26,15 @@ import { useBilling } from '../hooks/useBilling';
 import { getAppBaseUrl } from '../utils/tagUrl';
 import { buildLocalizedPath, getLanguageOption } from '../utils/i18nRouting';
 
-export default function Sidebar() {
+interface SidebarProps {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+}
+
+export default function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const closeSidebar = () => onClose?.();
   const { user, displayName, initials, logout } = useAuth();
   const { children } = useChildren();
   const { tags } = useTags();
@@ -86,7 +90,7 @@ export default function Sidebar() {
         className={`dash-nav-btn ${isActive ? 'active' : ''}`}
         onClick={() => {
           navigate(item.path);
-          setMobileSidebarOpen(false);
+          closeSidebar();
         }}
       >
         <div className="dash-nav-btn-left">
@@ -104,35 +108,37 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className={`dash-sidebar ${mobileSidebarOpen ? 'open' : ''}`}>
+    <>
       {/* Mobile Sidebar Overlay */}
-      {mobileSidebarOpen && (
+      {mobileOpen && (
         <div
           className="dash-sidebar-overlay"
-          onClick={() => setMobileSidebarOpen(false)}
+          onClick={closeSidebar}
         />
       )}
 
-      {/* Sidebar Brand Header */}
-      <div className="dash-sidebar-header">
-        <div
-          className="dash-sidebar-brand"
-          onClick={() => {
-            navigate('/dashboard');
-            setMobileSidebarOpen(false);
-          }}
-        >
-          <Logo variant="primary" height={52} />
-        </div>
+      <aside className={`dash-sidebar ${mobileOpen ? 'open' : ''}`}>
+        {/* Sidebar Brand Header */}
+        <div className="dash-sidebar-header">
+          <div
+            className="dash-sidebar-brand"
+            onClick={() => {
+              navigate('/dashboard');
+              closeSidebar();
+            }}
+          >
+            <Logo variant="primary" height={52} />
+          </div>
 
-        <button
-          className="dash-sidebar-close-btn"
-          onClick={() => setMobileSidebarOpen(false)}
-          aria-label="Close sidebar"
-        >
-          <X size={20} />
-        </button>
-      </div>
+          <button
+            type="button"
+            className="dash-sidebar-close-btn"
+            onClick={closeSidebar}
+            aria-label="Close sidebar"
+          >
+            <X size={20} />
+          </button>
+        </div>
 
       {/* User Account Snippet */}
       <div className="dash-sidebar-account">
@@ -164,7 +170,7 @@ export default function Sidebar() {
           target="_blank"
           rel="noopener noreferrer"
           className="dash-nav-btn dash-nav-external-link"
-          onClick={() => setMobileSidebarOpen(false)}
+          onClick={closeSidebar}
         >
           <div className="dash-nav-btn-left">
             <Shield size={18} className="dash-nav-icon" />
@@ -178,7 +184,7 @@ export default function Sidebar() {
           target="_blank"
           rel="noopener noreferrer"
           className="dash-nav-btn dash-nav-external-link"
-          onClick={() => setMobileSidebarOpen(false)}
+          onClick={closeSidebar}
         >
           <div className="dash-nav-btn-left">
             <Info size={18} className="dash-nav-icon" />
@@ -191,7 +197,7 @@ export default function Sidebar() {
           className="dash-nav-btn dash-nav-btn-danger"
           onClick={() => {
             logout();
-            setMobileSidebarOpen(false);
+            closeSidebar();
             navigate('/auth/login');
           }}
         >
@@ -262,7 +268,7 @@ export default function Sidebar() {
                 type="button"
                 onClick={() => {
                   navigate('/dashboard/settings?tab=plan');
-                  setMobileSidebarOpen(false);
+                  closeSidebar();
                 }}
                 style={{
                   marginTop: 2,
@@ -290,5 +296,6 @@ export default function Sidebar() {
         )}
       </nav>
     </aside>
+    </>
   );
 }
