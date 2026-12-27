@@ -1616,5 +1616,36 @@
         "saveChanges": "Enregistrer les modifications"
       }
     }
+  },
+  "mobileApp": {
+    "pill": "APPLICATION MOBILE",
+    "title": "Gérez la sécurité de votre famille depuis votre téléphone",
+    "subtitle": "Emportez le tableau de bord KiddiTag partout avec vous. Recevez des notifications push dès qu’un tag est scanné, consultez la position GPS sur une carte interactive et mettez à jour les profils en quelques secondes.",
+    "downloadOn": "Télécharger dans",
+    "appStore": "l’App Store",
+    "getItOn": "DISPONIBLE SUR",
+    "googlePlay": "Google Play",
+    "footnote": "Gratuit pour tous les parents KiddiTag · Disponible sur iOS et Android",
+    "previewAlt": "Aperçu de l’application mobile KiddiTag",
+    "features": {
+      "alertsTitle": "Alertes de scan instantanées",
+      "alertsDesc": "Notifications push en temps réel dès qu’un tag QR ou NFC est scanné.",
+      "mapTitle": "Carte interactive de localisation",
+      "mapDesc": "Consultez l’historique des scans avec adresse, heure et itinéraire GPS.",
+      "manageTitle": "Tous vos profils en poche",
+      "manageDesc": "Gérez enfants, allergies, tags intelligents et contacts d’urgence à tout moment.",
+      "securityTitle": "Biométrie et mode sombre",
+      "securityDesc": "Protégé par Face ID, empreinte digitale, code PIN à 4 chiffres et 2FA."
+    }
+  },
+  "newsletter": {
+    "pill": "NEWSLETTER SÉCURITÉ FAMILIALE",
+    "title": "Recevez nos conseils sécurité et les nouveautés KiddiTag.",
+    "subtitle": "Rejoignez des milliers de parents recevant des guides de voyage, nos mises à jour et des offres exclusives.",
+    "placeholder": "Entrez votre adresse e-mail",
+    "subscribe": "S’abonner",
+    "note": "Zéro spam. Désabonnement en un clic à tout moment.",
+    "successTitle": "Inscription confirmée !",
+    "successDesc": "Merci de rejoindre la communauté KiddiTag. À très vite dans votre boîte de réception."
   }
 }

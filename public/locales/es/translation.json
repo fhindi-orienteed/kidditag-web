@@ -1616,5 +1616,36 @@
         "saveChanges": "Guardar cambios"
       }
     }
+  },
+  "mobileApp": {
+    "pill": "APLICACIÓN MÓVIL",
+    "title": "Gestiona la seguridad familiar desde tu teléfono",
+    "subtitle": "Lleva el panel completo de KiddiTag a todas partes. Recibe notificaciones push al instante cuando se escanea una etiqueta, consulta la ubicación GPS en un mapa interactivo y actualiza perfiles en segundos.",
+    "downloadOn": "Descárgalo en el",
+    "appStore": "App Store",
+    "getItOn": "DISPONIBLE EN",
+    "googlePlay": "Google Play",
+    "footnote": "Gratis para cuidadores KiddiTag · Disponible en iOS y Android",
+    "previewAlt": "Vista previa de la aplicación móvil KiddiTag",
+    "features": {
+      "alertsTitle": "Alertas de escaneo al instante",
+      "alertsDesc": "Notificaciones push en tiempo real en cuanto se escanea la etiqueta QR o NFC.",
+      "mapTitle": "Mapa interactivo de ubicación",
+      "mapDesc": "Consulta el historial de escaneos con dirección, hora y ruta GPS en un toque.",
+      "manageTitle": "Todos los perfiles contigo",
+      "manageDesc": "Administra niños, alergias, etiquetas inteligentes y contactos de emergencia.",
+      "securityTitle": "Bloqueo biométrico y modo oscuro",
+      "securityDesc": "Protegido con Face ID, huella digital, PIN de 4 dígitos y verificación 2FA."
+    }
+  },
+  "newsletter": {
+    "pill": "BOLETÍN DE SEGURIDAD FAMILIAR",
+    "title": "Recibe consejos de seguridad infantil y novedades de KiddiTag.",
+    "subtitle": "Únete a miles de familias que reciben guías de seguridad en viajes, nuevas funciones y ofertas exclusivas.",
+    "placeholder": "Introduce tu correo electrónico",
+    "subscribe": "Suscribirse",
+    "note": "Sin spam. Cancela tu suscripción en cualquier momento.",
+    "successTitle": "¡Te has suscrito!",
+    "successDesc": "Gracias por unirte a KiddiTag. Pronto recibirás nuestras próximas novedades."
   }
 }

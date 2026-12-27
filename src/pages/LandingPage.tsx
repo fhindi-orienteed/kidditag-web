@@ -3,6 +3,7 @@ import TrustLogos from '../components/TrustLogos';
 import HowItWorks from '../components/HowItWorks';
 import InteractiveScanDemo from '../components/InteractiveScanDemo';
 import UseCases from '../components/UseCases';
+import MobileAppSection from '../components/MobileAppSection';
 import Testimonials from '../components/Testimonials';
 import Pricing from '../components/Pricing';
 import Faq from '../components/Faq';
@@ -36,7 +37,10 @@ export default function LandingPage({ onOpenActivation: propOpenActivation }: La
       {/* 5. Designed for anywhere kids wander (4 Use Cases) */}
       <UseCases onOpenActivation={() => onOpenActivation?.()} />
 
-      {/* 6. What caring parents say (Testimonials) */}
+      {/* 6. Mobile Companion App (iOS & Android Download) */}
+      <MobileAppSection />
+
+      {/* 7. What caring parents say (Testimonials) */}
       <Testimonials />
 
       {/* 7. Pricing (Monthly / Yearly toggle & plans) */}
