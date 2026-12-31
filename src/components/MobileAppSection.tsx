@@ -8,7 +8,7 @@ const ANDROID_STORE_URL =
 
 const IOS_STORE_URL =
   import.meta.env.VITE_IOS_APP_URL ||
-  'https://apps.apple.com/app/kidditag';
+  'https://apps.apple.com/app/id6853097094';
 
 function AppleStoreIcon() {
   return (
